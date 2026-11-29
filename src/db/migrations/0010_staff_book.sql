@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS `staff` (`id` text PRIMARY KEY NOT NULL, `shop_id` text NOT NULL, `name` text NOT NULL, `phone` text, `cnic` text, `salary_type` text DEFAULT 'MONTHLY' NOT NULL, `salary_amount` real DEFAULT 0 NOT NULL, `working_hours` real DEFAULT 8 NOT NULL, `weekly_off_days` text DEFAULT '[]' NOT NULL, `overtime_multiplier` real DEFAULT 1 NOT NULL, `joining_date` text NOT NULL, `is_deleted` integer DEFAULT false NOT NULL, `deleted_at` text, `sync_status` text DEFAULT 'pending' NOT NULL, `updated_at` text NOT NULL, `created_at` text NOT NULL);
+CREATE INDEX IF NOT EXISTS `staff_shop_idx` ON `staff` (`shop_id`);
+CREATE INDEX IF NOT EXISTS `staff_shop_pending_idx` ON `staff` (`shop_id`,`sync_status`);
+CREATE TABLE IF NOT EXISTS `staff_attendance` (`id` text PRIMARY KEY NOT NULL, `shop_id` text NOT NULL, `staff_id` text NOT NULL, `attendance_date` text NOT NULL, `status` text DEFAULT 'PRESENT' NOT NULL, `overtime_minutes` integer DEFAULT 0 NOT NULL, `late_fine` real DEFAULT 0 NOT NULL, `note` text, `sync_status` text DEFAULT 'pending' NOT NULL, `created_at` text NOT NULL);
+CREATE UNIQUE INDEX IF NOT EXISTS `staff_attendance_unique` ON `staff_attendance` (`shop_id`,`staff_id`,`attendance_date`);
+CREATE INDEX IF NOT EXISTS `staff_attendance_month_idx` ON `staff_attendance` (`shop_id`,`attendance_date`);
+CREATE TABLE IF NOT EXISTS `staff_payments` (`id` text PRIMARY KEY NOT NULL, `shop_id` text NOT NULL, `staff_id` text NOT NULL, `amount` real NOT NULL, `payment_date` text NOT NULL, `month_key` text NOT NULL, `note` text, `sync_status` text DEFAULT 'pending' NOT NULL, `created_at` text NOT NULL);
+CREATE INDEX IF NOT EXISTS `staff_payments_shop_month_idx` ON `staff_payments` (`shop_id`,`month_key`);

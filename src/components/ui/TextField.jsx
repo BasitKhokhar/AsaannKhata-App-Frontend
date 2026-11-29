@@ -54,15 +54,24 @@ export const TextField = forwardRef(function TextField({ label, value, onChangeT
               {
                 position: 'absolute',
                 zIndex: 1,
-                top: floating ? -spacing.xs : multiline ? spacing.md : 13,
+                // Center the floating label on the outline so the border is
+                // fully masked behind the label instead of cutting through
+                // its lower half on Android.
+                top: floating ? -(typography.caption.lineHeight / 2) : multiline ? spacing.md : 13,
                 left: textAlign === 'right' ? undefined : hasLeft ? spacing.md + 24 + spacing.sm : spacing.md,
                 right: textAlign === 'right' ? hasLeft ? spacing.md + 24 + spacing.sm : spacing.md : undefined,
                 paddingHorizontal: floating ? spacing.xs : 0,
+                includeFontPadding: false,
               color: focused ? colors.brand.primary : colors.ink.secondary,
+                // Match the field surface, not a hard-coded white patch. This
+                // keeps the label clean in dark mode and custom theme presets.
                 backgroundColor: floating ? colors.surface.raised : 'transparent',
                 textAlign,
+                maxWidth: '82%',
               },
             ]}
+            numberOfLines={1}
+            ellipsizeMode="tail"
           >
             {label}
           </Text>
@@ -74,7 +83,7 @@ export const TextField = forwardRef(function TextField({ label, value, onChangeT
             if (typeof ref === 'function') ref(node);
             else if (ref) ref.current = node;
           }}
-          style={[typography.body, { flex: 1, color: colors.ink.primary, paddingVertical: multiline ? spacing.md : 0, textAlignVertical: multiline ? 'top' : 'center', opacity: rest.editable === false ? 0.55 : 1 }]}
+          style={[typography.body, { flex: 1, minWidth: 0, color: colors.ink.primary, paddingVertical: multiline ? spacing.md : 0, textAlignVertical: multiline ? 'top' : 'center', opacity: rest.editable === false ? 0.55 : 1 }]}
           value={value}
           onChangeText={onChangeText}
           placeholder={floating ? placeholder : undefined}
@@ -83,6 +92,8 @@ export const TextField = forwardRef(function TextField({ label, value, onChangeT
           keyboardType={keyboardType}
           multiline={multiline}
           textAlign={textAlign}
+          numberOfLines={multiline ? undefined : 1}
+          ellipsizeMode="tail"
           accessibilityLabel={accessibilityLabel || label}
           onFocus={handleFocus}
           onBlur={handleBlur}

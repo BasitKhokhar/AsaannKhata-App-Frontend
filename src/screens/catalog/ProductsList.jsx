@@ -1,17 +1,15 @@
 import React, { useState } from 'react';
-import { View, Text, Image } from 'react-native';
+import { Pressable, View, Text, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
-import { Search, Plus, Package, ScanBarcode } from 'lucide-react-native';
+import { Search, Package, ScanBarcode, Eye, Pencil, Plus } from 'lucide-react-native';
 import { AnimatedScreen } from '../../components/motion/AnimatedScreen';
 import { BarcodeScanner } from '../../components/barcode/BarcodeScanner';
 import { BarcodeUnknown } from '../../components/barcode/BarcodeUnknown';
 import { Button } from '../../components/ui/Button';
 import { productRepository } from '../../db/repositories/productRepository';
 import { useShopStore } from '../../store/shopStore';
-import { PulseFab } from '../../components/motion/PulseFab';
 import { EmptyState } from '../../components/ui/EmptyState';
-import { Badge } from '../../components/ui/Badge';
 import { Chip } from '../../components/ui/Chip';
 import { DataTable } from '../../components/ui/DataTable';
 import { SubscriptionBanner } from '../../components/ui/SubscriptionBanner';
@@ -19,11 +17,8 @@ import { BottomNav } from '../../components/ui/BottomNav';
 import { useTheme } from '../../theme';
 import { useProductPages } from '../../hooks/useProducts';
 import { formatStockLabel, isLowStock, isOutOfStock } from '../../utils/stock';
-import { formatCurrency } from '../../utils/money';
 import { useT, useIsUrdu } from '../../store/languageStore';
 import { TextField } from '../../components/ui/TextField';
-
-const MODE_BADGE = { QUANTITY: 'QTY', AREA: 'AREA', LENGTH: 'LENGTH', PACK: 'PACK', LIQUID: 'LITRE' };
 
 export default function ProductsList() {
   const navigation = useNavigation();
@@ -52,8 +47,7 @@ export default function ProductsList() {
   const columns = [
     { key: 'product', label: t('stock.overview.product'), width: 205, render: (item) => <View style={{ flexDirection: rowDirection, alignItems: 'center', gap: spacing.sm }}><View style={{ width: 34, height: 34, borderRadius: radii.sm, backgroundColor: colors.surface.raised, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>{item.imageLocalUri || item.imageRemoteUrl ? <Image source={{ uri: item.imageLocalUri || item.imageRemoteUrl }} style={{ width: 34, height: 34 }} resizeMode="cover" /> : <Package size={17} color={colors.ink.secondary} />}</View><Text numberOfLines={1} style={[typography.bodyMedium, { color: colors.ink.primary, flex: 1, textAlign }]}>{item.name}</Text></View> },
     { key: 'stock', label: t('stock.overview.stock'), width: 125, render: (item) => { const out = isOutOfStock(item); const low = !out && isLowStock(item); return <View><Text numberOfLines={1} style={{ color: out ? colors.semantic.danger : low ? colors.semantic.warning : colors.ink.primary }}>{formatStockLabel(item)}</Text><Text style={[typography.caption, { color: colors.ink.secondary }]}>{out ? t('catalog.productsList.outOfStock') : low ? t('catalog.productsList.filterLowStock') : t('catalog.productDetail.inStock')}</Text></View>; } },
-    { key: 'price', label: t('stock.overview.salePrice'), width: 100, render: (item) => formatCurrency(item.stockType === 'PACK' ? (item.packSalePrice ?? item.salePrice * (item.packSize || 1)) : item.stockType === 'LIQUID' ? item.salePrice * 1000 : item.salePrice) },
-    { key: 'mode', label: t('stock.overview.status'), width: 92, align: 'center', render: (item) => <Badge label={MODE_BADGE[item.stockType] || 'QTY'} tone={item.stockType === 'AREA' || item.stockType === 'PACK' ? 'warning' : 'brand'} /> },
+    { key: 'actions', label: t('records.actions'), width: 112, align: 'center', render: (item) => <View style={{ flexDirection: rowDirection, justifyContent: 'center', gap: spacing.sm }}><ProductAction icon={Eye} label={t('records.view')} onPress={() => navigation.navigate('ProductDetail', { productId: item.id })} colors={colors} radii={radii} /><ProductAction icon={Pencil} label={t('common.edit')} onPress={() => navigation.navigate('EditProduct', { productId: item.id })} colors={colors} radii={radii} /></View> },
   ];
 
 
@@ -64,8 +58,17 @@ export default function ProductsList() {
         <Text style={[typography.h1, { color: colors.ink.primary, padding: spacing.lg, paddingBottom: spacing.sm, textAlign }]}>{t('nav.products')}</Text>
         <SubscriptionBanner />
 
-        <View style={{ paddingHorizontal: spacing.lg, paddingBottom: spacing.sm }}>
-          <TextField label={t('billing.searchProducts')} value={search} maxLength={128} onChangeText={setSearch} textAlign={textAlign} left={<Search size={16} color={colors.ink.secondary} strokeWidth={1.8} />} />
+        <View style={{ marginHorizontal: spacing.lg, marginVertical: spacing.sm, flexDirection: rowDirection, alignItems: 'center', gap: spacing.sm }}>
+          <TextField style={{ flex: 1 }} label={t('billing.searchProducts')} value={search} maxLength={128} onChangeText={setSearch} textAlign={textAlign} left={<Search size={17} color={colors.ink.secondary} />} />
+          <Pressable
+            onPress={() => navigation.navigate('AddProduct')}
+            accessibilityRole="button"
+            accessibilityLabel={t('billing.addProduct')}
+            style={{ height: 46, borderRadius: radii.md, borderWidth: 1.5, borderColor: colors.brand.primary, backgroundColor: colors.brand.primary, flexDirection: rowDirection, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.md, gap: spacing.xs }}
+          >
+            <Plus size={17} color={colors.ink.onBrand} />
+            <Text style={[typography.label, { color: colors.ink.onBrand }]}>{t('billing.addProduct')}</Text>
+          </Pressable>
         </View>
 
         <View style={{ flexDirection: rowDirection, gap: spacing.sm, paddingHorizontal: spacing.lg, paddingBottom: spacing.sm }}>
@@ -90,15 +93,16 @@ export default function ProductsList() {
             actionLabel={t('billing.addProduct')}
             onAction={() => navigation.navigate('AddProduct')}
           />
-        ) : <View style={{ flex: 1, marginHorizontal: spacing.lg }}><DataTable columns={columns} data={visible} keyExtractor={(item) => item.id} onEndReached={loadMore} refreshing={isRefetching} onRefresh={refetch} estimatedItemSize={64} onRowPress={(item) => navigation.navigate('ProductDetail', { productId: item.id })} /></View>}
+        ) : <View style={{ flex: 1, marginHorizontal: spacing.lg, marginBottom: spacing.sm }}><DataTable columns={columns} data={visible} keyExtractor={(item) => item.id} onEndReached={loadMore} refreshing={isRefetching} onRefresh={refetch} estimatedItemSize={64} /></View>}
 
-        <View style={{ position: 'absolute', bottom: 16, right: spacing.lg }}>
-          <PulseFab onPress={() => navigation.navigate('AddProduct')} icon={<Plus size={22} color={colors.ink.primary} strokeWidth={2} />} />
-        </View>
       </SafeAreaView>
       <BottomNav active="products" />
       <BarcodeScanner visible={scanning} onClose={() => setScanning(false)} onScan={scan} />
       <BarcodeUnknown code={unknown} onClose={() => setUnknown(null)} onLinked={scan} />
     </AnimatedScreen>
   );
+}
+
+function ProductAction({ icon: Icon, label, onPress, colors, radii }) {
+  return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => ({ width: 36, height: 34, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.surface.border, borderRadius: radii.sm, backgroundColor: colors.surface.raised, opacity: pressed ? 0.65 : 1 })}><Icon size={17} color={colors.brand.primary} /></Pressable>;
 }

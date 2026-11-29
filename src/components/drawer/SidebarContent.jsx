@@ -3,20 +3,17 @@ import { View, Text, Pressable, ScrollView, Modal } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
-  LayoutDashboard,
   Receipt,
   ReceiptText,
-  Package,
   Warehouse,
   Users,
-  BarChart3,
   Wallet,
   Store,
   Bell,
   CreditCard,
-  Settings as SettingsIcon,
   ChevronDown,
   Clock,
+  Calculator as CalculatorIcon,
 } from 'lucide-react-native';
 import { useTheme } from '../../theme';
 import { onBrandAlpha } from '../../theme/colors';
@@ -26,18 +23,17 @@ import { useShops } from '../../hooks/useShops';
 import { useT, useIsUrdu } from '../../store/languageStore';
 
 const NAV_ITEMS = [
-  { route: 'HomeStack', labelKey: 'nav.dashboard', icon: LayoutDashboard },
   { route: 'BillingStack', screen: 'NewBill', labelKey: 'nav.billing', icon: Receipt },
   { route: 'Records', labelKey: 'nav.records', icon: ReceiptText },
-  { route: 'CatalogStack', labelKey: 'nav.products', icon: Package },
   { route: 'StockStack', labelKey: 'nav.stock', icon: Warehouse },
+    { route: 'SettingsStack', screen: 'StaffManagement', labelKey: 'settings.staff.title', icon: Users },
   { route: 'BillingStack', screen: 'CreditCustomers', labelKey: 'nav.creditCustomers', icon: Users },
-  { route: 'SalesReport', labelKey: 'nav.reports', icon: BarChart3 },
   { route: 'Expenses', labelKey: 'nav.expenses', icon: Wallet },
+  { route: 'Calculator', labelKey: 'nav.calculator', icon: CalculatorIcon },
   { route: 'ShopsStack', labelKey: 'nav.myShops', icon: Store },
   { route: 'Notifications', labelKey: 'nav.notifications', icon: Bell },
   { route: 'SubscriptionPlans', labelKey: 'nav.subscription', icon: CreditCard },
-  { route: 'SettingsStack', labelKey: 'nav.settings', icon: SettingsIcon },
+
 ];
 
 export function SidebarContent({ navigation, state }) {

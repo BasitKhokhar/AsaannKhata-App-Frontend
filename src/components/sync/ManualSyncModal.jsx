@@ -53,6 +53,15 @@ export function ManualSyncModal({ visible, onClose, shopIds, cloudEnabled }) {
     }
   }, [visible, cloudEnabled, shopKey]);
 
+  // Local writes can finish while the modal is open (for example after
+  // returning from checkout). Keep the number actionable instead of leaving
+  // the user with a stale pre-sync snapshot.
+  useEffect(() => {
+    if (!visible || isSyncing) return undefined;
+    const interval = setInterval(() => setPendingRows(countPendingSyncRows(shopIds)), 750);
+    return () => clearInterval(interval);
+  }, [visible, isSyncing, shopKey]);
+
   async function handleWatchAd() {
     if (watchingRef.current || startingRef.current) return;
     watchingRef.current = true;

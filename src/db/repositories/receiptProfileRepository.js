@@ -17,7 +17,7 @@ function resolved(shopId) {
     const file = shop?.logoLocalUri ? new File(shop.logoLocalUri) : null;
     if (file?.exists && file.size <= 50 * 1024) logoData = `data:image/jpeg;base64,${file.base64Sync()}`;
   } catch { /* A missing cached logo must not prevent billing. */ }
-  return normalizeReceiptConfig({ logoData, displayName: shop?.name || 'AsaanKhata', address: shop?.address || '', phone: shop?.phone || '', language: useLanguageStore.getState().lang, ...stored?.config });
+  return normalizeReceiptConfig({ logoData, displayName: shop?.name || 'AsaanDukaan', address: shop?.address || '', phone: shop?.phone || '', language: useLanguageStore.getState().lang, ...stored?.config });
 }
 function save(shopId, config) {
   if (!shopId || !shopRepository.getById(shopId)) throw new Error('receipt.noShop');

@@ -1,8 +1,8 @@
-// English — source of truth for every key. src/i18n/ur.js and src/i18n/hi.js
+﻿// English â€” source of truth for every key. src/i18n/ur.js and src/i18n/hi.js
 // must define every key that exists here; src/store/languageStore.js falls
 // back to this file (then to the raw key) for anything missing in the
 // active language. Flat key -> string map, grouped by screen/feature via a
-// dotted key prefix (not a nested object — see languageStore.js's t()).
+// dotted key prefix (not a nested object â€” see languageStore.js's t()).
 export const en = {
   "printer.ble": "Bluetooth Low Energy (BLE)",
   "printer.bleHelp": "Scan nearby devices, select your printer, then choose its ESC/POS write channel. A writable channel alone does not prove printer compatibility.",
@@ -138,7 +138,7 @@ export const en = {
   'common.menu': 'Open menu',
   'common.next': 'Next',
   'common.retry': 'Retry',
-  'common.loading': 'Loading…',
+  'common.loading': 'Loadingâ€¦',
   'common.done': 'Done',
   'common.search': 'Search',
   'common.yes': 'Yes',
@@ -182,7 +182,7 @@ export const en = {
   'dashboard.customersCount': 'Customers',
   'dashboard.lowStockCount': 'Low stock',
   'dashboard.pendingDues': 'Pending dues',
-  'dashboard.quickActions': 'Quick actions',
+  'dashboard.quickActions': 'More',
   'dashboard.quickNewSale': 'New sale',
   'dashboard.quickAddItem': 'Add item',
   'dashboard.quickCustomers': 'Customer',
@@ -196,6 +196,7 @@ export const en = {
   'nav.notifications': 'Notifications',
   'nav.subscription': 'Subscription',
   'nav.settings': 'Settings',
+  'nav.calculator': 'Calculator',
   'nav.watchTutorial': 'Watch Tutorial',
   'nav.selectShop': 'Select a shop',
   'nav.switchShop': 'Switch shop',
@@ -231,7 +232,7 @@ export const en = {
   'dashboard.nothingLowStock': 'Nothing low on stock right now.',
   'dashboard.topProducts': 'Top products',
   'dashboard.syncedData': 'Synced data',
-  'dashboard.couldntLoad': "Couldn't load — check your connection.",
+  'dashboard.couldntLoad': "Couldn't load â€” check your connection.",
   'dashboard.noSalesYet': 'No sales yet for this shop.',
   'dashboard.recentInvoices': 'Recent invoices',
   'dashboard.noInvoicesYet': 'No invoices yet.',
@@ -246,6 +247,19 @@ export const en = {
   // Settings
   // ---------------------------------------------------------------------
   'settings.title': 'Settings',
+  'settings.subtitle': 'Manage your account, business and app preferences',
+  'settings.account': 'Account',
+  'settings.support': 'Support',
+  'settings.preferences': 'Preferences',
+  'settings.accountActions': 'Account actions',
+  'settings.legalPrivacy': 'Legal & Privacy',
+  'settings.legalPrivacyDesc': 'Policies, terms and your data rights',
+  'settings.legalPrivacyIntro': 'Review the policies that apply to AsaanKhata and manage the information connected to your account.',
+  'settings.legalDocuments': 'Legal documents',
+  'settings.yourData': 'Your data',
+  'settings.faqs': 'FAQs',
+  'settings.faqsDesc': 'Quick answers to common questions',
+  'settings.subscriptionDesc': 'Manage your plan and billing access',
   'settings.profile': 'Profile',
   'settings.profileDesc': 'Your account & shop details',
   'settings.notifications': 'Notifications',
@@ -262,6 +276,12 @@ export const en = {
   'settings.languageDesc': 'Choose app language',
   'settings.chooseLanguage': 'Choose language',
   'settings.theme': 'Theme',
+  'settings.themeDesc': 'Choose colors and light or dark mode',
+  'settings.themeMode': 'Appearance mode',
+  'settings.themePalette': 'Color palette',
+  'settings.themeSystemDesc': 'Follow your phone settings',
+  'settings.themeLightDesc': 'Use a bright appearance',
+  'settings.themeDarkDesc': 'Use a darker appearance',
   'settings.themeSystem': 'System',
   'settings.themeLight': 'Light',
   'settings.themeDark': 'Dark',
@@ -284,6 +304,15 @@ export const en = {
   'settings.deleteLocalDataSyncInProgress': 'Wait for cloud sync to finish, then try again.',
   'settings.logout': 'Log Out',
   'settings.logoutFailed': 'Could not log out. Please try again.',
+  'settings.logoutConfirmTitle': 'Log out of AsaanDukaan?',
+  'settings.logoutConfirmMessage': 'Your local business data will stay safely on this device. You can sign in again later.',
+  'settings.localData.title': 'Local Data',
+  'settings.localData.subtitle': 'Manage data stored on this device',
+  'settings.localData.cardTitle': 'Clear local business data',
+  'settings.localData.description': 'This removes local bills, products, customers, stock history, expenses, receipt settings, and sync records from this device. Your account and cloud data are not deleted.',
+  'settings.localData.warning': 'This action cannot be undone on this device. If cloud sync is enabled, sync first so your latest changes are safely uploaded.',
+  'settings.deleteAccountConfirmTitle': 'Request account deletion?',
+  'settings.deleteAccountConfirmMessage': 'We will open Help & Support so you can send a verified account-deletion request to our team.',
 
   // ---------------------------------------------------------------------
   // Notifications inbox + separate in-app alert preferences
@@ -292,9 +321,9 @@ export const en = {
   'notifications.inboxSubtitle': 'Updates from your account',
   'notifications.markAllRead': 'Mark all read',
   'notifications.unreadCount': '{count} unread',
-  'notifications.empty': "You're all caught up — no notifications yet.",
+  'notifications.empty': "You're all caught up â€” no notifications yet.",
   'notifications.loadMore': 'Load more',
-  'notifications.couldntLoad': "Couldn't load notifications — check your connection.",
+  'notifications.couldntLoad': "Couldn't load notifications â€” check your connection.",
   'notifications.detailTitle': 'Notification details',
   'notifications.detailSubtitle': 'Complete update from your account',
   'notifications.alertsSectionTitle': 'Alerts',
@@ -307,7 +336,7 @@ export const en = {
   'notifications.khataDueRemindersDesc': "Notify when a customer's credit balance is due",
 
   // ---------------------------------------------------------------------
-  // Auth — Login
+  // Auth â€” Login
   // ---------------------------------------------------------------------
   'auth.login.welcomeBack': 'Welcome back',
   'auth.login.subtitle': 'Log in to manage your shops.',
@@ -315,19 +344,19 @@ export const en = {
   'auth.login.password': 'Password',
   'auth.login.forgotPassword': 'Forgot password?',
   'auth.login.logIn': 'Log In',
-  'auth.login.newToApp': 'New to AsaanKhata?',
+  'auth.login.newToApp': 'New to AsaanDukaan?',
   'auth.login.register': 'Register',
   'auth.login.genericError': 'Could not log in. Check your details and try again.',
 
   // ---------------------------------------------------------------------
-  // Auth — Register wizard
+  // Auth â€” Register wizard
   // ---------------------------------------------------------------------
   'auth.register.createAccount': 'Create Account',
   'auth.register.existingAccount': 'Already have an account? Log In',
   'auth.register.stepOf': 'STEP {step} OF 3',
   'auth.register.stepYourAccount': 'YOUR ACCOUNT',
   'auth.register.stepBusinessType': 'BUSINESS TYPE',
-  'auth.businessType.search': 'Search business types…',
+  'auth.businessType.search': 'Search business typesâ€¦',
   'auth.businessType.retry': 'Try again',
   'auth.businessType.empty': 'No business types found',
   'auth.shopDetails.nameRequired': 'Enter your shop name.',
@@ -356,11 +385,11 @@ export const en = {
   'auth.register1.continue': 'Continue',
   'auth.register1.errorRequired': 'Please fill in your name, email, and password.',
   'auth.register1.errorPasswordMismatch': 'Passwords do not match.',
-  'auth.register1.errorPasswordLength': 'Password must be 8–128 characters.',
+  'auth.register1.errorPasswordLength': 'Password must be 8â€“128 characters.',
 
   'auth.register2.shopName': 'Shop name',
   'auth.register2.addLogo': 'Add shop logo',
-  'auth.register2.addLogoOptional': 'Optional — you can add this later',
+  'auth.register2.addLogoOptional': 'Optional â€” you can add this later',
   'auth.register2.shopType': 'Shop type',
   'auth.register2.continue': 'Continue',
   'auth.register2.errorRequired': 'Please name your shop and choose a shop type.',
@@ -370,7 +399,7 @@ export const en = {
   'auth.register3.lifetimeTitle': 'Lifetime',
   'auth.register3.lifetimeBlurb': 'One-time payment, single device',
   'auth.register3.cloudSyncTitle': 'Cloud Sync',
-  'auth.register3.cloudSyncBlurb': 'Monthly / semiannual / yearly · multi-device',
+  'auth.register3.cloudSyncBlurb': 'Monthly / semiannual / yearly Â· multi-device',
   'auth.register3.recommended': 'RECOMMENDED',
   'auth.register3.trialDaysFree': '{days} days free',
   'auth.register3.agreePrefix': 'I agree to the',
@@ -382,7 +411,7 @@ export const en = {
   'auth.register3.genericError': 'Could not create your account.',
 
   // ---------------------------------------------------------------------
-  // Auth — Forgot password / OTP
+  // Auth â€” Forgot password / OTP
   // ---------------------------------------------------------------------
   'auth.forgotPassword.title': 'Forgot password?',
   'auth.forgotPassword.subtitle': "Enter the email linked to your account and we'll send a 6-digit reset code.",
@@ -403,7 +432,7 @@ export const en = {
   'auth.otp.newPassword': 'New password',
   'auth.otp.confirmPassword': 'Confirm new password',
   'auth.otp.invalidCode': 'Enter the 6-digit code.',
-  'auth.otp.invalidPassword': 'Password must be 8–128 characters.',
+  'auth.otp.invalidPassword': 'Password must be 8â€“128 characters.',
   'auth.otp.passwordMismatch': 'Passwords do not match.',
   'auth.otp.resetFailed': 'Could not reset password. Check the code and try again.',
 
@@ -416,8 +445,8 @@ export const en = {
   'onboarding.getStarted': 'Get Started',
 
   'onboarding.slide1.title': 'Run every kind of shop,\none app',
-  'onboarding.slide1.description': 'General stores, pharmacies, hardware, boutiques — AsaanKhata adapts to your business.',
-  'onboarding.slide2.title': 'Track quantity, area, length,\nor packs — your way',
+  'onboarding.slide1.description': 'General stores, pharmacies, hardware, boutiques â€” AsaanDukaan adapts to your business.',
+  'onboarding.slide2.title': 'Track quantity, area, length,\nor packs â€” your way',
   'onboarding.slide2.description': 'Set the stock mode once per shop. Billing and inventory adapt automatically.',
   'onboarding.slide3.title': 'Bill customers, track khata,\nget paid',
   'onboarding.slide3.description': 'Take partial payments and keep a running credit ledger for every customer.',
@@ -425,10 +454,10 @@ export const en = {
   'onboarding.slide4.description': "Every shop works without internet, and syncs the moment you're back online.",
 
   // ---------------------------------------------------------------------
-  // Billing / New Bill (key labels — dictionary coverage only, see the
+  // Billing / New Bill (key labels â€” dictionary coverage only, see the
   // engineering summary for wiring status)
   // ---------------------------------------------------------------------
-  'billing.newBill': 'POS · New Sale',
+  'billing.newBill': 'POS Â· New Sale',
   'billing.paymentContinue': 'Continue to payment',
   'billing.catalogSubtitle': 'Browse products and build the cart',
   'billing.goToCheckout': 'Go to checkout',
@@ -447,9 +476,9 @@ export const en = {
   'billing.milliliters': 'Millilitres',
   'billing.literShort': 'L',
   'billing.milliliterShort': 'mL',
-  'billing.squareFeet': 'ft²',
-  'billing.squareMeters': 'm²',
-  'billing.squareCentimeters': 'cm²',
+  'billing.squareFeet': 'ftÂ²',
+  'billing.squareMeters': 'mÂ²',
+  'billing.squareCentimeters': 'cmÂ²',
   'billing.unit.cm': 'cm',
   'billing.unit.inch': 'inch',
   'billing.unit.feet': 'feet',
@@ -514,7 +543,7 @@ export const en = {
   'billing.billDetail.share': 'Share',
   'billing.billDetail.goToPos': 'Go to POS',
   'billing.billDetail.paid': 'PAID',
-  'billing.billDetail.pendingDue': 'PENDING · {amount} DUE',
+  'billing.billDetail.pendingDue': 'PENDING Â· {amount} DUE',
   'billing.billDetail.discount': 'Discount',
 
   // ---------------------------------------------------------------------
@@ -522,7 +551,7 @@ export const en = {
   // ---------------------------------------------------------------------
   'billing.creditCustomers.totalOutstanding': 'Total credit outstanding',
   'billing.creditCustomers.subtitle': 'Your saved customer directory',
-  'billing.creditCustomers.searchPlaceholder': 'Search customers…',
+  'billing.creditCustomers.searchPlaceholder': 'Search customersâ€¦',
   'billing.creditCustomers.emptyTitle': 'No customers yet',
   'billing.creditCustomers.emptyDescription': 'Add customers here to select them quickly while making a bill.',
   'billing.creditCustomers.addCustomer': 'Add Customer',
@@ -550,7 +579,7 @@ export const en = {
   'billing.customerDetail.recordPayment': 'Record Payment',
   'billing.customerDetail.history': 'History',
   'billing.customerDetail.noActivity': 'No activity yet.',
-  'billing.customerDetail.billAmount': 'Bill · {amount}',
+  'billing.customerDetail.billAmount': 'Bill Â· {amount}',
   'billing.customerDetail.paymentReceived': 'Payment received',
   'billing.customerDetail.savePayment': 'Save Payment',
   'billing.customerDetail.amount': 'Amount',
@@ -566,7 +595,7 @@ export const en = {
   'records.period.month': 'Last 30 days',
   'records.dateFilter': 'Filter by date',
   'records.exportPdf': 'Export PDF',
-  'records.exporting': 'Creating PDF…',
+  'records.exporting': 'Creating PDFâ€¦',
   'records.exportFailed': 'Could not create the PDF report.',
   'records.salesReport': 'Sales and payment report',
   'records.reportBills': 'Bills',
@@ -596,8 +625,8 @@ export const en = {
   'records.paymentFailed': 'Could not record payment',
   'records.error.invalidAmount': 'Enter a positive amount with up to two decimal places.',
   'records.error.customerRequired': 'This bill needs a customer to record a later payment.',
-  'records.error.overBill': 'Payment exceeds this bill’s balance due.',
-  'records.error.overAccount': 'Payment exceeds the customer’s account balance.',
+  'records.error.overBill': 'Payment exceeds this billâ€™s balance due.',
+  'records.error.overAccount': 'Payment exceeds the customerâ€™s account balance.',
   'records.viewPaymentRecord': 'View payment record',
 
   // ---------------------------------------------------------------------
@@ -634,6 +663,13 @@ export const en = {
   'catalog.addProduct.looseUnits': 'Loose units',
   'catalog.addProduct.packPurchasePriceOptional': 'Pack purchase price (optional)',
   'catalog.addProduct.packSalePriceOptional': 'Pack sale price (optional)',
+  'catalog.addProduct.unitPurchasePrice': 'Purchase price per unit',
+  'catalog.addProduct.unitSalePrice': 'Sale price per unit',
+  'catalog.addProduct.fullPackPurchasePriceOptional': 'Purchase price per full pack (optional)',
+  'catalog.addProduct.fullPackSalePriceOptional': 'Sale price per full pack (optional)',
+  'catalog.addProduct.fullPacksInStock': 'Full packs in stock',
+  'catalog.addProduct.looseUnitsInStock': 'Loose units in stock',
+  'catalog.addProduct.packStockHint': 'Full packs are unopened packs. Loose units are individual items outside a full pack.',
   'catalog.addProduct.purchasePrice': 'Purchase price',
   'catalog.addProduct.salePrice': 'Sale price',
   'catalog.addProduct.salePriceHint': 'Default price. You can adjust it for each sale.',
@@ -653,6 +689,10 @@ export const en = {
   'settings.staff.unavailableTitle': 'Staff accounts are coming soon',
   'settings.staff.unavailableDescription': 'Adding team members will be available after account roles and permissions are supported.',
   'settings.staff.ownerOnly': 'Owner account',
+  'settings.staff.overtimeMultiplier': 'Overtime multiplier', 'settings.staff.weeklyOffDays': 'Weekly days off', 'settings.staff.weeklyOffHint': 'Selected days are paid and never deducted as absences.', 'settings.staff.hourlyRate': 'Hourly rate', 'settings.staff.addExpense': 'Add staff expense', 'settings.staff.expenseDescription': 'Task or expense description', 'settings.staff.expenseAmount': 'Amount', 'settings.staff.reimbursement': 'Reimbursement', 'settings.staff.deduction': 'Deduction', 'settings.staff.expenseInvalid': 'Enter a description and a valid amount.', 'settings.staff.salarySlip': 'Salary slip', 'settings.staff.netPayable': 'Net payable', 'settings.staff.overtimePay': 'Overtime pay', 'settings.staff.reimbursements': 'Reimbursements',
+  'settings.staff.members': 'staff members', 'settings.staff.directoryHint': 'Open a staff member to manage monthly attendance and payroll.', 'settings.staff.detail': 'Staff details', 'settings.staff.notFound': 'This staff member is no longer available.', 'settings.staff.noPhone': 'No phone number', 'settings.staff.calendarHint': 'Tap any date to mark attendance. âœ“ present Â· Ã— absent Â· L leave Â· Â½ half day.', 'settings.staff.markAttendance': 'Mark attendance', 'settings.staff.leaveMessage': 'Leave message (optional)', 'settings.staff.leaveMessagePlaceholder': 'e.g. Medical leave', 'settings.staff.leave': 'Leave',
+  'settings.staff.detail': 'Staff details', 'settings.staff.notFound': 'This staff member is no longer available.', 'settings.staff.noPhone': 'No phone number', 'settings.staff.calendarHint': 'Tap any date to mark attendance. âœ“ present Â· Ã— absent Â· L leave Â· Â½ half day.', 'settings.staff.markAttendance': 'Mark attendance', 'settings.staff.leaveMessage': 'Leave message (optional)', 'settings.staff.leaveMessagePlaceholder': 'e.g. Medical leave', 'settings.staff.leave': 'Leave',
+  'settings.staff.attendance': 'Attendance', 'settings.staff.payroll': 'Payroll', 'settings.staff.present': 'Present', 'settings.staff.absent': 'Absent', 'settings.staff.payrollSummary': 'Monthly payroll summary', 'settings.staff.add': 'Add staff', 'settings.staff.edit': 'Edit staff', 'settings.staff.name': 'Staff name', 'settings.staff.phone': 'Phone number', 'settings.staff.cnic': 'CNIC (optional)', 'settings.staff.salary': 'Salary amount', 'settings.staff.workingHours': 'Working hours per day', 'settings.staff.invalid': 'Enter a name and a valid salary amount.', 'settings.staff.emptyTitle': 'Build your staff book', 'settings.staff.emptyDescription': 'Track attendance, overtime and payroll for your shop team.', 'settings.staff.estimatedPay': 'Estimated salary', 'settings.staff.pay': 'Record payment', 'settings.staff.present': 'Present', 'settings.staff.absent': 'Absent', 'settings.staff.half_day': 'Half day', 'settings.staff.holiday': 'Holiday',
   'settings.helpSupport.contactUnavailable': 'Support email will appear here when available.',
   'catalog.addProduct.errorSheetDims': 'Please enter sheet width and height.',
   'catalog.addProduct.errorPhotoPermission': 'Permission to access photos is required to add a product image.',
@@ -721,7 +761,7 @@ export const en = {
   'stock.adjustment.saveAdjustment': 'Save Adjustment',
   'stock.adjustment.errorQuantity': 'Enter a quantity greater than zero.',
   'stock.unitsLeft': '{count} units left',
-  'stock.areaInStock': '{count} ft² in stock',
+  'stock.areaInStock': '{count} ftÂ² in stock',
   'stock.lengthInStock': '{count} m in stock',
   'stock.packInStock': '{count} packs + {loose} loose',
   'stock.liquidInStock': '{count} L in stock',
@@ -732,16 +772,21 @@ export const en = {
   'reports.sales.periodWeek': 'This Week',
   'reports.sales.periodMonth': 'This Month',
   'reports.sales.periodYear': 'This Year',
-  'reports.sales.yearlyNote': "Year-long trends are computed on the server from synced data — run a sync first if this looks empty.",
+  'reports.sales.yearlyNote': "Year-long trends are computed on the server from synced data â€” run a sync first if this looks empty.",
   'reports.sales.monthlyRevenueMargin': 'Monthly revenue & margin',
   'reports.sales.noSyncedDataYear': 'No synced sales data for this year yet.',
-  'reports.sales.marginLabel': '{revenue} · {margin}% margin',
+  'reports.sales.marginLabel': '{revenue} Â· {margin}% margin',
   'reports.sales.netProfit': 'Net Profit',
+  'reports.sales.subtitle': 'Understand sales, profit and business performance',
+  'reports.sales.periodSummary': 'Summary for {period}',
+  'reports.sales.totalSales': 'Total sales',
+  'reports.sales.grossProfit': 'Gross profit',
+  'reports.sales.exportFailed': 'Could not export the report.',
   'reports.sales.revenue': 'Revenue',
   'reports.sales.bills': 'Bills',
   'reports.sales.noSalesPeriod': 'No sales in this period yet.',
   'reports.sales.exportReport': 'Export Report',
-  'reports.sales.reportTitle': 'Sales Report — {period}',
+  'reports.sales.reportTitle': 'Sales Report â€” {period}',
 
   // ---------------------------------------------------------------------
   // Home / Shops List & Add Shop
@@ -769,15 +814,32 @@ export const en = {
   'settings.profile.shopManagement': 'Shop Management',
   'settings.profile.myShopsDesc': 'View, edit, or add shops',
   'settings.profile.changePassword': 'Change Password',
-  'settings.profile.changePasswordDesc': 'Update the password used to sign in to AsaanKhata.',
+  'settings.profile.changePasswordDesc': 'Update the password used to sign in to AsaanDukaan.',
   'settings.profile.currentPassword': 'Current password',
   'settings.profile.newPassword': 'New password',
-  'settings.profile.newPasswordHint': '8–128 characters',
+  'settings.profile.newPasswordHint': '8â€“128 characters',
   'settings.profile.updatePassword': 'Update Password',
   'settings.profile.passwordUpdated': 'Password updated',
   'settings.profile.errorFillBoth': 'Enter your current and new password.',
-  'settings.profile.errorMinLength': 'Password must be 8–128 characters.',
+  'settings.profile.errorMinLength': 'Password must be 8â€“128 characters.',
   'settings.profile.errorGeneric': 'Could not update password. Check your current password and try again.',
+  'settings.profile.privacyData': 'Privacy & Data Control',
+  'settings.profile.privacyDataDesc': 'Download a copy of your account data',
+  'settings.profile.privacyIntro': 'You are in control of your information. Download the complete data we hold for your account at any time.',
+  'settings.profile.downloadDataTitle': 'Download your data',
+  'settings.profile.downloadDataDesc': 'We will prepare a structured JSON file containing your account and business records.',
+  'settings.profile.exportAccount': 'Account and shop details',
+  'settings.profile.exportCatalog': 'Products, categories and inventory',
+  'settings.profile.exportSales': 'Bills, customers and payment history',
+  'settings.profile.exportBilling': 'Subscriptions, notifications and support history',
+  'settings.profile.downloadData': 'Download JSON data',
+  'settings.profile.preparingData': 'Preparing dataâ€¦',
+  'settings.profile.saveData': 'Save your AsaanKhata data',
+  'settings.profile.dataDownloaded': 'Your data file was saved.',
+  'settings.profile.dataReady': 'Your data file is ready to save.',
+  'settings.profile.dataSaved': 'Saved to app storage as',
+  'settings.profile.dataExportFailed': 'Could not prepare your data. Please try again.',
+  'settings.profile.exportNote': 'The export is protected by your signed-in account and is not shared with third parties.',
 
   // ---------------------------------------------------------------------
   // Settings / About
@@ -795,7 +857,7 @@ export const en = {
   'settings.legal.loadFailed': 'This page could not be loaded',
   'settings.legal.loadFailedDescription': 'Check your internet connection and try again, or open the page in your browser.',
   'settings.about.comingSoon': 'Coming soon',
-  'settings.about.copyright': '© {year} AsaanKhata. All rights reserved.',
+  'settings.about.copyright': 'Â© {year} AsaanDukaan. All rights reserved.',
 
   // ---------------------------------------------------------------------
   // Settings / Help & Support
@@ -812,13 +874,19 @@ export const en = {
     'Cloud Sync keeps your data backed up and available on multiple devices on eligible plans. Turn it on from Sync Status in Settings, then sign in on your other device.',
   'settings.helpSupport.faqOfflineQ': 'What happens if I lose internet?',
   'settings.helpSupport.faqOfflineA':
-    "AsaanKhata works fully offline — bills, stock, and khata entries save to this device instantly and sync to the cloud automatically once you're back online.",
-  'settings.helpSupport.faqMultiShopQ': 'Can I use AsaanKhata for more than one shop?',
+    "AsaanDukaan works fully offline â€” bills, stock, and khata entries save to this device instantly and sync to the cloud automatically once you're back online.",
+  'settings.helpSupport.faqMultiShopQ': 'Can I use AsaanDukaan for more than one shop?',
   'settings.helpSupport.faqMultiShopA':
-    'Yes. Add additional shops from Profile → My Shops, and switch between them from the shop selector in the app menu.',
+    'Yes. Add additional shops from Profile â†’ My Shops, and switch between them from the shop selector in the app menu.',
   'settings.helpSupport.contactUs': 'Contact Us',
   'settings.helpSupport.emailSupport': 'Email Support',
-  'settings.helpSupport.noPhoneSupport': 'No phone support line is set up yet — email is the fastest way to reach us for now.',
+  'settings.helpSupport.noPhoneSupport': 'No phone support line is set up yet â€” email is the fastest way to reach us for now.',
+  'settings.helpSupport.contactDetails': 'Contact us directly',
+  'settings.helpSupport.contactUnavailable': 'Not available',
+  'settings.helpSupport.viewFaqs': 'View frequently asked questions',
+  'settings.helpSupport.faqsScreenTitle': 'Frequently Asked Questions',
+  'settings.helpSupport.faqsScreenSubtitle': 'Answers from the AsaanDukaan support team',
+  'settings.helpSupport.faqsEmpty': 'No FAQs are available yet.',
   'settings.helpSupport.form.title': 'Contact Support',
   'settings.helpSupport.form.subtitle': 'Send a support or account request',
   'settings.helpSupport.form.categoryLabel': 'Request type',
@@ -852,7 +920,7 @@ export const en = {
   'settings.syncStatus.notActiveDescription':
     'Your plan works fully offline on this device. Upgrade to Cloud Sync to back up and sync across multiple devices.',
   'settings.syncStatus.upgradeButton': 'Upgrade to Cloud Sync',
-  'settings.syncStatus.syncing': 'Syncing…',
+  'settings.syncStatus.syncing': 'Syncingâ€¦',
   'settings.syncStatus.allSynced': 'All shops synced',
   'settings.syncStatus.lastSynced': 'Last synced: {time}',
   'settings.syncStatus.never': 'never',
@@ -861,7 +929,7 @@ export const en = {
   'settings.syncStatus.statusQueued': 'Queued (offline)',
   'settings.syncStatus.devices': 'Devices',
   'settings.syncStatus.devicesUsed': '{active} of {max} devices used',
-  'settings.syncStatus.loadingDeviceUsage': 'Loading device usage…',
+  'settings.syncStatus.loadingDeviceUsage': 'Loading device usageâ€¦',
   'settings.syncStatus.plan': 'Plan: {tier}',
   'settings.syncStatus.syncNow': 'Sync Now',
 
@@ -870,7 +938,7 @@ export const en = {
   // ---------------------------------------------------------------------
   'subscription.earnCoins.coinBalance': 'Your coin balance',
   'subscription.earnCoins.watchAdSectionTitle': 'Watch ad to earn coins',
-  'subscription.earnCoins.exhausted': "You've watched all the ads available for today — come back tomorrow.",
+  'subscription.earnCoins.exhausted': "You've watched all the ads available for today â€” come back tomorrow.",
   'subscription.earnCoins.watchDescription': 'Watch a short ad to earn {coins} coins. {remaining} of {max} left today.',
   'subscription.earnCoins.watchAdButton': 'Watch ad to earn coins',
   'subscription.earnCoins.cooldownWarning': 'You can watch another ad in {time}.',
@@ -879,13 +947,13 @@ export const en = {
   'subscription.earnCoins.unlockDescription':
     'You have {count} records waiting to sync. Spend coins to unlock cloud sync without upgrading your plan.',
   'subscription.earnCoins.toastEarned': '+{coins} coins earned!',
-  'subscription.earnCoins.toastClosedEarly': 'Ad closed before finishing — no coins earned.',
+  'subscription.earnCoins.toastClosedEarly': 'Ad closed before finishing â€” no coins earned.',
   'subscription.earnCoins.toastCooldown': 'Take a short break before watching more ads.',
   'subscription.earnCoins.toastDailyCap': "You've reached today's ad limit.",
-  'subscription.earnCoins.toastNotReady': 'Ad not ready yet — try again in a moment.',
+  'subscription.earnCoins.toastNotReady': 'Ad not ready yet â€” try again in a moment.',
   'subscription.earnCoins.toastGenericFail': 'Could not show an ad right now.',
   'subscription.earnCoins.toastSyncUnlocked': 'Sync unlocked!',
-  'subscription.earnCoins.toastNotEnoughCoins': 'Not enough coins yet — watch more ads to earn some.',
+  'subscription.earnCoins.toastNotEnoughCoins': 'Not enough coins yet â€” watch more ads to earn some.',
   'subscription.earnCoins.toastUnlockFail': 'Could not unlock sync right now.',
 
   // ---------------------------------------------------------------------
@@ -908,7 +976,7 @@ export const en = {
   'subscription.plans.termTotal': '{cycle} total',
   'subscription.plans.savePercent': 'SAVE {percent}%',
   'subscription.plans.subscribeNow': 'Subscribe now',
-  'subscription.plans.planUnavailable': 'This plan is not yet available for purchase — check back soon.',
+  'subscription.plans.planUnavailable': 'This plan is not yet available for purchase â€” check back soon.',
   'subscription.plans.purchaseFailed': 'Purchase could not be completed.',
   'subscription.plans.subscriptionUpdated': 'Subscription updated!',
   'subscription.plans.purchasesRestored': 'Purchases restored.',
@@ -956,6 +1024,12 @@ export const en = {
   'expenses.delete': 'Delete expense',
   'expenses.deleted': 'Expense deleted',
   'dashboard.salesPeriod': 'Sales in period',
+  'calculator.title': 'Calculator',
+  'calculator.subtitle': 'Quick calculations for your shop',
+  'calculator.quickTool': 'SHOP TOOL',
+  'calculator.openButton': 'Open calculator',
+  'calculator.openDescription': 'Calculate totals, margins, and more',
+  'calculator.delete': 'Delete last digit',
   'dashboard.profitPeriod': 'Profit in period',
   'dateFilter.filterPeriod': 'Filter period',
   'dateFilter.selectDateRange': 'Select date range',
@@ -975,4 +1049,14 @@ export const en = {
   'dateFilter.customRange': 'Custom range',
   'datePicker.chooseDate': 'Choose a date',
   'datePicker.selectDate': 'Select date',
+  'reports.sales.revenueChart': 'Revenue trend',
+  'reports.sales.profitChart': 'Profit trend',  'settings.staff.dailyAttendance': 'Daily attendance',
+  'settings.staff.markAllPresent': 'Mark all present',
+  'settings.staff.markAllPresentMessage': 'Mark every active staff member present for today?',
+  'settings.staff.notMarked': 'Not marked',
+  'settings.staff.overtimeMinutes': 'Overtime minutes',
+  'settings.staff.lateFine': 'Late fine',
+  'settings.staff.attendanceNote': 'Attendance note (optional)',
+  'settings.staff.attendanceDetails': 'Attendance details',
+  'settings.staff.attendanceSummary': 'Monthly attendance summary',
 };

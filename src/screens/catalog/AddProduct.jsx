@@ -5,16 +5,16 @@ import { View, Text, ScrollView, Pressable, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import * as ImagePicker from 'expo-image-picker';
-import { Camera, Pencil, Package, Ruler, Boxes, ScanLine, ChevronRight, Droplets } from 'lucide-react-native';
+import { Camera, Pencil } from 'lucide-react-native';
 import { AnimatedScreen } from '../../components/motion/AnimatedScreen';
 import { Header } from '../../components/ui/Header';
 import { Chip } from '../../components/ui/Chip';
-import { TextField } from '../../components/ui/TextField';
+import { SimpleInput } from '../../components/ui/SimpleInput';
 import { Button } from '../../components/ui/Button';
 import { KeyboardAwareScrollView, KeyboardAwareView } from '../../components/ui/KeyboardAware';
 import { useTheme } from '../../theme';
 import { useCategories } from '../../hooks/useCategories';
-import { useCreateProduct, useProduct, useUpdateProduct } from '../../hooks/useProducts';
+import { normalizeProductFields, useCreateProduct, useProduct, useUpdateProduct } from '../../hooks/useProducts';
 import { useT, useIsUrdu } from '../../store/languageStore';
 import { adsService } from '../../services/adsService';
 import {
@@ -37,6 +37,8 @@ export default function AddProduct() {
   const isUrdu = useIsUrdu();
   const rowDirection = isUrdu ? 'row-reverse' : 'row';
   const textAlign = isUrdu ? 'right' : 'left';
+  const typeChanged = isEditing && existingProduct && stockType !== existingProduct.stockType;
+  const inventoryEditable = !isEditing || typeChanged;
 
   const MODES = [
     { key: 'QUANTITY', label: t('catalog.addProduct.modeQty') },
@@ -50,7 +52,6 @@ export default function AddProduct() {
   const [looseBarcode, setLooseBarcode] = useState('');
   const [scanning, setScanning] = useState(null);
   const [name, setName] = useState('');
-  const [step, setStep] = useState(0);
   const [image, setImage] = useState(null);
   const [selectedImageUri, setSelectedImageUri] = useState(null);
   const [categoryId, setCategoryId] = useState(null);
@@ -177,22 +178,30 @@ export default function AddProduct() {
       };
 
       if (isEditing) {
+        const normalized = normalizeProductFields({
+          name,
+          barcode,
+          looseBarcode,
+          imageLocalUri,
+          imageRemoteUrl,
+          categoryId,
+          stockType,
+          purchasePrice,
+          salePrice,
+          lowStockThreshold: lowStockThreshold || null,
+          unit,
+          quantity,
+          sheetWidth,
+          sheetHeight,
+          packSize,
+          stockPacks,
+          stockLooseUnits,
+          packPurchasePrice,
+          packSalePrice,
+        });
         updateProduct.mutate(
           productId,
-          {
-            name: name.trim(),
-            barcode, looseBarcode,
-            imageLocalUri,
-            imageRemoteUrl,
-            categoryId: categoryId || null,
-            purchasePrice: Number(purchasePrice) / (stockType === 'LIQUID' ? 1000 : 1),
-            salePrice: Number(salePrice) / (stockType === 'LIQUID' ? 1000 : 1),
-            lowStockThreshold: lowStockThreshold === '' ? null : Number(lowStockThreshold) * (stockType === 'LIQUID' ? 1000 : 1),
-            ...(stockType === 'PACK' ? {
-              packPurchasePrice: packPurchasePrice === '' ? null : Number(packPurchasePrice),
-              packSalePrice: packSalePrice === '' ? null : Number(packSalePrice),
-            } : {}),
-          },
+          normalized,
           options
         );
       } else {
@@ -234,37 +243,9 @@ export default function AddProduct() {
   return (
     <AnimatedScreen>
       <SafeAreaView edges={['bottom', 'left', 'right']} style={{ flex: 1 }}>
-        <Header title={isEditing ? t('catalog.editProduct.title') : t('catalog.addProduct.title')} onBack={step === 1 ? () => setStep(0) : undefined} />
-        <View style={{ flexDirection: rowDirection, gap: spacing.xs, paddingHorizontal: spacing.lg, paddingBottom: spacing.sm }}>
-          {[0, 1].map((index) => <View key={index} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: index <= step ? colors.brand.primary : colors.surface.border }} />)}
-        </View>
+        <Header title={isEditing ? t('catalog.editProduct.title') : t('catalog.addProduct.title')} />
 
         <KeyboardAwareView>
-          {step === 0 ? (
-            <KeyboardAwareScrollView contentContainerStyle={{ padding: spacing.lg, gap: spacing.sm }}>
-            <Text style={[typography.body, { color: colors.ink.secondary, marginBottom: spacing.sm, textAlign }]}>{t('catalog.addProduct.chooseUnitDescription')}</Text>
-            {[
-              { key: 'QUANTITY', icon: Package, detail: 'catalog.addProduct.modeQtyDetail' },
-              { key: 'PACK', icon: Boxes, detail: 'catalog.addProduct.modePackDetail' },
-              { key: 'LENGTH', icon: Ruler, detail: 'catalog.addProduct.modeLengthDetail' },
-              { key: 'AREA', icon: ScanLine, detail: 'catalog.addProduct.modeAreaDetail' },
-              { key: 'LIQUID', icon: Droplets, detail: 'catalog.addProduct.modeLiquidDetail' },
-            ].map((option) => {
-              const Icon = option.icon;
-              const selected = stockType === option.key;
-              return (
-                <Pressable key={option.key} accessibilityRole="radio" accessibilityState={{ checked: selected, disabled: isEditing }} disabled={isEditing} onPress={() => { setStockType(option.key); setUnit(option.key === 'LIQUID' ? 'liter' : option.key === 'AREA' ? 'feet' : option.key === 'LENGTH' ? 'meter' : 'cm'); }} style={{ flexDirection: rowDirection, alignItems: 'center', gap: spacing.md, backgroundColor: colors.surface.raised, borderRadius: radii.md, borderWidth: selected ? 2 : 1, borderColor: selected ? colors.brand.primary : colors.surface.border, padding: spacing.md, opacity: isEditing && !selected ? 0.4 : 1 }}>
-                  <View style={{ width: 42, height: 42, borderRadius: radii.md, backgroundColor: colors.brand.primary + '16', alignItems: 'center', justifyContent: 'center' }}><Icon size={21} color={colors.brand.primary} strokeWidth={1.8} /></View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[typography.bodyMedium, { color: colors.ink.primary, textAlign }]}>{MODES.find((mode) => mode.key === option.key)?.label}</Text>
-                    <Text style={[typography.caption, { color: colors.ink.secondary, textAlign }]}>{t(option.detail)}</Text>
-                  </View>
-                  <ChevronRight size={16} color={colors.ink.secondary} />
-                </Pressable>
-              );
-            })}
-            </KeyboardAwareScrollView>
-          ) : (
           <KeyboardAwareScrollView contentContainerStyle={{ padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xl }}>
           <Pressable
             onPress={handlePickImage}
@@ -316,15 +297,15 @@ export default function AddProduct() {
             </Text>
           </Pressable>
 
-          <TextField label={t('catalog.addProduct.productName')} value={name} onChangeText={setName} placeholder="Ceramic Floor Tile 60x60" style={{ textAlign }} />
+          <SimpleInput label={t('catalog.addProduct.productName')} value={name} onChangeText={setName} placeholder="Ceramic Floor Tile 60x60" textAlign={textAlign} />
 
-          <TextField label={t(stockType === 'PACK' ? 'barcode.pack' : 'barcode.label')} value={barcode} onChangeText={setBarcode} autoCapitalize="none" autoCorrect={false} maxLength={128} />
+          <SimpleInput label={t(stockType === 'PACK' ? 'barcode.pack' : 'barcode.label')} value={barcode} onChangeText={setBarcode} autoCapitalize="none" autoCorrect={false} maxLength={128} />
           <View style={{ flexDirection: rowDirection, gap: spacing.sm }}>
             <Button title={t('barcode.scan')} variant="outline" onPress={() => setScanning('barcode')} style={{ flex: 1 }} />
             <Button title={t('barcode.generate')} variant="outline" onPress={() => setBarcode(`AK${randomUUID().replace(/-/g, '').toUpperCase()}`)} style={{ flex: 1 }} />
           </View>
           {stockType === 'PACK' ? <>
-            <TextField label={t('barcode.loose')} value={looseBarcode} onChangeText={setLooseBarcode} autoCapitalize="none" autoCorrect={false} maxLength={128} />
+            <SimpleInput label={t('barcode.loose')} value={looseBarcode} onChangeText={setLooseBarcode} autoCapitalize="none" autoCorrect={false} maxLength={128} />
             <Button title={t('barcode.scanLoose')} variant="outline" onPress={() => setScanning('loose')} />
           </> : null}
 
@@ -352,64 +333,69 @@ export default function AddProduct() {
                   key={m.key}
                   label={m.label}
                   selected={m.key === stockType}
-                  onPress={() => { if (!isEditing) { setStockType(m.key); setUnit(m.key === 'LIQUID' ? 'liter' : m.key === 'AREA' ? 'feet' : m.key === 'LENGTH' ? 'meter' : 'cm'); } }}
+                  onPress={() => { setStockType(m.key); setUnit(m.key === 'LIQUID' ? 'liter' : m.key === 'AREA' ? 'feet' : m.key === 'LENGTH' ? 'meter' : 'cm'); }}
                   style={{ alignItems: 'center' }}
                 />
               ))}
             </View>
           </View>
 
-          {isEditing ? <Text style={[typography.caption, { color: colors.ink.secondary, textAlign }]}>{t('catalog.editProduct.stockHint')}</Text> : null}
+          {isEditing && !typeChanged ? <Text style={[typography.caption, { color: colors.ink.secondary, textAlign }]}>{t('catalog.editProduct.stockHint')}</Text> : null}
 
           {stockType === 'AREA' && (
             <View style={{ backgroundColor: colors.brand.accentLight + '1F', borderRadius: radii.md, padding: spacing.md, gap: spacing.sm }}>
               <Text style={[typography.label, { color: colors.brand.accentDark, letterSpacing: 0.5, textAlign }]}>{t('catalog.addProduct.areaFields')}</Text>
               <View style={{ flexDirection: rowDirection, gap: spacing.sm }}>
-                <TextField label={t('catalog.addProduct.width')} value={sheetWidth} onChangeText={setSheetWidth} placeholder="60" keyboardType="numeric" editable={!isEditing} style={{ flex: 1 }} />
-                <TextField label={t('catalog.addProduct.height')} value={sheetHeight} onChangeText={setSheetHeight} placeholder="60" keyboardType="numeric" editable={!isEditing} style={{ flex: 1 }} />
+                <SimpleInput label={t('catalog.addProduct.width')} value={sheetWidth} onChangeText={setSheetWidth} placeholder="60" keyboardType="numeric" editable={inventoryEditable} style={{ flex: 1 }} />
+                <SimpleInput label={t('catalog.addProduct.height')} value={sheetHeight} onChangeText={setSheetHeight} placeholder="60" keyboardType="numeric" editable={inventoryEditable} style={{ flex: 1 }} />
               </View>
-              <UnitPicker unit={unit} setUnit={setUnit} options={['cm', 'inch', 'feet', 'meter']} disabled={isEditing} />
-              <TextField label={t('catalog.addProduct.sheetsInStock')} value={quantity} onChangeText={setQuantity} placeholder="e.g. 40" keyboardType="numeric" editable={!isEditing} style={{ textAlign }} />
+              <UnitPicker unit={unit} setUnit={setUnit} options={['cm', 'inch', 'feet', 'meter']} disabled={!inventoryEditable} />
+              <SimpleInput label={t('catalog.addProduct.sheetsInStock')} value={quantity} onChangeText={setQuantity} placeholder="e.g. 40" keyboardType="numeric" editable={inventoryEditable} textAlign={textAlign} />
             </View>
           )}
 
           {stockType === 'LENGTH' && (
             <View style={{ backgroundColor: colors.brand.primary + '14', borderRadius: radii.md, padding: spacing.md, gap: spacing.sm }}>
               <Text style={[typography.label, { color: colors.brand.primary, letterSpacing: 0.5, textAlign }]}>{t('catalog.addProduct.lengthFields')}</Text>
-              <TextField label={t('catalog.addProduct.currentStock')} value={quantity} onChangeText={setQuantity} placeholder="86" keyboardType="numeric" editable={!isEditing} style={{ textAlign }} />
-              <UnitPicker unit={unit} setUnit={setUnit} options={['cm', 'meter', 'feet', 'inch']} disabled={isEditing} />
+              <SimpleInput label={t('catalog.addProduct.currentStock')} value={quantity} onChangeText={setQuantity} placeholder="86" keyboardType="numeric" editable={inventoryEditable} textAlign={textAlign} />
+              <UnitPicker unit={unit} setUnit={setUnit} options={['cm', 'meter', 'feet', 'inch']} disabled={!inventoryEditable} />
             </View>
           )}
 
           {stockType === 'PACK' && (
             <View style={{ backgroundColor: colors.brand.accentLight + '1F', borderRadius: radii.md, padding: spacing.md, gap: spacing.sm }}>
               <Text style={[typography.label, { color: colors.brand.accentDark, letterSpacing: 0.5, textAlign }]}>{t('catalog.addProduct.packFields')}</Text>
-              <TextField label={t('catalog.addProduct.unitsPerPack')} value={packSize} onChangeText={setPackSize} placeholder="6" keyboardType="numeric" editable={!isEditing} style={{ textAlign }} />
+              <SimpleInput label={t('catalog.addProduct.unitsPerPack')} value={packSize} onChangeText={setPackSize} placeholder="6" keyboardType="numeric" editable={inventoryEditable} textAlign={textAlign} />
               <View style={{ flexDirection: rowDirection, gap: spacing.sm }}>
-                <TextField label={t('catalog.addProduct.fullPacks')} value={stockPacks} onChangeText={setStockPacks} placeholder="3" keyboardType="numeric" editable={!isEditing} style={{ flex: 1 }} />
-                <TextField label={t('catalog.addProduct.looseUnits')} value={stockLooseUnits} onChangeText={setStockLooseUnits} placeholder="8" keyboardType="numeric" editable={!isEditing} style={{ flex: 1 }} />
+                <SimpleInput label={t('catalog.addProduct.unitPurchasePrice')} value={purchasePrice} onChangeText={setPurchasePrice} placeholder="Rs" keyboardType="numeric" style={{ flex: 1 }} />
+                <SimpleInput label={t('catalog.addProduct.unitSalePrice')} value={salePrice} onChangeText={setSalePrice} placeholder="Rs" keyboardType="numeric" style={{ flex: 1 }} />
               </View>
               <View style={{ flexDirection: rowDirection, gap: spacing.sm }}>
-                <TextField label={t('catalog.addProduct.packPurchasePriceOptional')} value={packPurchasePrice} onChangeText={setPackPurchasePrice} keyboardType="numeric" style={{ flex: 1 }} />
-                <TextField label={t('catalog.addProduct.packSalePriceOptional')} value={packSalePrice} onChangeText={setPackSalePrice} keyboardType="numeric" style={{ flex: 1 }} />
+                <SimpleInput label={t('catalog.addProduct.fullPackPurchasePriceOptional')} value={packPurchasePrice} onChangeText={setPackPurchasePrice} placeholder="Rs" keyboardType="numeric" style={{ flex: 1 }} />
+                <SimpleInput label={t('catalog.addProduct.fullPackSalePriceOptional')} value={packSalePrice} onChangeText={setPackSalePrice} placeholder="Rs" keyboardType="numeric" style={{ flex: 1 }} />
+              </View>
+              <Text style={[typography.caption, { color: colors.ink.secondary, textAlign }]}>{t('catalog.addProduct.packStockHint')}</Text>
+              <View style={{ flexDirection: rowDirection, gap: spacing.sm }}>
+                <SimpleInput label={t('catalog.addProduct.fullPacksInStock')} value={stockPacks} onChangeText={setStockPacks} placeholder="3" keyboardType="numeric" editable={inventoryEditable} style={{ flex: 1 }} />
+                <SimpleInput label={t('catalog.addProduct.looseUnitsInStock')} value={stockLooseUnits} onChangeText={setStockLooseUnits} placeholder="8" keyboardType="numeric" editable={inventoryEditable} style={{ flex: 1 }} />
               </View>
             </View>
           )}
 
           {stockType === 'QUANTITY' && (
-            <TextField label={t('catalog.addProduct.currentStock')} value={quantity} onChangeText={setQuantity} placeholder="e.g. 50" keyboardType="numeric" editable={!isEditing} style={{ textAlign }} />
+            <SimpleInput label={t('catalog.addProduct.currentStock')} value={quantity} onChangeText={setQuantity} placeholder="e.g. 50" keyboardType="numeric" editable={inventoryEditable} textAlign={textAlign} />
           )}
 
           {stockType === 'LIQUID' && (
             <View style={{ backgroundColor: colors.brand.primary + '14', borderRadius: radii.md, padding: spacing.md, gap: spacing.sm }}>
               <Text style={[typography.label, { color: colors.brand.primary, letterSpacing: 0.5, textAlign }]}>{t('catalog.addProduct.liquidFields')}</Text>
-              <TextField label={t('catalog.addProduct.liquidStock')} value={quantity} onChangeText={setQuantity} placeholder="e.g. 250" keyboardType="decimal-pad" editable={!isEditing} style={{ textAlign }} />
-              <UnitPicker unit={unit} setUnit={setUnit} options={['liter', 'ml']} disabled={isEditing} />
+              <SimpleInput label={t('catalog.addProduct.liquidStock')} value={quantity} onChangeText={setQuantity} placeholder="e.g. 250" keyboardType="decimal-pad" editable={inventoryEditable} textAlign={textAlign} />
+              <UnitPicker unit={unit} setUnit={setUnit} options={['liter', 'ml']} disabled={!inventoryEditable} />
             </View>
           )}
 
-          <View style={{ flexDirection: rowDirection, gap: spacing.sm }}>
-            <TextField
+          {stockType !== 'PACK' ? <View style={{ flexDirection: rowDirection, gap: spacing.sm }}>
+            <SimpleInput
               label={`${t('catalog.addProduct.purchasePrice')}${stockType === 'AREA' || stockType === 'LENGTH' || stockType === 'LIQUID' ? ` (${t('catalog.addProduct.perUnit').replace('{unit}', unit)})` : ''}`}
               value={purchasePrice}
               onChangeText={setPurchasePrice}
@@ -417,7 +403,7 @@ export default function AddProduct() {
               keyboardType="numeric"
               style={{ flex: 1 }}
             />
-            <TextField
+            <SimpleInput
               label={`${t('catalog.addProduct.salePrice')}${stockType === 'AREA' || stockType === 'LENGTH' || stockType === 'LIQUID' ? ` (${t('catalog.addProduct.perUnit').replace('{unit}', unit)})` : ''}`}
               value={salePrice}
               onChangeText={setSalePrice}
@@ -425,24 +411,23 @@ export default function AddProduct() {
               keyboardType="numeric"
               style={{ flex: 1 }}
             />
-          </View>
-          <Text style={[typography.caption, { color: colors.ink.secondary, textAlign }]}>{t('catalog.addProduct.salePriceHint')}</Text>
+          </View> : null}
+          {stockType !== 'PACK' ? <Text style={[typography.caption, { color: colors.ink.secondary, textAlign }]}>{t('catalog.addProduct.salePriceHint')}</Text> : null}
 
-          <TextField
+          <SimpleInput
             label={`${t('catalog.addProduct.lowStockThresholdOptional')}${stockType === 'AREA' ? ` (${unit}²)` : stockType === 'LENGTH' || stockType === 'LIQUID' ? ` (${unit})` : ''}`}
             value={lowStockThreshold}
             onChangeText={setLowStockThreshold}
             placeholder="e.g. 10"
             keyboardType="numeric"
-            style={{ textAlign }}
+            textAlign={textAlign}
           />
 
           {error ? <Text style={[typography.caption, { color: colors.semantic.danger, textAlign }]}>{error}</Text> : null}
           </KeyboardAwareScrollView>
-          )}
 
           <View style={{ padding: spacing.lg }}>
-            <Button title={step === 0 ? t('common.next') : isEditing ? t('catalog.editProduct.save') : t('catalog.addProduct.saveProduct')} onPress={step === 0 ? () => setStep(1) : handleSave} loading={saving} />
+            <Button title={isEditing ? t('catalog.editProduct.save') : t('catalog.addProduct.saveProduct')} onPress={handleSave} loading={saving} />
           </View>
         </KeyboardAwareView>
       </SafeAreaView>

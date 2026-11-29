@@ -238,6 +238,50 @@ export const coinUsageLog = sqliteTable('coin_usage_log', {
   createdAt: text('created_at').notNull(),
 });
 
+export const staff = sqliteTable('staff', {
+  id: text('id').primaryKey(),
+  shopId: text('shop_id').notNull(),
+  name: text('name').notNull(),
+  phone: text('phone'),
+  cnic: text('cnic'),
+  salaryType: text('salary_type').notNull().default('MONTHLY'),
+  salaryAmount: real('salary_amount').notNull().default(0),
+  workingHours: real('working_hours').notNull().default(8),
+  weeklyOffDays: text('weekly_off_days').notNull().default('[]'),
+  overtimeMultiplier: real('overtime_multiplier').notNull().default(1),
+  joiningDate: text('joining_date').notNull(),
+  isDeleted: integer('is_deleted', { mode: 'boolean' }).notNull().default(false),
+  deletedAt: text('deleted_at'),
+  syncStatus: text('sync_status').notNull().default('pending'),
+  updatedAt: text('updated_at').notNull(),
+  createdAt: text('created_at').notNull(),
+}, (table) => [index('staff_shop_idx').on(table.shopId), index('staff_shop_pending_idx').on(table.shopId, table.syncStatus)]);
+
+export const staffAttendance = sqliteTable('staff_attendance', {
+  id: text('id').primaryKey(),
+  shopId: text('shop_id').notNull(),
+  staffId: text('staff_id').notNull(),
+  attendanceDate: text('attendance_date').notNull(),
+  status: text('status').notNull().default('PRESENT'),
+  overtimeMinutes: integer('overtime_minutes').notNull().default(0),
+  lateFine: real('late_fine').notNull().default(0),
+  note: text('note'),
+  syncStatus: text('sync_status').notNull().default('pending'),
+  createdAt: text('created_at').notNull(),
+}, (table) => [uniqueIndex('staff_attendance_unique').on(table.shopId, table.staffId, table.attendanceDate), index('staff_attendance_month_idx').on(table.shopId, table.attendanceDate)]);
+
+export const staffPayments = sqliteTable('staff_payments', {
+  id: text('id').primaryKey(),
+  shopId: text('shop_id').notNull(),
+  staffId: text('staff_id').notNull(),
+  amount: real('amount').notNull(),
+  paymentDate: text('payment_date').notNull(),
+  monthKey: text('month_key').notNull(),
+  note: text('note'),
+  syncStatus: text('sync_status').notNull().default('pending'),
+  createdAt: text('created_at').notNull(),
+}, (table) => [index('staff_payments_shop_month_idx').on(table.shopId, table.monthKey)]);
+
 // Single-row table: this device's stable install identity + registration state.
 export const devices = sqliteTable('devices', {
   id: integer('id').primaryKey({ autoIncrement: true }),
@@ -247,6 +291,19 @@ export const devices = sqliteTable('devices', {
   registered: integer('registered', { mode: 'boolean' }).notNull().default(false),
   lastSyncAt: text('last_sync_at'),
 });
+
+export const staffExpenses = sqliteTable('staff_expenses', {
+  id: text('id').primaryKey(),
+  shopId: text('shop_id').notNull(),
+  staffId: text('staff_id').notNull(),
+  amount: real('amount').notNull(),
+  description: text('description').notNull(),
+  expenseType: text('expense_type').notNull().default('REIMBURSEMENT'),
+  expenseDate: text('expense_date').notNull(),
+  monthKey: text('month_key').notNull(),
+  syncStatus: text('sync_status').notNull().default('pending'),
+  createdAt: text('created_at').notNull(),
+}, (table) => [index('staff_expenses_shop_month_idx').on(table.shopId, table.monthKey), index('staff_expenses_staff_idx').on(table.staffId)]);
 
 // Generic key/value store — sync watermark (`lastSyncSince`), onboarding
 // flags that need to be queryable alongside app data, etc.

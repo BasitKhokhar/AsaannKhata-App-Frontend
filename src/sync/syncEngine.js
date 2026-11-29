@@ -23,7 +23,7 @@ async function ensureDeviceRegistered(shopId, replaceExisting) {
   await syncApi.registerDevice({
     shopId,
     deviceId: device.deviceId,
-    deviceName: 'AsaanKhata device',
+    deviceName: 'AsaanDukaan device',
     platform: 'android',
     replaceExisting,
   });

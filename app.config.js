@@ -65,7 +65,7 @@ module.exports = ({ config }) => ({
       "@react-native-community/datetimepicker",
       "./modules/expo-usb-printer/app.plugin.js",
       ["expo-sqlite", { enableFTS: true }],
-      ["expo-camera", { cameraPermission: "Allow AsaanKhata to scan product barcodes.", recordAudioAndroid: false, barcodeScannerEnabled: true }],
+      ["expo-camera", { cameraPermission: "Allow AsaanDukaan to scan product barcodes.", recordAudioAndroid: false, barcodeScannerEnabled: true }],
       "expo-secure-store",
       "expo-font",
       // @react-native-firebase/messaging ships no config plugin of its own —

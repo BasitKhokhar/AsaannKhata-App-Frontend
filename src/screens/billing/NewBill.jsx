@@ -297,7 +297,7 @@ export default function NewBill() {
               <View style={{ flexDirection: direction, justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.surface.raised, borderRadius: radii.md, padding: spacing.md }}><View style={{ flexDirection: direction, alignItems: 'center', gap: spacing.xs }}><PackageCheck size={17} color={colors.ink.secondary} /><Text style={[typography.body, { color: colors.ink.secondary, textAlign: align }]}>{t('billing.lineTotal')}</Text></View><Text style={[typography.h3, { color: colors.ink.primary }]}>{formatCurrency(lineTotal())}</Text></View>
               {error ? <Text style={[typography.caption, { color: colors.semantic.danger, textAlign: align }]}>{error}</Text> : null}
             </ScrollView>
-            <View style={{ flexDirection: 'row', gap: spacing.sm, paddingHorizontal: spacing.lg, paddingBottom: spacing.sm, backgroundColor: colors.surface.card }}>
+            <View style={{ flexDirection: 'row', gap: spacing.sm, paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.sm, backgroundColor: colors.surface.card }}>
               <Button title={t('common.cancel')} variant="outline" compact onPress={() => setSelected(null)} style={{ flex: 1 }} />
               <Button title={t('billing.addToCart')} compact onPress={addToCart} style={{ flex: 1 }} />
             </View>

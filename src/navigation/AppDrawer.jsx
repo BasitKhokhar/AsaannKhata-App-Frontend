@@ -13,6 +13,7 @@ import EarnCoins from '../screens/subscription/EarnCoins';
 import NotificationInbox from '../screens/shared/NotificationInbox';
 import { RecordsStack } from './stacks/RecordsStack';
 import { SidebarContent } from '../components/drawer/SidebarContent';
+import Calculator from '../screens/tools/Calculator';
 
 const Drawer = createDrawerNavigator();
 
@@ -37,6 +38,7 @@ export function AppDrawer() {
       <Drawer.Screen name="Notifications" component={NotificationInbox} />
       <Drawer.Screen name="SubscriptionPlans" component={SubscriptionPlans} />
       <Drawer.Screen name="EarnCoins" component={EarnCoins} />
+      <Drawer.Screen name="Calculator" component={Calculator} />
       <Drawer.Screen name="SettingsStack" component={SettingsStack} />
     </Drawer.Navigator>
   );

@@ -3,7 +3,7 @@ import { View, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { useMutation } from '@tanstack/react-query';
-import { Store, KeyRound } from 'lucide-react-native';
+import { Store, KeyRound, Download } from 'lucide-react-native';
 import { AnimatedScreen } from '../../components/motion/AnimatedScreen';
 import { Header } from '../../components/ui/Header';
 import { Card } from '../../components/ui/Card';
@@ -95,6 +95,23 @@ export default function Profile() {
               {adminId ? (
                 <Text style={[typography.caption, { color: colors.ink.secondary }]}>{t('settings.profile.accountId').replace('{id}', adminId)}</Text>
               ) : null}
+            </Card>
+
+            <Card bordered={false} style={{ padding: spacing.xs }}>
+              <ListRow
+                onPress={() => navigation.navigate('PrivacyDataControl')}
+                style={{ flexDirection: rowDirection }}
+                leading={
+                  <View style={{ width: 38, height: 38, borderRadius: radii.md, backgroundColor: colors.brand.primary + '1A', alignItems: 'center', justifyContent: 'center' }}>
+                    <Download size={18} color={colors.brand.primary} strokeWidth={1.8} />
+                  </View>
+                }
+                title={t('settings.profile.privacyData')}
+                subtitle={t('settings.profile.privacyDataDesc')}
+                titleStyle={{ textAlign }}
+                subtitleStyle={{ textAlign }}
+                showChevron
+              />
             </Card>
 
             <View>

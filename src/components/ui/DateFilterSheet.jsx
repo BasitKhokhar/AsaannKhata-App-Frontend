@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowLeft, ArrowRight } from 'lucide-react-native';
 import { Sheet } from './Sheet';
 import { Button } from './Button';
-import { CalendarPicker } from './CalendarPicker';
+import { DatePickerSheet } from './DatePickerSheet';
 import { useTheme } from '../../theme';
 import { useIsUrdu, useT } from '../../store/languageStore';
 import { DATE_RANGE_PRESETS, dateRangeForPreset, normalizeCustomDateRange } from '../../utils/dateRanges';
@@ -25,7 +25,7 @@ export function DateFilterSheet({ visible, onClose, onSelect, showAllTime = fals
     if (!visible) return;
     setStartDate(value?.startDate ? new Date(value.startDate) : new Date());
     setEndDate(value?.endDate ? new Date(value.endDate) : new Date());
-    setPickerType('start');
+    setPickerType(null);
   }, [visible, value?.startDate, value?.endDate]);
 
   const select = (range, label) => {
@@ -40,6 +40,12 @@ export function DateFilterSheet({ visible, onClose, onSelect, showAllTime = fals
     select(range, 'customRange');
   };
 
+  const closeDatePicker = () => setPickerType(null);
+  const updateDate = (date) => {
+    if (pickerType === 'start') setStartDate(date);
+    else if (pickerType === 'end') setEndDate(date);
+  };
+
   const rows = showAllTime ? [...DATE_RANGE_PRESETS, ['allTime']] : DATE_RANGE_PRESETS;
   const Arrow = isUrdu ? ArrowLeft : ArrowRight;
 
@@ -50,17 +56,6 @@ export function DateFilterSheet({ visible, onClose, onSelect, showAllTime = fals
         <Arrow size={20} color={colors.ink.secondary} />
         <DateButton label={t('dateFilter.endDate')} value={formatDate(endDate)} active={pickerType === 'end'} onPress={() => setPickerType('end')} {...{ colors, radii, typography, spacing }} />
       </View>
-
-      <CalendarPicker
-        value={pickerType === 'start' ? startDate : endDate}
-        rangeStart={startDate}
-        rangeEnd={endDate}
-        onChange={(date) => {
-          if (pickerType === 'start') setStartDate(date);
-          else setEndDate(date);
-        }}
-        maximumDate={new Date()}
-      />
 
       {startDate > endDate ? <Text style={[typography.caption, { color: colors.semantic.danger, textAlign: isUrdu ? 'right' : 'left' }]}>{t('dateFilter.invalidRange')}</Text> : null}
       <Button title={t('dateFilter.showReport')} onPress={showCustomRange} disabled={startDate > endDate} />
@@ -92,6 +87,15 @@ export function DateFilterSheet({ visible, onClose, onSelect, showAllTime = fals
         ))}
       </View>
 
+      <DatePickerSheet
+        visible={pickerType !== null}
+        onClose={closeDatePicker}
+        value={pickerType === 'start' ? startDate : endDate}
+        onChange={updateDate}
+        minimumDate={pickerType === 'end' ? startDate : undefined}
+        maximumDate={pickerType === 'start' ? endDate : new Date()}
+        title={pickerType === 'start' ? t('dateFilter.startDate') : t('dateFilter.endDate')}
+      />
     </Sheet>
   );
 }

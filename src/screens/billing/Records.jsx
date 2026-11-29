@@ -3,7 +3,6 @@ import { Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { Download, Eye, Pencil, ReceiptText, Search } from 'lucide-react-native';
-import { Header } from '../../components/ui/Header';
 import { AnimatedScreen } from '../../components/motion/AnimatedScreen';
 import { Chip } from '../../components/ui/Chip';
 import { Badge } from '../../components/ui/Badge';
@@ -16,9 +15,10 @@ import { formatCurrency } from '../../utils/money';
 import { shareRecordsReport } from '../../utils/recordsReport';
 import { showToast } from '../../store/toastStore';
 import { useT, useIsUrdu } from '../../store/languageStore';
-import { DateFilterSection } from '../../components/ui/DateFilterSection';
 import { DateFilterSheet } from '../../components/ui/DateFilterSheet';
+import { DateFilterSection } from '../../components/ui/DateFilterSection';
 import { DataTable } from '../../components/ui/DataTable';
+import { BottomNav } from '../../components/ui/BottomNav';
 import { dateIsInRange, dateRangeForPreset, dateRangeLabel } from '../../utils/dateRanges';
 import { formatInvoiceId } from '../../utils/invoiceId';
 
@@ -62,7 +62,6 @@ export default function Records() {
   }
 
   const columns = [
-    { key: 'invoice', label: t('records.invoice'), width: 125, render: (item) => formatInvoiceId(item) },
     { key: 'customer', label: t('records.customer'), width: 145, render: (item) => <View><Text numberOfLines={1} style={[typography.bodyMedium, { color: colors.ink.primary, textAlign: align }]}>{item.customerName}</Text>{item.customerPhone ? <Text numberOfLines={1} style={[typography.caption, { color: colors.ink.secondary, textAlign: align }]}>{item.customerPhone}</Text> : null}</View> },
     { key: 'total', label: t('billing.total'), width: 105, render: (item) => formatCurrency(item.totalAmount) },
     { key: 'status', label: t('records.status'), width: 100, align: 'center', render: (item) => <Badge label={t(`records.${item.status.toLowerCase()}`)} tone={item.status === 'PAID' ? 'success' : 'warning'} /> },
@@ -72,18 +71,24 @@ export default function Records() {
 
   return (
     <AnimatedScreen>
-      <SafeAreaView edges={['bottom', 'left', 'right']} style={{ flex: 1 }}>
-        <Header title={t('nav.records')} subtitle={t('records.subtitle')} />
+      <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={{ flex: 1 }}>
+        <Text style={[typography.h1, { color: colors.ink.primary, padding: spacing.lg, paddingBottom: spacing.sm, textAlign: align }]}>{t('nav.records')}</Text>
         <View style={{ paddingHorizontal: spacing.lg, gap: spacing.sm }}>
-          <TextField value={search} onChangeText={setSearch} placeholder={t('records.search')} right={<Search size={16} color={colors.ink.secondary} />} />
-          <DateFilterSection selectedRange={dateRangeLabel(dateRange, dateRangeId, t)} onPress={() => setFilterOpen(true)} />
+          <View style={{ flexDirection: direction, alignItems: 'center', gap: spacing.sm }}>
+            <View style={{ flex: 7, minWidth: 0 }}>
+              <TextField style={{ flex: 1 }} value={search} onChangeText={setSearch} placeholder={t('records.search')} right={<Search size={16} color={colors.ink.secondary} />} />
+            </View>
+            <View style={{ flex: 3, minWidth: 0 }}>
+              <DateFilterSection compact style={{ flex: 1 }} selectedRange={dateRangeLabel(dateRange, dateRangeId, t)} onPress={() => setFilterOpen(true)} />
+            </View>
+          </View>
           <View style={{ flexDirection: direction, gap: spacing.sm }}>
             {['all', 'PAID', 'PENDING'].map((value) => <Chip key={value} label={t(`records.${value.toLowerCase()}`)} selected={status === value} onPress={() => setStatus(value)} />)}
           </View>
           <Pressable onPress={exportReport} disabled={exporting} style={{ flexDirection: direction, alignItems: 'center', justifyContent: 'center', gap: spacing.xs, minHeight: 42, borderRadius: radii.md, backgroundColor: colors.brand.primary, opacity: exporting ? 0.65 : 1 }}><Download size={17} color={colors.ink.onBrand} /><Text style={[typography.label, { color: colors.ink.onBrand }]}>{exporting ? t('records.exporting') : t('records.exportPdf')}</Text></Pressable>
         </View>
 
-        <View style={{ flex: 1, margin: spacing.lg }}>
+        <View style={{ flex: 1, marginHorizontal: spacing.lg, marginTop: spacing.md, marginBottom: spacing.sm }}>
           <DataTable columns={columns} data={visible} keyExtractor={(bill) => bill.id} refreshing={isRefetching} onRefresh={refetch} estimatedItemSize={66} renderEmpty={<View style={{ alignItems: 'center', padding: spacing.xxl, gap: spacing.sm }}><ReceiptText size={32} color={colors.ink.secondary} /><Text style={[typography.body, { color: colors.ink.secondary }]}>{t('records.empty')}</Text></View>} />
         </View>
       </SafeAreaView>
@@ -97,6 +102,7 @@ export default function Records() {
           setDateRangeId(label);
         }}
       />
+      <BottomNav active="records" />
     </AnimatedScreen>
   );
 }

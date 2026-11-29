@@ -1,19 +1,16 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, View, Text, Pressable, ScrollView } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
-import { User, Bell, Cloud, Coins, HelpCircle, Info, Trash2, LogOut, Check, Store, CreditCard, Printer, UserRoundX } from 'lucide-react-native';
+import { Bell, Cloud, Coins, CreditCard, FileText, HelpCircle, Languages, LogOut, MessageCircle, Palette, Printer, Store, Trash2, User, Wrench } from 'lucide-react-native';
 import { AnimatedScreen } from '../../components/motion/AnimatedScreen';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { ListRow } from '../../components/ui/ListRow';
 import { SectionHeader } from '../../components/ui/SectionHeader';
-import { Chip } from '../../components/ui/Chip';
 import { BottomNav } from '../../components/ui/BottomNav';
 import { useTheme } from '../../theme';
 import { useAuthStore } from '../../store/authStore';
-import { useThemeStore } from '../../store/themeStore';
-import { themePresets } from '../../theme/colors';
 import { useLanguageStore, useT, useIsUrdu } from '../../store/languageStore';
 import { showConfirm } from '../../store/confirmStore';
 import { showToast } from '../../store/toastStore';
@@ -24,66 +21,41 @@ import { useShopStore } from '../../store/shopStore';
 import { logoutRevenueCat } from '../../services/revenueCat';
 import { useQueryClient } from '@tanstack/react-query';
 import { entitlementRepository } from '../../db/repositories/entitlementRepository';
-import { useShops } from '../../hooks/useShops';
-import { suggestedPresetForShopType } from '../../theme/colors';
 import { useEntitlement } from '../../hooks/useEntitlement';
 import { hasSyncEntitlement, isAdSupportedEntitlement } from '../../utils/entitlements';
-import { clearAllLocalBusinessData } from '../../db/clearLocalData';
-import { useSyncStore } from '../../store/syncStore';
 
-function rows(t, showEarnCoins, showSync) {
-  return [
-    { key: 'Profile', label: t('settings.profile'), description: t('settings.profileDesc'), icon: User },
-    { key: 'DeleteAccountRequest', route: 'ContactSupport', params: { category: 'deleteAccount' }, label: t('settings.about.deleteAccount'), description: t('settings.about.deleteAccountRequestDesc'), icon: UserRoundX },
-    { key: 'Notifications', label: t('settings.notifications'), description: t('settings.notificationsDesc'), icon: Bell },
-    { key: 'SyncStatus', label: t('settings.syncStatus'), description: t('settings.syncStatusDesc'), icon: Cloud },
-    { key: 'EarnCoins', label: t('settings.earnCoins'), description: t('settings.earnCoinsDesc'), icon: Coins },
-    { key: 'HelpSupport', label: t('settings.helpSupport'), description: t('settings.helpSupportDesc'), icon: HelpCircle },
-    { key: 'About', label: t('settings.about'), description: t('settings.aboutDesc'), icon: Info },
-  ].filter((row) => (showEarnCoins || row.key !== 'EarnCoins') && (showSync || row.key !== 'SyncStatus'));
+function IconTile({ icon: Icon, colors, radii, tone = 'brand' }) {
+  const backgroundColor = tone === 'danger' ? colors.semantic.dangerBg : colors.brand.primary + '1A';
+  const color = tone === 'danger' ? colors.semantic.danger : colors.brand.primary;
+  return <View style={{ width: 40, height: 40, borderRadius: radii.md, backgroundColor, alignItems: 'center', justifyContent: 'center' }}><Icon size={19} color={color} strokeWidth={1.8} /></View>;
 }
 
-const THEME_MODE_KEYS = [
-  { key: 'system', labelKey: 'settings.themeSystem' },
-  { key: 'light', labelKey: 'settings.themeLight' },
-  { key: 'dark', labelKey: 'settings.themeDark' },
-];
+function SettingsRow({ item, colors, radii, rowDirection, textAlign }) {
+  return <ListRow onPress={item.onPress} style={{ flexDirection: rowDirection, paddingVertical: 11 }} leading={<IconTile icon={item.icon} colors={colors} radii={radii} tone={item.tone} />} title={item.title} subtitle={item.subtitle} titleStyle={{ textAlign, color: item.tone === 'danger' ? colors.semantic.danger : colors.ink.primary }} subtitleStyle={{ textAlign }} showChevron />;
+}
 
-const LANGUAGES = [
-  { code: 'en', label: 'English' },
-  { code: 'ur', label: 'اردو' },
-  { code: 'hi', label: 'हिन्दी' },
-];
+function SettingsSection({ title, items, colors, radii, rowDirection, textAlign }) {
+  return <View><SectionHeader title={title} style={{ flexDirection: rowDirection }} /><Card bordered={false} style={{ padding: 4 }}>{items.map((item) => <SettingsRow key={item.key} item={item} colors={colors} radii={radii} rowDirection={rowDirection} textAlign={textAlign} />)}</Card></View>;
+}
 
 export default function Settings() {
   const navigation = useNavigation();
   const queryClient = useQueryClient();
   const { colors, radii, typography, spacing } = useTheme();
-  const activeShopId = useShopStore((s) => s.activeShopId);
-  const adminId = useAuthStore((s) => s.adminId);
-  const themeScope = adminId && activeShopId ? `${adminId}:${activeShopId}` : null;
-  const clearSession = useAuthStore((s) => s.clearSession);
-  const mode = useThemeStore((s) => s.mode);
-  const setMode = useThemeStore((s) => s.setMode);
-  const setPreset = useThemeStore((s) => s.setPreset);
-  const clearPreset = useThemeStore((s) => s.clearPreset);
-  const globalPreset = useThemeStore((s) => s.preset);
-  const shopPresets = useThemeStore((s) => s.shopPresets);
-  const { data: shops = [] } = useShops();
-  const { data: entitlement } = useEntitlement();
-  const activeShop = shops.find((shop) => String(shop.id) === String(activeShopId));
-  const selectedPreset = (themeScope && shopPresets?.[themeScope]) || (activeShop ? suggestedPresetForShopType(activeShop.shopTypeCode) : globalPreset) || 'emerald';
   const t = useT();
   const isUrdu = useIsUrdu();
+  const textAlign = isUrdu ? 'right' : 'left';
+  const rowDirection = isUrdu ? 'row-reverse' : 'row';
   const lang = useLanguageStore((s) => s.lang);
   const setLang = useLanguageStore((s) => s.setLang);
-  const rowDirection = isUrdu ? 'row-reverse' : 'row';
+  const { data: entitlement } = useEntitlement();
+  const clearSession = useAuthStore((s) => s.clearSession);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
-  const [isDeletingLocalData, setIsDeletingLocalData] = useState(false);
-  const isSyncing = useSyncStore((s) => s.isSyncing);
 
   async function handleLogout() {
     if (isLoggingOut) return;
+    const confirmed = await showConfirm({ title: t('settings.logoutConfirmTitle'), message: t('settings.logoutConfirmMessage'), confirmLabel: t('settings.logout'), cancelLabel: t('common.cancel'), icon: <IconTile icon={LogOut} colors={colors} radii={radii} /> });
+    if (!confirmed) return;
     setIsLoggingOut(true);
     try {
       await unregisterCurrentDevice();
@@ -94,8 +66,6 @@ export default function Settings() {
       queryClient.clear();
       logoutRevenueCat().catch(() => {});
       clearSession();
-      // Local SQLite business data is deliberately left intact — the same
-      // shop owner logging back in should see it instantly (offline-first).
     } catch (error) {
       if (__DEV__) console.warn('Logout failed:', error.message);
       showToast(t('settings.logoutFailed'), 'danger');
@@ -103,218 +73,37 @@ export default function Settings() {
     }
   }
 
-  async function handleDeleteLocalData() {
-    if (isDeletingLocalData) return;
-    if (isSyncing) {
-      showToast(t('settings.deleteLocalDataSyncInProgress'), 'warning');
-      return;
-    }
-    const confirmed = await showConfirm({
-      title: t('settings.deleteLocalDataConfirmTitle'),
-      message: t('settings.deleteLocalDataConfirmMessage'),
-      confirmLabel: t('settings.deleteLocalDataConfirmAction'),
-      cancelLabel: t('common.cancel'),
-      isUrgent: true,
-    });
-    if (!confirmed) return;
+  const accountItems = [
+    { key: 'profile', title: t('settings.profile'), subtitle: t('settings.profileDesc'), icon: User, onPress: () => navigation.navigate('Profile') },
+    { key: 'notifications', title: t('settings.notifications'), subtitle: t('settings.notificationsDesc'), icon: Bell, onPress: () => navigation.navigate('Notifications') },
+    ...(hasSyncEntitlement(entitlement) ? [{ key: 'sync', title: t('settings.syncStatus'), subtitle: t('settings.syncStatusDesc'), icon: Cloud, onPress: () => navigation.navigate('SyncStatus') }] : []),
+    ...(isAdSupportedEntitlement(entitlement) ? [{ key: 'coins', title: t('settings.earnCoins'), subtitle: t('settings.earnCoinsDesc'), icon: Coins, onPress: () => navigation.navigate('EarnCoins') }] : []),
+  ];
+  const businessItems = [
+    { key: 'printer', title: t('printer.settings'), subtitle: t('printer.settingsDesc'), icon: Printer, onPress: () => navigation.navigate('PrinterSettings') },
+    { key: 'receipt', title: t('receipt.settings'), subtitle: t('receipt.settingsHint'), icon: FileText, onPress: () => navigation.navigate('ReceiptSettings') },
+    { key: 'scanner', title: t('barcode.settings'), subtitle: t('barcode.setupHelp'), icon: Wrench, onPress: () => navigation.navigate('ScannerSettings') },
+    { key: 'shops', title: t('nav.myShops'), subtitle: t('settings.profile.myShopsDesc'), icon: Store, onPress: () => navigation.navigate('ShopsStack', { screen: 'ShopsList' }) },
+    { key: 'subscription', title: t('nav.subscription'), subtitle: t('settings.subscriptionDesc'), icon: CreditCard, onPress: () => navigation.navigate('SubscriptionPlans') },
+    { key: 'theme', title: t('settings.theme'), subtitle: t('settings.themeDesc'), icon: Palette, onPress: () => navigation.navigate('ThemeSettings') },
+  ];
+  const supportItems = [
+    { key: 'help', title: t('settings.helpSupport'), subtitle: t('settings.helpSupportDesc'), icon: HelpCircle, onPress: () => navigation.navigate('HelpSupport') },
+    { key: 'faqs', title: t('settings.faqs'), subtitle: t('settings.faqsDesc'), icon: MessageCircle, onPress: () => navigation.navigate('Faqs') },
+  ];
+  const legalItems = [{ key: 'legal', title: t('settings.legalPrivacy'), subtitle: t('settings.legalPrivacyDesc'), icon: FileText, onPress: () => navigation.navigate('LegalPrivacy') }];
 
-    setIsDeletingLocalData(true);
-    try {
-      clearAllLocalBusinessData();
-      const localQueryRoots = new Set([
-        'bill', 'bills', 'categories', 'customer', 'customers', 'dashboardStats',
-        'expenses', 'product', 'products', 'profitMarginTrend', 'receiptProfile',
-        'salesByCategory', 'salesByProduct', 'salesReport', 'salesTrend',
-        'stockTransactions', 'syncStatus',
-      ]);
-      queryClient.removeQueries({ predicate: (query) => localQueryRoots.has(query.queryKey[0]) });
-      showToast(t('settings.localDataDeleted'), 'success');
-    } catch (error) {
-      const key = error.code === 'SYNC_IN_PROGRESS'
-        ? 'settings.deleteLocalDataSyncInProgress'
-        : 'settings.localDataDeleteFailed';
-      showToast(t(key), 'danger');
-    } finally {
-      setIsDeletingLocalData(false);
-    }
-  }
-
-  return (
-    <AnimatedScreen>
-      <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1 }}>
-        <Text
-          style={[
-            typography.h1,
-            { color: colors.ink.primary, padding: spacing.lg, paddingBottom: spacing.sm, textAlign: isUrdu ? 'right' : 'left' },
-          ]}
-        >
-          {t('settings.title')}
-        </Text>
-
-        <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.xs, gap: spacing.lg }}>
-          <Card bordered={false} style={{ padding: spacing.xs }}>
-            {rows(t, isAdSupportedEntitlement(entitlement), hasSyncEntitlement(entitlement)).map((row) => (
-              <ListRow
-                key={row.key}
-                onPress={() => navigation.navigate(row.route || row.key, row.params)}
-                style={{ flexDirection: rowDirection }}
-                leading={
-                  <View
-                    style={{
-                      width: 38,
-                      height: 38,
-                      borderRadius: radii.md,
-                      backgroundColor: colors.brand.primary + '1A',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    <row.icon size={18} color={colors.brand.primary} strokeWidth={1.8} />
-                  </View>
-                }
-                title={row.label}
-                subtitle={row.description}
-                titleStyle={{ textAlign: isUrdu ? 'right' : 'left' }}
-                showChevron
-              />
-            ))}
-          </Card>
-
-          <View>
-            <SectionHeader title={t('settings.business')} style={{ flexDirection: rowDirection }} />
-            <Card bordered={false} style={{ padding: spacing.xs }}>
-              <ListRow
-                leading={<Printer size={18} color={colors.brand.primary} />}
-                title={t('printer.settings')}
-                subtitle={t('printer.settingsDesc')}
-                onPress={() => navigation.navigate('PrinterSettings')}
-                showChevron
-                style={{ flexDirection: rowDirection }}
-                titleStyle={{ textAlign: isUrdu ? 'right' : 'left' }}
-                subtitleStyle={{ textAlign: isUrdu ? 'right' : 'left' }}
-              />
-              <ListRow title={t('receipt.settings')} onPress={() => navigation.navigate('ReceiptSettings')} showChevron />
-              <ListRow title={t('barcode.settings')} onPress={() => navigation.navigate('ScannerSettings')} showChevron />
-              <ListRow
-                onPress={() => navigation.navigate('ShopsStack', { screen: 'ShopsList' })}
-                leading={<Store size={18} color={colors.brand.primary} />}
-                title={t('nav.myShops')}
-                subtitle={t('settings.profile.myShopsDesc')}
-                showChevron
-              />
-              <ListRow
-                onPress={() => navigation.navigate('SubscriptionPlans')}
-                leading={<CreditCard size={18} color={colors.brand.primary} />}
-                title={t('nav.subscription')}
-                showChevron
-              />
-            </Card>
-          </View>
-
-          <View>
-            <SectionHeader title={t('settings.theme')} style={{ flexDirection: rowDirection }} />
-            <Card bordered={false} style={{ flexDirection: rowDirection, gap: spacing.xs, padding: spacing.xs }}>
-              {THEME_MODE_KEYS.map((m) => (
-                <Chip
-                  key={m.key}
-                  label={t(m.labelKey)}
-                  selected={mode === m.key}
-                  onPress={() => setMode(m.key)}
-                  style={{ flex: 1, alignItems: 'center' }}
-                />
-              ))}
-            </Card>
-            <Text style={[typography.caption, { color: colors.ink.secondary, marginTop: spacing.md, marginBottom: spacing.sm, textAlign: isUrdu ? 'right' : 'left' }]}>
-              {t('settings.themePaletteDescription')}
-            </Text>
-            <View style={{ flexDirection: rowDirection, flexWrap: 'wrap', gap: spacing.sm }}>
-              {Object.entries(themePresets).map(([key, option]) => {
-                const selected = selectedPreset === key;
-                return (
-                  <Pressable
-                    key={key}
-                    accessibilityRole="radio"
-                    accessibilityState={{ checked: selected }}
-                    onPress={() => setPreset(key, themeScope)}
-                    style={{
-                      width: '31%', minWidth: 94, alignItems: 'center', gap: spacing.xs,
-                      paddingVertical: spacing.md, borderRadius: radii.md, borderWidth: selected ? 2 : 1,
-                      borderColor: selected ? colors.brand.primary : colors.surface.border,
-                      backgroundColor: colors.surface.raised,
-                    }}
-                  >
-                    <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: option.primary, alignItems: 'center', justifyContent: 'center' }}>
-                      {selected ? <Check size={18} color={colors.ink.onBrand} strokeWidth={2.5} /> : null}
-                    </View>
-                    <Text style={[typography.label, { color: colors.ink.primary }]}>{t(`settings.themePreset.${key}`)}</Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-            {themeScope && shopPresets?.[themeScope] ? (
-              <Pressable accessibilityRole="button" onPress={() => clearPreset(themeScope)} style={{ alignSelf: isUrdu ? 'flex-end' : 'flex-start', paddingVertical: spacing.sm, marginTop: spacing.xs }}>
-                <Text style={[typography.label, { color: colors.brand.primary }]}>{t('settings.themeUseBusinessDefault')}</Text>
-              </Pressable>
-            ) : null}
-          </View>
-
-          <View>
-            <SectionHeader title={t('settings.language')} style={{ flexDirection: rowDirection }} />
-            <Card bordered={false} style={{ flexDirection: rowDirection, gap: spacing.xs, padding: spacing.xs }}>
-              {LANGUAGES.map((l) => (
-                <Chip
-                  key={l.code}
-                  label={l.label}
-                  selected={lang === l.code}
-                  onPress={() => setLang(l.code)}
-                  style={{ flex: 1, alignItems: 'center' }}
-                />
-              ))}
-            </Card>
-          </View>
-
-          <Card bordered={false} style={{ padding: spacing.xs }}>
-            <ListRow
-              onPress={handleDeleteLocalData}
-              style={{ flexDirection: rowDirection }}
-              leading={
-                <View
-                  style={{
-                    width: 38,
-                    height: 38,
-                    borderRadius: radii.md,
-                    backgroundColor: colors.semantic.dangerBg,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <Trash2 size={18} color={colors.semantic.danger} strokeWidth={1.8} />
-                </View>
-              }
-              title={t('settings.deleteLocalData')}
-              subtitle={t('settings.deleteLocalDataDesc')}
-              titleStyle={{ color: colors.semantic.danger, textAlign: isUrdu ? 'right' : 'left' }}
-              subtitleStyle={{ textAlign: isUrdu ? 'right' : 'left' }}
-              trailing={isDeletingLocalData ? <ActivityIndicator size="small" color={colors.semantic.danger} /> : null}
-            />
-          </Card>
-
-          <Button
-            title={t('settings.logout')}
-            onPress={handleLogout}
-            variant="danger"
-            loading={isLoggingOut}
-            disabled={isLoggingOut}
-            icon={<LogOut size={17} color={colors.semantic.danger} strokeWidth={1.8} />}
-            style={{
-              width: '100%',
-              borderWidth: 1.5,
-              borderColor: colors.semantic.danger,
-            }}
-          />
-        </ScrollView>
-      </SafeAreaView>
-      <BottomNav active="settings" />
-    </AnimatedScreen>
-  );
+  return <AnimatedScreen><SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1 }}>
+    <Text style={[typography.h1, { color: colors.ink.primary, paddingHorizontal: spacing.lg, paddingTop: spacing.lg, paddingBottom: spacing.xs, textAlign }]}>{t('settings.title')}</Text>
+    <Text style={[typography.body, { color: colors.ink.secondary, paddingHorizontal: spacing.lg, paddingBottom: spacing.lg, textAlign }]}>{t('settings.subtitle')}</Text>
+    <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingTop: 0, paddingBottom: spacing.xl, gap: spacing.lg }} showsVerticalScrollIndicator={false}>
+      <SettingsSection title={t('settings.account')} items={accountItems} colors={colors} radii={radii} rowDirection={rowDirection} textAlign={textAlign} />
+      <SettingsSection title={t('settings.business')} items={businessItems} colors={colors} radii={radii} rowDirection={rowDirection} textAlign={textAlign} />
+      <SettingsSection title={t('settings.support')} items={supportItems} colors={colors} radii={radii} rowDirection={rowDirection} textAlign={textAlign} />
+      <SettingsSection title={t('settings.legalPrivacy')} items={legalItems} colors={colors} radii={radii} rowDirection={rowDirection} textAlign={textAlign} />
+      <View><SectionHeader title={t('settings.preferences')} style={{ flexDirection: rowDirection }} /><Card bordered={false} style={{ padding: 4 }}><SettingsRow item={{ key: 'language', title: t('settings.language'), subtitle: t('settings.languageDesc'), icon: Languages }} colors={colors} radii={radii} rowDirection={rowDirection} textAlign={textAlign} /><View style={{ flexDirection: rowDirection, gap: spacing.xs, padding: spacing.sm }}>{[{ code: 'en', label: 'English' }, { code: 'ur', label: 'اردو' }, { code: 'hi', label: 'हिन्दी' }].map((language) => <Button key={language.code} title={language.label} compact variant={lang === language.code ? 'primary' : 'outline'} onPress={() => setLang(language.code)} style={{ flex: 1 }} />)}</View></Card></View>
+      <View><SectionHeader title={t('settings.accountActions')} style={{ flexDirection: rowDirection }} /><Card bordered={false} style={{ padding: 4 }}><SettingsRow item={{ key: 'local', title: t('settings.deleteLocalData'), subtitle: t('settings.deleteLocalDataDesc'), icon: Trash2, tone: 'danger', onPress: () => navigation.navigate('LocalDataManagement') }} colors={colors} radii={radii} rowDirection={rowDirection} textAlign={textAlign} /><SettingsRow item={{ key: 'delete', title: t('settings.about.deleteAccount'), subtitle: t('settings.about.deleteAccountRequestDesc'), icon: User, tone: 'danger', onPress: () => navigation.navigate('HelpSupport', { category: 'delete_account' }) }} colors={colors} radii={radii} rowDirection={rowDirection} textAlign={textAlign} /></Card></View>
+      <Button title={t('settings.logout')} onPress={handleLogout} variant="danger" loading={isLoggingOut} disabled={isLoggingOut} icon={<LogOut size={17} color={colors.semantic.danger} strokeWidth={1.8} />} style={{ width: '100%', borderWidth: 1.5, borderColor: colors.semantic.danger }} />
+    </ScrollView>
+  </SafeAreaView><BottomNav active="settings" /></AnimatedScreen>;
 }

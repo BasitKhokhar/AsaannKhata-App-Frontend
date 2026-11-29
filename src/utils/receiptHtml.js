@@ -52,7 +52,7 @@ export function buildReceiptHtml({ shopName, bill, config: input, statement = fa
     .amount{width:36%;text-align:end;direction:ltr;font-variant-numeric:tabular-nums;padding-inline-start:8px}thead{display:table-header-group}tr{break-inside:avoid}thead th{font-size:.85em;border-bottom:1px solid ${palette.ink600}}
     .summary{border-top:1px dashed ${palette.ink600};margin-top:12px;break-inside:avoid}.total{font-size:1.2em;font-weight:bold}.meta{margin:12px 0}.footer{text-align:center;border-top:1px dashed ${palette.ink600};margin-top:16px;padding-top:12px;break-inside:avoid}
   </style></head><body><main>
-    <header>${config.showLogo && config.logoData ? `<img src="${config.logoData}" alt="">` : ''}<h1>${e(config.displayName || shopName || 'AsaanKhata')}</h1>
+    <header>${config.showLogo && config.logoData ? `<img src="${config.logoData}" alt="">` : ''}<h1>${e(config.displayName || shopName || 'AsaanDukaan')}</h1>
     ${config.address ? `<p>${e(config.address)}</p>` : ''}${config.phone ? `<p dir="ltr">${e(config.phone)}</p>` : ''}</header>
     <div class="meta"><strong>${e(t(statement ? 'receipt.statement' : 'receipt.title'))}</strong>
     <p dir="ltr">${e(formatInvoiceId(bill))}</p><p>${e(new Date(bill.createdAt).toLocaleString(config.language === 'ur' ? 'ur-PK' : config.language === 'hi' ? 'hi-IN' : 'en-PK'))}</p>

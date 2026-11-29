@@ -40,7 +40,7 @@ async function requestPermission() {
 }
 
 function getDeviceName() {
-  return Constants.deviceName || Constants.platform?.ios?.model || `AsaanKhata ${Platform.OS} device`;
+  return Constants.deviceName || Constants.platform?.ios?.model || `AsaanDukaan ${Platform.OS} device`;
 }
 
 export async function registerCurrentToken() {

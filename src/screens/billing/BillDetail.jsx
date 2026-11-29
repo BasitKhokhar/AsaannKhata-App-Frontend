@@ -64,7 +64,7 @@ export default function BillDetail() {
           >
             <View style={{ alignItems: 'center' }}>
               <Logo size={30} color={colors.brand.primary} accentColor={colors.brand.accentLight} />
-              <Text style={[typography.h3, { color: colors.ink.primary, marginTop: spacing.xs }]}>{shopName || 'AsaanKhata'}</Text>
+              <Text style={[typography.h3, { color: colors.ink.primary, marginTop: spacing.xs }]}>{shopName || 'AsaanDukaan'}</Text>
               <Text style={[typography.label, { color: colors.brand.primary, marginTop: spacing.xs }]}>{t('receipt.title')}</Text>
               <Text style={[typography.caption, { color: colors.ink.secondary }]}>
                 {new Date(bill.createdAt).toLocaleString()} · {formatInvoiceId(bill)}

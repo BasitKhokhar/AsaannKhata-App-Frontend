@@ -35,7 +35,7 @@ export default function Login() {
           <KeyboardAwareScrollView contentContainerStyle={{ flexGrow: 1, padding: spacing.xl }}>
             <View style={{ alignItems: 'center', marginTop: spacing.xl }}>
               <Logo size={68} color={colors.brand.primary} accentColor={colors.brand.accentLight} />
-              <Text style={[typography.h2, { color: colors.ink.primary, marginTop: spacing.sm }]}>AsaanKhata</Text>
+              <Text style={[typography.h2, { color: colors.ink.primary, marginTop: spacing.sm }]}>AsaanDukaan</Text>
               <Text style={[typography.h1, { color: colors.ink.primary, marginTop: spacing.xl, textAlign: 'center' }]}>{t('auth.login.welcomeBack')}</Text>
               <Text style={[typography.caption, { color: colors.ink.secondary, marginTop: spacing.xs, textAlign: 'center' }]}>
                 {t('auth.login.subtitle')}

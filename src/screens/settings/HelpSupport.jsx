@@ -1,104 +1,48 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, Pressable } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
+import { Mail, Phone } from 'lucide-react-native';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import { useQuery } from '@tanstack/react-query';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useNavigation } from '@react-navigation/native';
-import { ChevronDown, MessageCircle } from 'lucide-react-native';
 import { AnimatedScreen } from '../../components/motion/AnimatedScreen';
-import { Header } from '../../components/ui/Header';
+import { KeyboardAwareScrollView, KeyboardAwareView } from '../../components/ui/KeyboardAware';
+import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
-import { ListRow } from '../../components/ui/ListRow';
-import { SectionHeader } from '../../components/ui/SectionHeader';
+import { Header } from '../../components/ui/Header';
+import { TextField } from '../../components/ui/TextField';
 import { useTheme } from '../../theme';
-import { useT, useIsUrdu } from '../../store/languageStore';
+import { useAuthStore } from '../../store/authStore';
+import { useIsUrdu, useT } from '../../store/languageStore';
+import { showToast } from '../../store/toastStore';
+import { notificationsApi } from '../../services/notificationsApi';
+import { supportApi } from '../../services/supportApi';
 
-function FaqRow({ question, answer }) {
-  const { colors, radii, typography, spacing } = useTheme();
-  const [open, setOpen] = useState(false);
-  const isUrdu = useIsUrdu();
-
-  return (
-    <Pressable
-      onPress={() => setOpen((o) => !o)}
-      style={{
-        paddingVertical: spacing.sm,
-        paddingHorizontal: spacing.md,
-        borderRadius: radii.md,
-      }}
-    >
-      <View style={{ flexDirection: isUrdu ? 'row-reverse' : 'row', alignItems: 'center', gap: spacing.sm }}>
-        <Text style={[typography.bodyMedium, { color: colors.ink.primary, flex: 1, textAlign: isUrdu ? 'right' : 'left' }]}>{question}</Text>
-        <View style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }}>
-          <ChevronDown size={18} color={colors.ink.secondary} />
-        </View>
-      </View>
-      {open ? (
-        <Text style={[typography.body, { color: colors.ink.secondary, marginTop: spacing.xs, textAlign: isUrdu ? 'right' : 'left' }]}>{answer}</Text>
-      ) : null}
-    </Pressable>
-  );
-}
+const CATEGORY_KEYS = ['app_bug', 'general_question', 'billing', 'account', 'feature_request', 'privacy', 'delete_account', 'other'];
 
 export default function HelpSupport() {
-  const navigation = useNavigation();
-  const { colors, radii, typography, spacing } = useTheme();
-  const t = useT();
-  const isUrdu = useIsUrdu();
-  const rowDirection = isUrdu ? 'row-reverse' : 'row';
+  const navigation = useNavigation(); const route = useRoute();
+  const t = useT(); const isUrdu = useIsUrdu();
+  const { colors, typography, spacing, radii } = useTheme();
+  const accountEmail = useAuthStore((state) => state.email) || '';
+  const textAlign = isUrdu ? 'right' : 'left'; const rowDirection = isUrdu ? 'row-reverse' : 'row';
+  const { data } = useQuery({ queryKey: ['supportInfo'], queryFn: supportApi.getInfo });
+  const [category, setCategory] = useState(route.params?.category === 'delete_account' ? 'delete_account' : 'general_question');
+  const [email, setEmail] = useState(accountEmail);
+  const [subject, setSubject] = useState(''); const [message, setMessage] = useState(''); const [sending, setSending] = useState(false);
+  const contact = data?.contact || {};
 
-  const FAQS = [
-    { question: t('settings.helpSupport.faqAddProductQ'), answer: t('settings.helpSupport.faqAddProductA') },
-    { question: t('settings.helpSupport.faqKhataQ'), answer: t('settings.helpSupport.faqKhataA') },
-    { question: t('settings.helpSupport.faqSyncQ'), answer: t('settings.helpSupport.faqSyncA') },
-    { question: t('settings.helpSupport.faqOfflineQ'), answer: t('settings.helpSupport.faqOfflineA') },
-    { question: t('settings.helpSupport.faqMultiShopQ'), answer: t('settings.helpSupport.faqMultiShopA') },
-  ];
+  async function submit() {
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) return showToast(t('settings.helpSupport.form.invalidEmail'), 'danger');
+    if (!subject.trim() || message.trim().length < 10) return showToast(t('settings.helpSupport.form.required'), 'danger');
+    setSending(true);
+    try { await notificationsApi.createSupportRequest({ email: email.trim(), category, subject: subject.trim(), message: message.trim() }); setSubject(''); setMessage(''); showToast(t('settings.helpSupport.form.submitted'), 'success'); }
+    catch (error) { showToast(error.response?.data?.message || t('settings.helpSupport.form.submitFailed'), 'danger'); }
+    finally { setSending(false); }
+  }
 
-  return (
-    <AnimatedScreen>
-      <SafeAreaView edges={['bottom', 'left', 'right']} style={{ flex: 1 }}>
-        <Header title={t('settings.helpSupport')} subtitle={t('settings.helpSupportDesc')} />
-        <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.xs, gap: spacing.lg }}>
-          <View>
-            <SectionHeader title={t('settings.helpSupport.faqTitle')} style={{ flexDirection: rowDirection }} />
-            <Card bordered={false} style={{ padding: spacing.xs, gap: spacing.xs }}>
-              {FAQS.map((faq) => (
-                <FaqRow key={faq.question} question={faq.question} answer={faq.answer} />
-              ))}
-            </Card>
-          </View>
-
-          <View>
-            <SectionHeader title={t('settings.helpSupport.contactUs')} style={{ flexDirection: rowDirection }} />
-            <Card bordered={false} style={{ padding: spacing.xs }}>
-              <ListRow
-                onPress={() => navigation.navigate('ContactSupport')}
-                style={{ flexDirection: rowDirection }}
-                leading={
-                  <View
-                    style={{
-                      width: 38,
-                      height: 38,
-                      borderRadius: radii.md,
-                      backgroundColor: colors.brand.primary + '1A',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    <MessageCircle size={18} color={colors.brand.primary} strokeWidth={1.8} />
-                  </View>
-                }
-                title={t('settings.helpSupport.form.title')}
-                subtitle={t('settings.helpSupport.form.subtitle')}
-                titleStyle={{ textAlign: isUrdu ? 'right' : 'left' }}
-                showChevron
-              />
-            </Card>
-            <Text style={[typography.caption, { color: colors.ink.secondary, marginTop: spacing.sm, paddingHorizontal: spacing.md, textAlign: isUrdu ? 'right' : 'left' }]}>
-              {t('settings.helpSupport.noPhoneSupport')}
-            </Text>
-          </View>
-        </ScrollView>
-      </SafeAreaView>
-    </AnimatedScreen>
-  );
+  return <AnimatedScreen><SafeAreaView edges={['bottom', 'left', 'right']} style={{ flex: 1 }}><Header title={t('settings.helpSupport')} subtitle={t('settings.helpSupportDesc')} /><KeyboardAwareView><KeyboardAwareScrollView contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.xs, gap: spacing.lg }}>
+    <Card style={{ gap: spacing.md }}><Text style={[typography.h3, { color: colors.ink.primary, textAlign }]}>{t('settings.helpSupport.contactDetails')}</Text><View style={{ flexDirection: rowDirection, gap: spacing.sm }}><View style={{ flex: 1, flexDirection: rowDirection, alignItems: 'center', gap: spacing.xs }}><Mail size={16} color={colors.brand.primary} /><Text numberOfLines={1} style={[typography.caption, { color: colors.ink.primary, flex: 1, textAlign }]}>{contact.email || t('settings.helpSupport.contactUnavailable')}</Text></View><View style={{ flex: 1, flexDirection: rowDirection, alignItems: 'center', gap: spacing.xs }}><Phone size={16} color={colors.brand.primary} /><Text numberOfLines={1} style={[typography.caption, { color: colors.ink.primary, flex: 1, textAlign }]}>{contact.phone || t('settings.helpSupport.contactUnavailable')}</Text></View></View></Card>
+    <Card style={{ gap: spacing.md }}><Text style={[typography.h3, { color: colors.ink.primary, textAlign }]}>{t('settings.helpSupport.form.title')}</Text><TextField label={t('settings.helpSupport.form.categoryLabel')} value={t(`settings.helpSupport.form.category.${category}`)} editable={false} /><TextField label={t('settings.helpSupport.form.contactEmail')} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" /><TextField label={t('settings.helpSupport.form.subject')} value={subject} onChangeText={setSubject} placeholder={t('settings.helpSupport.form.subjectPlaceholder')} maxLength={160} /><TextField label={t('settings.helpSupport.form.message')} value={message} onChangeText={setMessage} placeholder={t('settings.helpSupport.form.messagePlaceholder')} multiline numberOfLines={6} maxLength={5000} /><Button title={t('settings.helpSupport.form.submit')} onPress={submit} loading={sending} disabled={sending} /></Card>
+    <Pressable onPress={() => navigation.navigate('Faqs')} style={{ minHeight: 50, borderRadius: radii.lg, backgroundColor: colors.brand.accentLight, alignItems: 'center', justifyContent: 'center' }}><Text style={[typography.bodyMedium, { color: colors.brand.primary }]}>{t('settings.helpSupport.viewFaqs')}</Text></Pressable>
+  </KeyboardAwareScrollView></KeyboardAwareView></SafeAreaView></AnimatedScreen>;
 }

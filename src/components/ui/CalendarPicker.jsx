@@ -20,7 +20,7 @@ function monthLabel(date, locale) {
   return date.toLocaleDateString(locale, { month: 'long', year: 'numeric' });
 }
 
-export function CalendarPicker({ value, onChange, minDate, maxDate = new Date(), rangeStart, rangeEnd }) {
+export function CalendarPicker({ value, onChange, minDate, maxDate, maximumDate = new Date(), rangeStart, rangeEnd }) {
   const { colors, radii, typography, spacing } = useTheme();
   const isUrdu = useIsUrdu();
   const lang = useLanguageStore((state) => state.lang);
@@ -44,7 +44,8 @@ export function CalendarPicker({ value, onChange, minDate, maxDate = new Date(),
   }, [visibleMonth]);
 
   const canGoPrevious = !minDate || new Date(visibleMonth.getFullYear(), visibleMonth.getMonth(), 1) > new Date(new Date(minDate).getFullYear(), new Date(minDate).getMonth(), 1);
-  const canGoNext = !maxDate || new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() + 1, 1) <= new Date(new Date(maxDate).getFullYear(), new Date(maxDate).getMonth(), 1);
+  const effectiveMaxDate = maxDate || maximumDate;
+  const canGoNext = !effectiveMaxDate || new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() + 1, 1) <= new Date(new Date(effectiveMaxDate).getFullYear(), new Date(effectiveMaxDate).getMonth(), 1);
   const weekdays = Array.from({ length: 7 }, (_, index) => new Date(2024, 0, 7 + index).toLocaleDateString(locale, { weekday: 'short' }));
   const direction = isUrdu ? 'row-reverse' : 'row';
 
@@ -53,7 +54,7 @@ export function CalendarPicker({ value, onChange, minDate, maxDate = new Date(),
   }
 
   function selectDay(day) {
-    if ((minDate && beforeDay(day, minDate)) || (maxDate && afterDay(day, maxDate))) return;
+    if ((minDate && beforeDay(day, minDate)) || (effectiveMaxDate && afterDay(day, effectiveMaxDate))) return;
     onChange?.(startOfDay(day));
   }
 
@@ -77,7 +78,7 @@ export function CalendarPicker({ value, onChange, minDate, maxDate = new Date(),
       <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
         {days.map((day) => {
           const inMonth = day.getMonth() === visibleMonth.getMonth();
-          const disabled = (minDate && beforeDay(day, minDate)) || (maxDate && afterDay(day, maxDate));
+          const disabled = (minDate && beforeDay(day, minDate)) || (effectiveMaxDate && afterDay(day, effectiveMaxDate));
           const selected = sameDay(day, value);
           const inRange = rangeStart && rangeEnd && !beforeDay(day, rangeStart) && !afterDay(day, rangeEnd);
           const rangeEdge = sameDay(day, rangeStart) || sameDay(day, rangeEnd);

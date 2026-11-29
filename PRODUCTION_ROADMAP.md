@@ -37,7 +37,7 @@ AsaanKhata should be a general shop POS and ledger, not a copy of AttaChaki's fl
 | Subscriptions | Direct Google Play Billing through `expo-iap` and server verification | RevenueCat client and webhook/verify code | Configure real keys/products/entitlements/webhook; test purchase/restore/expiry/refund |
 | Ads and coins | Banner/interstitial/reward and coin/sync economy | Banner/interstitial/reward + server coin endpoints | Verify callbacks, billing rules, free-tier sync unlock, invalid ad responses |
 | Push/local reminders | Expo notifications, local reminders, push and routing | FCM push and in-app notification list; local reminder scheduling absent | Test device registration/token retry/deep links; add opt-in local reminders if needed |
-| Help/privacy | Support, issue reports, data export, account delete/restore | Help text; account-delete row only signs out; support email placeholder | Build support channel, privacy/data export, actual deletion and retention policy |
+| Help/privacy | Support, issue reports, data export, account delete/restore | Support requests, authenticated JSON data export, privacy/terms links; account-delete request and retention workflow remain | Complete actual account deletion/restore and retention policy |
 | Onboarding/tour | Guided replayable tour | Four-slide onboarding only | Add contextual first-use guidance after core flows stabilize |
 | Release operations | In-app update/review prompts, Play audit/readme | EAS profiles, Sentry/Firebase integration points | Release build, crash reporting, store assets/policies, staged rollout and rollback |
 
@@ -65,7 +65,7 @@ AsaanKhata should be a general shop POS and ledger, not a copy of AttaChaki's fl
 1. RevenueCat: real Android/iOS SDK keys, product IDs matching `SubscriptionPlan.revenueCatProductId`, offerings, webhook secret, backend API key, sandbox accounts, subscription history and clear purchase/restore/manage UX. Google Play Billing for in-app digital subscriptions should flow through RevenueCat's Play integration; customer tender methods in bills are a separate business feature.
 2. Ads: test IDs in development, real AdMob IDs in release, consent/privacy decisions for target regions, reward deduplication, limits, cooldown, coin balance reconciliation and no ads for paid tiers.
 3. Notifications: retry FCM token registration after sync device registration; handle foreground/background/cold-start navigation; align notification preferences with actual delivery. Add optional local stock/credit/trial reminders with permissions and opt-out.
-4. Trust and compliance: real account deletion with backend purge/retention, self-service data export, support channel and issue reports, privacy/terms pages, data safety declarations, backup/recovery explanation.
+4. Trust and compliance: real account deletion with backend purge/retention, self-service data export, support channel and issue reports, privacy/terms pages, data safety declarations, backup/recovery explanation. Self-service JSON export is implemented at `GET /auth/admin/export-data` and surfaced in Profile > Privacy & Data Control.
 5. Adoption: replayable contextual walkthrough, helpful empty states, feedback prompts, in-app update path if suitable for the Expo 57 release setup.
 
 ## P3: release engineering and quality gates

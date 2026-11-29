@@ -1,6 +1,6 @@
 import { eq, and, gte, lte, inArray, sql } from 'drizzle-orm';
 import { db } from '../client';
-import { bills, billItems, products, expenses } from '../schema';
+import { bills, billItems, products, expenses, customers } from '../schema';
 import { isLowStock } from '../../utils/stock';
 
 function startOfTodayIso() {
@@ -69,6 +69,14 @@ export function computeSalesReport(shopId, range) {
 
   const revenue = periodBills.reduce((sum, b) => sum + (b.totalAmount || 0), 0);
   const productTotals = new Map();
+  const trendByDate = new Map();
+  const billDates = new Map(periodBills.map((bill) => [bill.id, new Date(bill.createdAt).toISOString().slice(0, 10)]));
+  for (const bill of periodBills) {
+    const dateKey = billDates.get(bill.id);
+    const day = trendByDate.get(dateKey) || { revenue: 0, profit: 0 };
+    day.revenue += bill.totalAmount || 0;
+    trendByDate.set(dateKey, day);
+  }
   let grossProfit = 0;
 
   for (const row of loadBillItems(periodBills)) {
@@ -78,6 +86,16 @@ export function computeSalesReport(shopId, range) {
     if (cost != null) {
       grossProfit += (item.total || 0) - cost;
     }
+    const dateKey = billDates.get(item.billId);
+    const day = trendByDate.get(dateKey) || { revenue: 0, profit: 0 };
+    if (cost != null) day.profit += (item.total || 0) - cost;
+    trendByDate.set(dateKey, day);
+  }
+  for (const bill of periodBills) {
+    const dateKey = new Date(bill.createdAt).toISOString().slice(0, 10);
+    const day = trendByDate.get(dateKey) || { revenue: 0, profit: 0 };
+    day.profit -= bill.discount || 0;
+    trendByDate.set(dateKey, day);
   }
   grossProfit -= periodBills.reduce((sum, bill) => sum + (bill.discount || 0), 0);
 
@@ -88,7 +106,15 @@ export function computeSalesReport(shopId, range) {
 
   const expenseRows = db.select().from(expenses).where(and(eq(expenses.shopId, shopId), eq(expenses.isDeleted, false), ...rangeConditions(expenses.occurredAt, selectedRange))).all();
   const expenseTotal = expenseRows.reduce((sum, expense) => sum + expense.amount, 0);
-  return { grossProfit, expenseTotal, netProfit: grossProfit - expenseTotal, revenue, billCount: periodBills.length, topProducts };
+  const dailyTrend = [...trendByDate.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([date, values]) => ({
+      label: new Date(`${date}T00:00:00`).toLocaleDateString([], { month: 'short', day: 'numeric' }),
+      revenue: Math.max(0, values.revenue),
+      profit: values.profit,
+    }));
+
+  return { grossProfit, expenseTotal, netProfit: grossProfit - expenseTotal, revenue, billCount: periodBills.length, topProducts, dailyTrend };
 }
 
 // The dashboard always uses local rows so unsynced sales are included. Its
@@ -114,6 +140,11 @@ export function computeLocalDashboardStats(shopId, range) {
   profitToday -= todaysBills.reduce((sum, bill) => sum + (bill.discount || 0), 0);
 
   const allProducts = db.select().from(products).where(and(eq(products.shopId, shopId), eq(products.isDeleted, false))).all();
+  const pendingDues = db
+    .select({ total: sql`coalesce(sum(${customers.balance}), 0)` })
+    .from(customers)
+    .where(and(eq(customers.shopId, shopId), eq(customers.isDeleted, false)))
+    .get()?.total || 0;
   const totalInventoryValue = allProducts.reduce((sum, p) => {
     switch (p.stockType) {
       case 'PACK':
@@ -164,6 +195,9 @@ export function computeLocalDashboardStats(shopId, range) {
       profitToday,
       orderCount: todaysBills.length,
       totalInventoryValue,
+      pendingDues,
+      totalProducts: allProducts.length,
+      lowStockCount: allProducts.filter(isLowStock).length,
     },
     revenueAnalytics,
     lowStockAlerts,

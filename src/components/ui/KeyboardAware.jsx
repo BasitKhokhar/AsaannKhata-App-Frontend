@@ -64,8 +64,9 @@ export const KeyboardAwareScrollView = React.forwardRef(function KeyboardAwareSc
     // The first pass handles an already-open keyboard; the later passes run
     // after Android has finished resizing the window for a newly opened one.
     requestAnimationFrame(scrollFocusedInputIntoView);
-    setTimeout(scrollFocusedInputIntoView, 120);
-    setTimeout(scrollFocusedInputIntoView, 300);
+    setTimeout(scrollFocusedInputIntoView, 80);
+    setTimeout(scrollFocusedInputIntoView, 180);
+    setTimeout(scrollFocusedInputIntoView, 360);
   }
 
   useEffect(() => {

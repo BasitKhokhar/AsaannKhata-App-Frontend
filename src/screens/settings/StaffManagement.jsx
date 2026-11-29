@@ -1,52 +1,36 @@
-import React from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Alert, Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Crown, ShieldCheck, Users } from 'lucide-react-native';
+import { CalendarCheck, Check, Edit3, Plus, Users, X } from 'lucide-react-native';
 import { AnimatedScreen } from '../../components/motion/AnimatedScreen';
 import { Header } from '../../components/ui/Header';
 import { Card } from '../../components/ui/Card';
-import { useAuthStore } from '../../store/authStore';
+import { Button } from '../../components/ui/Button';
+import { TextField } from '../../components/ui/TextField';
+import { StepperInput } from '../../components/ui/StepperInput';
 import { useTheme } from '../../theme';
-import { useT, useIsUrdu } from '../../store/languageStore';
+import { useT } from '../../store/languageStore';
+import { useStaff, useStaffActions } from '../../hooks/useStaff';
+import { showConfirm } from '../../store/confirmStore';
 
-export default function StaffManagement() {
-  const { colors, radii, typography, spacing } = useTheme();
-  const name = useAuthStore((state) => state.name);
-  const email = useAuthStore((state) => state.email);
-  const t = useT();
-  const isUrdu = useIsUrdu();
-  const rowDirection = isUrdu ? 'row-reverse' : 'row';
-  const textAlign = isUrdu ? 'right' : 'left';
+const dateKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+const emptyForm = () => ({ name: '', phone: '', cnic: '', salaryType: 'MONTHLY', salaryAmount: '', workingHours: '8', joiningDate: dateKey(new Date()), weeklyOffDays: [], overtimeMultiplier: '1' });
+const week = [['S', 0], ['M', 1], ['T', 2], ['W', 3], ['T', 4], ['F', 5], ['S', 6]];
+const statuses = [['PRESENT', 'P'], ['ABSENT', 'A'], ['HALF_DAY', '½'], ['LEAVE', 'L'], ['HOLIDAY', 'H']];
 
-  return (
-    <AnimatedScreen>
-      <SafeAreaView edges={['bottom', 'left', 'right']} style={{ flex: 1 }}>
-        <Header title={t('settings.staff.title')} />
-        <ScrollView contentContainerStyle={{ padding: spacing.lg, gap: spacing.md }}>
-          <Text style={[typography.h3, { color: colors.ink.primary, textAlign }]}>{t('settings.staff.account')}</Text>
-          <Card style={{ flexDirection: rowDirection, alignItems: 'center', gap: spacing.md }}>
-            <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.brand.primary, alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={[typography.bodyMedium, { color: colors.ink.onBrand }]}>{(name || email || 'A').charAt(0).toUpperCase()}</Text>
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={[typography.bodyMedium, { color: colors.ink.primary, textAlign }]}>{name || email}</Text>
-              <Text style={[typography.caption, { color: colors.ink.secondary, textAlign }]}>{email}</Text>
-            </View>
-            <Crown size={20} color={colors.brand.accent} />
-          </Card>
-          <Card style={{ alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xl }}>
-            <View style={{ width: 56, height: 56, borderRadius: radii.lg, backgroundColor: colors.semantic.successBg, alignItems: 'center', justifyContent: 'center' }}>
-              <Users size={27} color={colors.brand.primary} />
-            </View>
-            <Text style={[typography.h3, { color: colors.ink.primary, textAlign: 'center' }]}>{t('settings.staff.unavailableTitle')}</Text>
-            <Text style={[typography.body, { color: colors.ink.secondary, textAlign: 'center' }]}>{t('settings.staff.unavailableDescription')}</Text>
-            <View style={{ flexDirection: rowDirection, alignItems: 'center', gap: spacing.xs, marginTop: spacing.sm }}>
-              <ShieldCheck size={16} color={colors.brand.primary} />
-              <Text style={[typography.caption, { color: colors.brand.primary }]}>{t('settings.staff.ownerOnly')}</Text>
-            </View>
-          </Card>
-        </ScrollView>
-      </SafeAreaView>
-    </AnimatedScreen>
-  );
+export default function StaffManagement({ route }) {
+  const { colors, typography, spacing, radii } = useTheme(); const t = useT(); const navigation = useNavigation();
+  const today = dateKey(new Date()); const { data } = useStaff(today.slice(0, 7)); const actions = useStaffActions(today.slice(0, 7)); const staffList = data?.staff || [];
+  const [visible, setVisible] = useState(false); const [editing, setEditing] = useState(null); const [form, setForm] = useState(emptyForm()); const [attendancePerson, setAttendancePerson] = useState(null); const [attendance, setAttendance] = useState({ status: 'PRESENT', overtimeMinutes: '0', lateFine: '0', note: '' });
+  const open = (person = null) => { setEditing(person); let offDays = []; try { offDays = JSON.parse(person?.weeklyOffDays || '[]').map(Number); } catch {} setForm(person ? { ...person, weeklyOffDays: offDays, overtimeMultiplier: String(person.overtimeMultiplier || 1), salaryAmount: String(person.salaryAmount), workingHours: String(person.workingHours) } : emptyForm()); setVisible(true); };
+  const save = () => { if (!form.name.trim() || Number(form.salaryAmount) <= 0) return Alert.alert(t('settings.staff.invalid')); const payload = { ...form, name: form.name.trim(), salaryAmount: Number(form.salaryAmount), workingHours: Number(form.workingHours) || 8, overtimeMultiplier: Number(form.overtimeMultiplier) || 1 }; editing ? actions.update(editing.id, payload) : actions.create(payload); setVisible(false); };
+  useEffect(() => { const requested = staffList.find((person) => person.id === route?.params?.editStaffId); if (requested && !visible) open(requested); }, [route?.params?.editStaffId, staffList.length]);
+  const set = (key, value) => setForm((current) => ({ ...current, [key]: value }));
+  const openAttendance = (person) => { const record = (data?.attendance || []).find((row) => row.staffId === person.id && row.attendanceDate === today); setAttendancePerson(person); setAttendance({ status: record?.status || 'PRESENT', overtimeMinutes: String(record?.overtimeMinutes || 0), lateFine: String(record?.lateFine || 0), note: record?.note || '' }); };
+  const saveAttendance = () => { if (!attendancePerson) return; actions.mark({ staffId: attendancePerson.id, attendanceDate: today, status: attendance.status, overtimeMinutes: Number(attendance.overtimeMinutes) || 0, lateFine: Number(attendance.lateFine) || 0, note: attendance.note.trim() || null }); setAttendancePerson(null); };
+  const markAllPresent = async () => { const confirmed = await showConfirm({ title: t('settings.staff.markAllPresent'), message: t('settings.staff.markAllPresentMessage'), confirmLabel: t('settings.staff.present'), cancelLabel: t('common.cancel') }); if (confirmed) staffList.forEach((person) => actions.mark({ staffId: person.id, attendanceDate: today, status: 'PRESENT' })); };
+  return <AnimatedScreen><SafeAreaView edges={['bottom', 'left', 'right']} style={{ flex: 1 }}><Header title={t('settings.staff.title')} right={<Pressable onPress={() => open()}><Plus size={22} color={colors.brand.primary} /></Pressable>} /><ScrollView contentContainerStyle={{ padding: spacing.lg, gap: spacing.md }}><Card style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.brand.primary }}><Users size={30} color={colors.ink.onBrand} /><View style={{ flex: 1 }}><Text style={[typography.h3, { color: colors.ink.onBrand }]}>{staffList.length} {t('settings.staff.members')}</Text><Text style={[typography.caption, { color: colors.ink.onBrand }]}>{t('settings.staff.directoryHint')}</Text></View></Card>{staffList.length ? <Button title={t('settings.staff.markAllPresent')} icon={<Check size={18} color={colors.ink.inverse} />} onPress={markAllPresent} /> : null}{staffList.length === 0 ? <Card style={{ alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xl }}><Users size={48} color={colors.brand.primary} /><Text style={[typography.h3, { color: colors.ink.primary }]}>{t('settings.staff.emptyTitle')}</Text><Text style={[typography.body, { color: colors.ink.secondary, textAlign: 'center' }]}>{t('settings.staff.emptyDescription')}</Text><Button title={t('settings.staff.add')} icon={<Plus size={18} color={colors.ink.inverse} />} onPress={() => open()} /></Card> : staffList.map((person) => { const record = (data?.attendance || []).find((row) => row.staffId === person.id && row.attendanceDate === today); return <Card key={person.id} style={{ gap: spacing.sm }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}><Pressable onPress={() => navigation.navigate('StaffDetail', { staffId: person.id })} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}><View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: colors.brand.primary + '18', alignItems: 'center', justifyContent: 'center' }}><Text style={[typography.h3, { color: colors.brand.primary }]}>{person.name.charAt(0).toUpperCase()}</Text></View><View><Text style={[typography.bodyMedium, { color: colors.ink.primary }]}>{person.name}</Text><Text style={[typography.caption, { color: colors.ink.secondary }]}>{record ? t(`settings.staff.${record.status.toLowerCase()}`) : t('settings.staff.notMarked')} · {person.salaryType} · Rs {Number(person.salaryAmount).toLocaleString()}</Text></View></Pressable><Pressable onPress={() => open(person)} hitSlop={8}><Edit3 size={18} color={colors.brand.primary} /></Pressable></View><Button compact title={t('settings.staff.dailyAttendance')} icon={<CalendarCheck size={15} color={colors.ink.inverse} />} onPress={() => openAttendance(person)} /></Card>; })}{staffList.length ? <Button title={t('settings.staff.add')} icon={<Plus size={18} color={colors.ink.inverse} />} onPress={() => open()} /> : null}</ScrollView></SafeAreaView>
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={() => setVisible(false)}><View style={{ flex: 1, justifyContent: 'center', padding: spacing.lg, backgroundColor: colors.surface.overlay }}><View style={{ backgroundColor: colors.surface.raised, borderRadius: radii.xl, padding: spacing.lg, gap: spacing.md, maxHeight: '92%' }}><View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text style={[typography.h3, { color: colors.ink.primary }]}>{editing ? t('settings.staff.edit') : t('settings.staff.add')}</Text><Pressable onPress={() => setVisible(false)}><X size={20} color={colors.ink.secondary} /></Pressable></View><ScrollView contentContainerStyle={{ gap: spacing.md }}><TextField label={t('settings.staff.name')} value={form.name} onChangeText={(value) => set('name', value)} /><TextField label={t('settings.staff.phone')} value={form.phone} onChangeText={(value) => set('phone', value)} /><TextField label={t('settings.staff.cnic')} value={form.cnic} onChangeText={(value) => set('cnic', value)} /><StepperInput label={t('settings.staff.salary')} value={form.salaryAmount} onChangeText={(value) => set('salaryAmount', value)} /><StepperInput label={t('settings.staff.workingHours')} value={form.workingHours} onChangeText={(value) => set('workingHours', value)} /><StepperInput label={t('settings.staff.overtimeMultiplier')} value={form.overtimeMultiplier} onChangeText={(value) => set('overtimeMultiplier', value)} step={0.5} min={0.5} /><Text style={[typography.caption, { color: colors.ink.secondary }]}>{t('settings.staff.weeklyOffDays')}</Text><View style={{ flexDirection: 'row', gap: spacing.xs }}>{week.map(([label, day]) => { const selected = form.weeklyOffDays.includes(day); return <Pressable key={`${label}-${day}`} onPress={() => set('weeklyOffDays', selected ? form.weeklyOffDays.filter((value) => value !== day) : [...form.weeklyOffDays, day])} style={{ flex: 1, minHeight: 40, borderRadius: radii.sm, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: selected ? colors.brand.primary : colors.surface.border }}><Text style={[typography.label, { color: selected ? colors.brand.primary : colors.ink.secondary }]}>{label}</Text></Pressable>; })}</View><Button title={t('common.save')} onPress={save} /></ScrollView></View></View></Modal>
+    <Modal visible={!!attendancePerson} transparent animationType="slide" onRequestClose={() => setAttendancePerson(null)}><View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: colors.surface.overlay }}><View style={{ backgroundColor: colors.surface.raised, borderTopLeftRadius: radii.xl, borderTopRightRadius: radii.xl, padding: spacing.lg, gap: spacing.md }}><View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><View><Text style={[typography.h3, { color: colors.ink.primary }]}>{attendancePerson?.name}</Text><Text style={[typography.caption, { color: colors.ink.secondary }]}>{today}</Text></View><Pressable onPress={() => setAttendancePerson(null)}><X size={20} color={colors.ink.secondary} /></Pressable></View><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>{statuses.map(([status, mark]) => <Pressable key={status} onPress={() => setAttendance({ ...attendance, status })} style={{ flex: 1, minWidth: 52, paddingVertical: spacing.sm, borderRadius: radii.sm, borderWidth: 1, borderColor: attendance.status === status ? colors.brand.primary : colors.surface.border, alignItems: 'center' }}><Text style={[typography.h3, { color: colors.brand.primary }]}>{mark}</Text><Text style={[typography.caption, { color: colors.ink.secondary }]}>{t(`settings.staff.${status.toLowerCase()}`)}</Text></Pressable>)}</View><View style={{ flexDirection: 'row', gap: spacing.sm }}><StepperInput label={t('settings.staff.overtimeMinutes')} value={attendance.overtimeMinutes} onChangeText={(value) => setAttendance({ ...attendance, overtimeMinutes: value })} style={{ flex: 1 }} /><StepperInput label={t('settings.staff.lateFine')} value={attendance.lateFine} onChangeText={(value) => setAttendance({ ...attendance, lateFine: value })} style={{ flex: 1 }} /></View><TextField label={t('settings.staff.attendanceNote')} value={attendance.note} onChangeText={(value) => setAttendance({ ...attendance, note: value })} /><Button title={t('common.save')} onPress={saveAttendance} /></View></View></Modal></AnimatedScreen>;
 }

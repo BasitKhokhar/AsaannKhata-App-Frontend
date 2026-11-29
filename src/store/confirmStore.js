@@ -5,7 +5,7 @@ import { create } from 'zustand';
 // they never render a dialog themselves (see ConfirmDialog.jsx, mounted
 // once near the app root).
 export const useConfirmStore = create((set, get) => ({
-  request: null, // { title, message, confirmLabel, cancelLabel, isUrgent, resolve }
+  request: null, // { title, message, confirmLabel, cancelLabel, icon, isUrgent, resolve }
   open: ({ title, message, confirmLabel = 'Confirm', cancelLabel = 'Cancel', isUrgent = false }) =>
     new Promise((resolve) => {
       set({ request: { title, message, confirmLabel, cancelLabel, isUrgent, resolve } });

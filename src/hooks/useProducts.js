@@ -10,7 +10,7 @@ import { convertToCm, calculateAreaCm2, getAreaConversionFactor, getLengthConver
 // raw human-entered values (sheetWidth/sheetHeight/quantity/unit) come in,
 // cm-normalized fields go into local SQLite, so a later sync push sends the
 // same shape the backend would have produced from this same form.
-function normalizeProductFields(raw) {
+export function normalizeProductFields(raw) {
   const stockType = raw.stockType;
   const purchasePrice = parseFloat(raw.purchasePrice) || 0;
   const salePrice = parseFloat(raw.salePrice) || 0;

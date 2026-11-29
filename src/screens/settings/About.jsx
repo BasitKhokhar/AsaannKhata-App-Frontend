@@ -46,7 +46,7 @@ export default function About() {
                 resizeMode="cover"
               />
             </View>
-            <Text style={[typography.h2, { color: colors.ink.primary, marginTop: spacing.sm }]}>AsaanKhata</Text>
+              <Text style={[typography.h2, { color: colors.ink.primary, marginTop: spacing.sm }]}>AsaanDukaan</Text>
             <Text style={[typography.body, { color: colors.ink.secondary, textAlign: 'center' }]}>{t('settings.about.tagline')}</Text>
             <Text style={[typography.caption, { color: colors.ink.secondary, marginTop: spacing.xs }]}>{t('settings.about.version').replace('{version}', APP_VERSION)}</Text>
           </Card>
