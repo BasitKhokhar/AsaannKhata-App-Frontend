@@ -35,13 +35,14 @@ import { initFcm, registerCurrentToken } from './src/services/fcmService';
 import { syncLocalLowStockNotifications } from './src/services/localLowStockNotifications';
 import { handleInitialNotifeeNotification, subscribeToNotifeeEvents } from './src/services/notifeeService';
 import { useNotificationPrefsStore } from './src/store/notificationPrefsStore';
+import { shopRepository } from './src/db/repositories/shopRepository';
 import { loginRevenueCat } from './src/services/revenueCat';
 import { refreshEntitlement } from './src/hooks/useEntitlement';
 import { Toast } from './src/components/ui/Toast';
 import { ConfirmDialog } from './src/components/ui/ConfirmDialog';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
-SplashScreen.setOptions({ duration: 450, fade: true });
+SplashScreen.setOptions({ duration: 280, fade: true });
 
 export default function App() {
   const [fontsLoaded] = useFonts({
@@ -68,6 +69,8 @@ export default function App() {
   useEffect(() => {
     let mounted = true;
 
+    if (!migrationsReady) return () => { mounted = false; };
+
     async function restoreStartupState() {
       // Zustand's AsyncStorage persistence hydrates asynchronously. Make every
       // preference that affects the first frame explicit startup work so the
@@ -85,6 +88,19 @@ export default function App() {
       if (!session) return;
       await useCoinsStore.persist.rehydrate().catch(() => undefined);
       if (!mounted) return;
+      // Resolve the persisted shop against the restored account before the
+      // native splash is hidden. This prevents a previous account's shop
+      // palette (and shop-scoped data) from appearing for one frame.
+      const cachedShops = shopRepository.listAll(session.adminId);
+      const persistedShopId = useShopStore.getState().activeShopId;
+      const ownedShop = cachedShops.find((shop) => String(shop.id) === String(persistedShopId));
+      if (ownedShop) {
+        useShopStore.getState().setActiveShopId(String(ownedShop.id));
+      } else if (cachedShops[0]) {
+        useShopStore.getState().setActiveShopId(String(cachedShops[0].id));
+      } else {
+        useShopStore.getState().setActiveShopId(null);
+      }
       useCoinsStore.getState().setOwner(session.adminId);
       setSession(session);
       // Billing/network availability must not block offline startup.
@@ -99,7 +115,7 @@ export default function App() {
     });
 
     return () => { mounted = false; };
-  }, []);
+  }, [migrationsReady]);
 
   // Retry token registration once the signed-in account is available. Push
   // setup is account-scoped and must not depend on active-shop hydration or

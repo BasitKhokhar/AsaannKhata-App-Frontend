@@ -109,6 +109,7 @@ export function computeSalesReport(shopId, range) {
   const dailyTrend = [...trendByDate.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([date, values]) => ({
+      date,
       label: new Date(`${date}T00:00:00`).toLocaleDateString([], { month: 'short', day: 'numeric' }),
       revenue: Math.max(0, values.revenue),
       profit: values.profit,

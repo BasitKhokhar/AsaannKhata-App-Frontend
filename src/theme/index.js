@@ -30,8 +30,15 @@ export function ThemeProvider({ children }) {
   // already cached synchronously in SQLite during login/startup, so use that
   // snapshot until fresh query data is available. This prevents a brief
   // default-theme flash when reopening the app or switching shops.
-  const cachedActiveShop = activeShopId ? shopRepository.getById(activeShopId) : null;
-  const activeShop = shops.find((shop) => String(shop.id) === String(activeShopId)) || cachedActiveShop;
+  // Never use a persisted shop while the session is anonymous. The previous
+  // account's shop can remain in AsyncStorage/SQLite until logout or account
+  // restore completes, and using it here causes a wrong palette flash on the
+  // login screen and during cold start.
+  const cachedActiveShop = adminId && activeShopId ? shopRepository.getById(activeShopId) : null;
+  const activeShop = adminId
+    ? (shops.find((shop) => String(shop.id) === String(activeShopId)) ||
+      (cachedActiveShop?.adminId === adminId ? cachedActiveShop : null))
+    : null;
   const suggestedPreset = suggestedPresetForShopType(activeShop?.shopTypeCode);
   const preferredPreset = (scope && shopPresets?.[scope]) || (activeShop ? suggestedPreset : preset);
   const resolvedPreset = isThemePreset(preferredPreset) ? preferredPreset : DEFAULT_PRESET;
