@@ -597,6 +597,8 @@ export const en = {
   'records.exportPdf': 'Export PDF',
   'records.exporting': 'Creating PDFâ€¦',
   'records.exportFailed': 'Could not create the PDF report.',
+  'records.downloadComplete': 'Records report downloaded',
+  'records.tapToOpen': 'Tap the notification to open the PDF.',
   'records.salesReport': 'Sales and payment report',
   'records.reportBills': 'Bills',
   'records.reportSales': 'Total sales',
@@ -786,7 +788,11 @@ export const en = {
   'reports.sales.bills': 'Bills',
   'reports.sales.noSalesPeriod': 'No sales in this period yet.',
   'reports.sales.exportReport': 'Export Report',
+  'reports.sales.exporting': 'Preparing PDF…',
+  'reports.sales.downloadComplete': 'Report downloaded',
+  'reports.sales.tapToOpen': 'Tap the notification to open the PDF.',
   'reports.sales.reportTitle': 'Sales Report â€” {period}',
+  'reports.sales.expenses': 'Expenses', 'reports.sales.salesTrend': 'Sales performance', 'reports.sales.salesTrendHint': 'Sales before discount compared with revenue collected', 'reports.sales.expenseTrend': 'Expense activity', 'reports.sales.expenseTrendHint': 'Daily expenses recorded in this period', 'reports.sales.noExpensesPeriod': 'No expenses in this period yet.',
 
   // ---------------------------------------------------------------------
   // Home / Shops List & Add Shop
@@ -1059,4 +1065,6 @@ export const en = {
   'settings.staff.attendanceNote': 'Attendance note (optional)',
   'settings.staff.attendanceDetails': 'Attendance details',
   'settings.staff.attendanceSummary': 'Monthly attendance summary',
+  'settings.staff.attendanceOptions': 'Choose attendance details', 'settings.staff.overtime': 'Overtime', 'settings.staff.fine': 'Fine', 'settings.staff.other': 'Other',
+  'settings.staff.allStaff': 'All staff', 'settings.staff.noSearchResults': 'No staff match your search.', 'settings.staff.hours': 'hrs', 'settings.staff.moreAttendanceOptions': 'More attendance options',
 };

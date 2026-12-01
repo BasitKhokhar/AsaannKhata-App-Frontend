@@ -2,7 +2,9 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { AppState, Linking } from 'react-native';
+import { AppState, Linking, Platform } from 'react-native';
+import * as Sharing from 'expo-sharing';
+import * as FileSystem from 'expo-file-system/legacy';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from './src/services/queryClient';
@@ -16,6 +18,10 @@ import {
   IBMPlexSans_500Medium,
   IBMPlexSans_600SemiBold,
   IBMPlexSans_700Bold,
+  NotoNaskhArabic_400Regular,
+  NotoNaskhArabic_700Bold,
+  NotoSansDevanagari_400Regular,
+  NotoSansDevanagari_700Bold,
 } from './src/theme/typography';
 
 import { ThemeProvider } from './src/theme';
@@ -54,6 +60,10 @@ export default function App() {
     IBMPlexSans_500Medium,
     IBMPlexSans_600SemiBold,
     IBMPlexSans_700Bold,
+    NotoNaskhArabic_400Regular,
+    NotoNaskhArabic_700Bold,
+    NotoSansDevanagari_400Regular,
+    NotoSansDevanagari_700Bold,
   });
   const { success: migrationsReady, error: migrationError } = useDbMigrations();
 
@@ -153,6 +163,16 @@ export default function App() {
 
   useEffect(() => {
     const openNotificationTarget = (data = {}) => {
+      if (data.source === 'report-download' && data.fileUri) {
+        const openFile = async () => {
+          const uri = data.fileUri.startsWith('file://') && Platform.OS === 'android'
+            ? await FileSystem.getContentUriAsync(data.fileUri)
+            : data.fileUri;
+          await Linking.openURL(uri).catch(() => Sharing.shareAsync(data.fileUri, { mimeType: 'application/pdf', UTI: '.pdf', dialogTitle: data.fileName || 'Open report' }));
+        };
+        openFile().catch((error) => console.warn('[report-download] failed to open downloaded PDF', { message: error?.message }));
+        return;
+      }
       const url = data.url || data.link || data.externalUrl || data.deepLink;
       if (typeof url !== 'string' || !/^(https?:|[a-z][a-z\d+.-]*:)/i.test(url)) return;
       console.log('[backend-notifications] opening notification URL', { source: data.source || 'unknown', url });

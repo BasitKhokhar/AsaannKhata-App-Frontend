@@ -27,6 +27,16 @@ export const typeScale = {
   numericLarge: { fontFamily: fontFamily.headingBold, fontSize: 22, lineHeight: 28, fontVariant: ['tabular-nums'] },
 };
 
+export function typeScaleForLanguage(lang) {
+  if (lang === 'ur') {
+    return Object.fromEntries(Object.entries(typeScale).map(([key, style]) => [key, { ...style, fontFamily: key.startsWith('h') || key === 'display' || key === 'numericLarge' ? 'NotoNaskhArabic_700Bold' : 'NotoNaskhArabic_400Regular' }]));
+  }
+  if (lang === 'hi') {
+    return Object.fromEntries(Object.entries(typeScale).map(([key, style]) => [key, { ...style, fontFamily: key.startsWith('h') || key === 'display' || key === 'numericLarge' ? 'NotoSansDevanagari_700Bold' : 'NotoSansDevanagari_400Regular' }]));
+  }
+  return typeScale;
+}
+
 // Font files to load with useFonts() — imported once in App.jsx.
 export { Outfit_500Medium, Outfit_600SemiBold, Outfit_700Bold, Outfit_800ExtraBold } from '@expo-google-fonts/outfit';
 export {
@@ -35,3 +45,5 @@ export {
   IBMPlexSans_600SemiBold,
   IBMPlexSans_700Bold,
 } from '@expo-google-fonts/ibm-plex-sans';
+export { NotoNaskhArabic_400Regular, NotoNaskhArabic_700Bold } from '@expo-google-fonts/noto-naskh-arabic';
+export { NotoSansDevanagari_400Regular, NotoSansDevanagari_700Bold } from '@expo-google-fonts/noto-sans-devanagari';

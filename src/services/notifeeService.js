@@ -8,10 +8,12 @@ import notifee, {
 
 export const LOW_STOCK_CHANNEL_ID = 'local-low-stock';
 export const BACKEND_CHANNEL_ID = 'backend-notifications';
+export const REPORT_CHANNEL_ID = 'report-downloads';
 
 export async function ensureNotifeeChannels() {
   await notifee.createChannel({ id: LOW_STOCK_CHANNEL_ID, name: 'Low stock reminders', importance: AndroidImportance.HIGH, vibration: true });
   await notifee.createChannel({ id: BACKEND_CHANNEL_ID, name: 'App notifications', importance: AndroidImportance.HIGH, vibration: true });
+  await notifee.createChannel({ id: REPORT_CHANNEL_ID, name: 'Downloaded reports', importance: AndroidImportance.DEFAULT, vibration: false });
 }
 
 export async function requestNotifeePermission() {
@@ -38,6 +40,17 @@ export async function displayFcmNotification(remoteMessage) {
   });
   console.log('[backend-notifications] Notifee displayed FCM notification', { source: 'backend-fcm', notificationId: id, title, body, data });
   return id;
+}
+
+export async function displayReportDownloadedNotification({ fileUri, title, body, fileName }) {
+  await ensureNotifeeChannels();
+  return notifee.displayNotification({
+    title: title || 'Report downloaded',
+    body: body || fileName || 'Tap to open your PDF report.',
+    data: { source: 'report-download', fileUri: String(fileUri), fileName: String(fileName || '') },
+    android: { channelId: REPORT_CHANNEL_ID, pressAction: { id: 'open-report' }, smallIcon: 'ic_launcher' },
+    ios: { foregroundPresentationOptions: { alert: true, badge: true, sound: true } },
+  });
 }
 
 export function createDailyTrigger(hour, minute) {

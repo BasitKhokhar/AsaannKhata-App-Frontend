@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { Download, Eye, Pencil, ReceiptText, Search } from 'lucide-react-native';
@@ -71,7 +71,7 @@ export default function Records() {
 
   return (
     <AnimatedScreen>
-      <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={{ flex: 1 }}>
+      <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1 }}>
         <Text style={[typography.h1, { color: colors.ink.primary, padding: spacing.lg, paddingBottom: spacing.sm, textAlign: align }]}>{t('nav.records')}</Text>
         <View style={{ paddingHorizontal: spacing.lg, gap: spacing.sm }}>
           <View style={{ flexDirection: direction, alignItems: 'center', gap: spacing.sm }}>
@@ -85,7 +85,7 @@ export default function Records() {
           <View style={{ flexDirection: direction, gap: spacing.sm }}>
             {['all', 'PAID', 'PENDING'].map((value) => <Chip key={value} label={t(`records.${value.toLowerCase()}`)} selected={status === value} onPress={() => setStatus(value)} />)}
           </View>
-          <Pressable onPress={exportReport} disabled={exporting} style={{ flexDirection: direction, alignItems: 'center', justifyContent: 'center', gap: spacing.xs, minHeight: 42, borderRadius: radii.md, backgroundColor: colors.brand.primary, opacity: exporting ? 0.65 : 1 }}><Download size={17} color={colors.ink.onBrand} /><Text style={[typography.label, { color: colors.ink.onBrand }]}>{exporting ? t('records.exporting') : t('records.exportPdf')}</Text></Pressable>
+          <Pressable onPress={exportReport} disabled={exporting} style={{ flexDirection: direction, alignItems: 'center', justifyContent: 'center', gap: spacing.xs, minHeight: 42, borderRadius: radii.md, backgroundColor: colors.brand.primary, opacity: exporting ? 0.65 : 1 }}>{exporting ? <ActivityIndicator color={colors.ink.onBrand} /> : <Download size={17} color={colors.ink.onBrand} />}<Text style={[typography.label, { color: colors.ink.onBrand }]}>{exporting ? t('records.exporting') : t('records.exportPdf')}</Text></Pressable>
         </View>
 
         <View style={{ flex: 1, marginHorizontal: spacing.lg, marginTop: spacing.md, marginBottom: spacing.sm }}>

@@ -67,13 +67,15 @@ export function computeSalesReport(shopId, range) {
     .where(and(eq(bills.shopId, shopId), eq(bills.isDeleted, false), ...rangeConditions(bills.createdAt, selectedRange)))
     .all();
 
+  const totalSales = periodBills.reduce((sum, b) => sum + (b.subtotal || 0), 0);
   const revenue = periodBills.reduce((sum, b) => sum + (b.totalAmount || 0), 0);
   const productTotals = new Map();
   const trendByDate = new Map();
   const billDates = new Map(periodBills.map((bill) => [bill.id, new Date(bill.createdAt).toISOString().slice(0, 10)]));
   for (const bill of periodBills) {
     const dateKey = billDates.get(bill.id);
-    const day = trendByDate.get(dateKey) || { revenue: 0, profit: 0 };
+    const day = trendByDate.get(dateKey) || { sales: 0, revenue: 0, expenses: 0, profit: 0 };
+    day.sales += bill.subtotal || 0;
     day.revenue += bill.totalAmount || 0;
     trendByDate.set(dateKey, day);
   }
@@ -87,13 +89,13 @@ export function computeSalesReport(shopId, range) {
       grossProfit += (item.total || 0) - cost;
     }
     const dateKey = billDates.get(item.billId);
-    const day = trendByDate.get(dateKey) || { revenue: 0, profit: 0 };
+    const day = trendByDate.get(dateKey) || { sales: 0, revenue: 0, expenses: 0, profit: 0 };
     if (cost != null) day.profit += (item.total || 0) - cost;
     trendByDate.set(dateKey, day);
   }
   for (const bill of periodBills) {
     const dateKey = new Date(bill.createdAt).toISOString().slice(0, 10);
-    const day = trendByDate.get(dateKey) || { revenue: 0, profit: 0 };
+    const day = trendByDate.get(dateKey) || { sales: 0, revenue: 0, expenses: 0, profit: 0 };
     day.profit -= bill.discount || 0;
     trendByDate.set(dateKey, day);
   }
@@ -106,16 +108,24 @@ export function computeSalesReport(shopId, range) {
 
   const expenseRows = db.select().from(expenses).where(and(eq(expenses.shopId, shopId), eq(expenses.isDeleted, false), ...rangeConditions(expenses.occurredAt, selectedRange))).all();
   const expenseTotal = expenseRows.reduce((sum, expense) => sum + expense.amount, 0);
+  for (const expense of expenseRows) {
+    const dateKey = new Date(expense.occurredAt).toISOString().slice(0, 10);
+    const day = trendByDate.get(dateKey) || { sales: 0, revenue: 0, expenses: 0, profit: 0 };
+    day.expenses += expense.amount || 0;
+    trendByDate.set(dateKey, day);
+  }
   const dailyTrend = [...trendByDate.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([date, values]) => ({
       date,
       label: new Date(`${date}T00:00:00`).toLocaleDateString([], { month: 'short', day: 'numeric' }),
+      sales: Math.max(0, values.sales),
       revenue: Math.max(0, values.revenue),
+      expenses: Math.max(0, values.expenses),
       profit: values.profit,
     }));
 
-  return { grossProfit, expenseTotal, netProfit: grossProfit - expenseTotal, revenue, billCount: periodBills.length, topProducts, dailyTrend };
+  return { totalSales, revenue, expenseTotal, billCount: periodBills.length, grossProfit, netProfit: grossProfit - expenseTotal, topProducts, dailyTrend };
 }
 
 // The dashboard always uses local rows so unsynced sales are included. Its

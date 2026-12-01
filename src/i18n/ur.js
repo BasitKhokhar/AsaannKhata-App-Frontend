@@ -776,6 +776,7 @@ export const ur = {
   'reports.sales.noSalesPeriod': 'Ø§Ø³ Ù…Ø¯Øª Ù…ÛŒÚº Ø§Ø¨Ú¾ÛŒ ØªÚ© Ú©ÙˆØ¦ÛŒ ÙØ±ÙˆØ®Øª Ù†ÛÛŒÚºÛ”',
   'reports.sales.exportReport': 'Ø±Ù¾ÙˆØ±Ù¹ Ø§ÛŒÚ©Ø³Ù¾ÙˆØ±Ù¹ Ú©Ø±ÛŒÚº',
   'reports.sales.reportTitle': 'Ø³ÛŒÙ„Ø² Ø±Ù¾ÙˆØ±Ù¹ â€” {period}',
+  'reports.sales.expenses': 'Ø§Ø®Ø±Ø§Ø¬Ø§Øª', 'reports.sales.salesTrend': 'ÙØ±ÙˆØ®Øª Ú©ÛŒ Ú©Ø§Ø±Ú©Ø±Ø¯Ú¯ÛŒ', 'reports.sales.salesTrendHint': 'ÚØµÙ… Ø³Û’ Ù¾ÛÙ„Û’ ÙØ±ÙˆØ®Øª Ø§ÙˆØ± ÙˆØµÙˆÙ„ÛŒ Ú©ÛŒ Ø§Ù…ØªÛŒØ§Ø²', 'reports.sales.expenseTrend': 'Ø§Ø®Ø±Ø§Ø¬Ø§Øª Ú©ÛŒ Ø³Ø±Ú¯Ø±Ù…ÛŒ', 'reports.sales.expenseTrendHint': 'Ø§Ø³ Ù…Ø¯Øª Ù…ÛŒÚº Ø±ÙˆØ²Ø§Ù†Û Ø¯Ø±Ø¬ Ú©ÛŒ Ú¯Ø¦ÛŒ Ø§Ø®Ø±Ø§Ø¬Ø§Øª', 'reports.sales.noExpensesPeriod': 'Ø§Ø³ Ù…Ø¯Øª Ù…ÛŒÚº Ú©ÙˆØ¦ÛŒ Ø§Ø®Ø±Ø§Ø¬Ø§Øª Ù†ÛÛŒÚºÛ”',
 
   // ---------------------------------------------------------------------
   // Home / Shops List & Add Shop
@@ -1055,4 +1056,6 @@ export const ur = {
   'settings.staff.attendanceNote': 'حاضری نوٹ (اختیاری)',
   'settings.staff.attendanceDetails': 'حاضری کی تفصیل',
   'settings.staff.attendanceSummary': 'ماہانہ حاضری کا خلاصہ',
+  'settings.staff.attendanceOptions': 'حاضری کی تفصیل منتخب کریں', 'settings.staff.overtime': 'اوور ٹائم', 'settings.staff.fine': 'جرمانہ', 'settings.staff.other': 'دیگر',
+  'settings.staff.allStaff': 'تمام عملہ', 'settings.staff.noSearchResults': 'تلاش سے کوئی عملہ نہیں ملا۔', 'settings.staff.hours': 'گھنٹے', 'settings.staff.moreAttendanceOptions': 'حاضری کے مزید اختیارات',
 };

@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useMemo } from 'react';
 import { useColorScheme } from 'react-native';
 import { createTheme, DEFAULT_PRESET, isThemePreset, palette, suggestedPresetForShopType, themePresets } from './colors';
-import { fontFamily, typeScale } from './typography';
+import { fontFamily, typeScaleForLanguage } from './typography';
 import { spacing } from './spacing';
 import { radii } from './radii';
 import { motion } from './motion';
@@ -9,6 +9,7 @@ import { elevation } from './elevation';
 import { useThemeStore } from '../store/themeStore';
 import { useShopStore } from '../store/shopStore';
 import { useAuthStore } from '../store/authStore';
+import { useLanguageStore } from '../store/languageStore';
 import { useShops } from '../hooks/useShops';
 import { shopRepository } from '../db/repositories/shopRepository';
 
@@ -22,6 +23,7 @@ export function ThemeProvider({ children }) {
   const adminId = useAuthStore((s) => s.adminId);
   const { data: shops = [] } = useShops();
   const systemScheme = useColorScheme();
+  const language = useLanguageStore((s) => s.lang);
 
   const resolvedMode = mode === 'system' ? systemScheme ?? 'light' : mode;
   const scope = adminId && activeShopId ? `${adminId}:${activeShopId}` : null;
@@ -50,7 +52,7 @@ export function ThemeProvider({ children }) {
       preset: resolvedPreset,
       themePresets,
       colors,
-      typography: typeScale,
+      typography: typeScaleForLanguage(language),
       fontFamily,
       spacing,
       radii,
@@ -58,7 +60,7 @@ export function ThemeProvider({ children }) {
       elevation: elevation[resolvedMode],
       palette,
     };
-  }, [resolvedMode, resolvedPreset]);
+  }, [language, resolvedMode, resolvedPreset]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

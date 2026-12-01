@@ -774,6 +774,7 @@ export const hi = {
   'reports.sales.noSalesPeriod': 'à¤‡à¤¸ à¤…à¤µà¤§à¤¿ à¤®à¥‡à¤‚ à¤…à¤­à¥€ à¤¤à¤• à¤•à¥‹à¤ˆ à¤¬à¤¿à¤•à¥à¤°à¥€ à¤¨à¤¹à¥€à¤‚à¥¤',
   'reports.sales.exportReport': 'à¤°à¤¿à¤ªà¥‹à¤°à¥à¤Ÿ à¤à¤•à¥à¤¸à¤ªà¥‹à¤°à¥à¤Ÿ à¤•à¤°à¥‡à¤‚',
   'reports.sales.reportTitle': 'à¤¬à¤¿à¤•à¥à¤°à¥€ à¤°à¤¿à¤ªà¥‹à¤°à¥à¤Ÿ â€” {period}',
+  'reports.sales.expenses': 'à¤–à¤°à¥à¤š', 'reports.sales.salesTrend': 'à¤¬à¤¿à¤•à¥à¤°à¥€ à¤ªà¥à¤°à¤¦à¤°à¥à¤¶à¤¨', 'reports.sales.salesTrendHint': 'à¤›à¥‚à¤Ÿ à¤¸à¥‡ à¤ªà¤¹à¤²à¥‡ à¤¬à¤¿à¤•à¥à¤°à¥€ à¤”à¤° à¤ªà¥à¤°à¤¾à¤ªà¥à¤¤ à¤°à¤¾à¤¶à¤¿ à¤•à¥€ à¤¤à¥à¤²à¤¨à¤¾', 'reports.sales.expenseTrend': 'à¤–à¤°à¥à¤š à¤—à¤¤à¤¿à¤µà¤¿à¤§à¤¿', 'reports.sales.expenseTrendHint': 'à¤‡à¤¸ à¤…à¤µà¤§à¤¿ à¤®à¥‡à¤‚ à¤¦à¤°à¥à¤œ à¤¦à¥ˆà¤¨à¤¿à¤• à¤–à¤°à¥à¤š', 'reports.sales.noExpensesPeriod': 'à¤‡à¤¸ à¤…à¤µà¤§à¤¿ à¤®à¥‡à¤‚ à¤•à¥‹à¤ˆ à¤–à¤°à¥à¤š à¤¨à¤¹à¥€à¤‚ à¤¹à¥ˆ।',
 
   // ---------------------------------------------------------------------
   // Home / Shops List & Add Shop
@@ -1053,4 +1054,6 @@ export const hi = {
   'settings.staff.attendanceNote': 'उपस्थिति नोट (वैकल्पिक)',
   'settings.staff.attendanceDetails': 'उपस्थिति विवरण',
   'settings.staff.attendanceSummary': 'मासिक उपस्थिति सारांश',
+  'settings.staff.attendanceOptions': 'उपस्थिति विवरण चुनें', 'settings.staff.overtime': 'ओवरटाइम', 'settings.staff.fine': 'जुर्माना', 'settings.staff.other': 'अन्य',
+  'settings.staff.allStaff': 'सभी स्टाफ', 'settings.staff.noSearchResults': 'आपकी खोज से कोई स्टाफ नहीं मिला।', 'settings.staff.hours': 'घंटे', 'settings.staff.moreAttendanceOptions': 'अधिक उपस्थिति विकल्प',
 };
