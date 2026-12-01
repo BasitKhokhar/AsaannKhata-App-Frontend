@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Dimensions, findNodeHandle, Keyboard, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { Dimensions, Keyboard, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { KeyboardAwareContext } from './KeyboardAwareContext';
 
 // Keep form content visible on both platforms. Android uses `height` in
@@ -35,26 +35,21 @@ export const KeyboardAwareScrollView = React.forwardRef(function KeyboardAwareSc
     const input = focusedInputRef.current;
     if (!input?.measureInWindow || !scrollViewRef.current) return;
 
-    // Let RN's native scroll responder account for the current keyboard/window
-    // inset first. This works immediately on focus, including before Android's
-    // resize pass has completed; the measurement fallback below handles hosts
-    // where the responder method is unavailable.
-    const nativeHandle = findNodeHandle(input);
-    const scrollResponder = scrollViewRef.current.scrollResponderScrollNativeHandleToKeyboard;
-    if (nativeHandle && typeof scrollResponder === 'function') {
-      scrollResponder.call(scrollViewRef.current, nativeHandle, 24, true);
-      return;
-    }
-
+    // Measure after the keyboard/window transition instead of relying only on
+    // the native responder. On Android edge-to-edge, that responder can run
+    // before the resized viewport is available and leave lower fields covered.
     input.measureInWindow((x, y, width, height) => {
-      const keyboardTop = keyboardTopRef.current ?? (Dimensions.get('window').height - keyboardHeightRef.current);
-      const bottomInset = Platform.OS === 'ios' ? 8 : 16;
-      const overlap = y + height - (keyboardTop - bottomInset);
+      const windowHeight = Dimensions.get('window').height;
+      const keyboardTop = keyboardTopRef.current ?? (windowHeight - keyboardHeightRef.current);
+      const bottomInset = Platform.OS === 'ios' ? 12 : 24;
+      const visibleBottom = Math.min(keyboardTop, windowHeight - keyboardHeightRef.current) - bottomInset;
+      const overlap = y + height - visibleBottom;
       if (overlap > 0) {
-        scrollViewRef.current.scrollTo({
-          y: Math.max(0, scrollOffsetRef.current + overlap),
-          animated: true,
-        });
+        const nextOffset = Math.max(0, scrollOffsetRef.current + overlap);
+        // Keep the ref in sync immediately so the several post-focus passes
+        // do not accumulate the same offset before onScroll is delivered.
+        scrollOffsetRef.current = nextOffset;
+        scrollViewRef.current.scrollTo({ y: nextOffset, animated: true });
       }
     });
   }
@@ -96,6 +91,10 @@ export const KeyboardAwareScrollView = React.forwardRef(function KeyboardAwareSc
     props.onScroll?.(event);
   };
 
+  const requestedBottomPadding = Array.isArray(contentContainerStyle)
+    ? contentContainerStyle.reduce((padding, styleEntry) => padding + (Number(styleEntry?.paddingBottom) || 0), 0)
+    : Number(contentContainerStyle?.paddingBottom) || 0;
+
   return (
     <KeyboardAwareContext.Provider value={contextValue}>
       <ScrollView
@@ -104,7 +103,7 @@ export const KeyboardAwareScrollView = React.forwardRef(function KeyboardAwareSc
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
         automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
-        contentContainerStyle={[{ flexGrow: 1, paddingBottom: 32 + (Platform.OS === 'android' ? keyboardHeight : 0) }, contentContainerStyle]}
+        contentContainerStyle={[contentContainerStyle, { flexGrow: 1, paddingBottom: requestedBottomPadding + 32 + (Platform.OS === 'android' ? keyboardHeight : 0) }]}
         {...props}
         onScroll={handleScroll}
         scrollEventThrottle={props.scrollEventThrottle || 16}

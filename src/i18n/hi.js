@@ -195,6 +195,8 @@ export const hi = {
   'nav.settings': 'à¤¸à¥‡à¤Ÿà¤¿à¤‚à¤—à¥à¤¸',
   'nav.calculator': 'à¤•à¥ˆà¤²à¤•à¥à¤²à¥‡à¤Ÿà¤°',
   'nav.watchTutorial': 'à¤Ÿà¥à¤¯à¥‚à¤Ÿà¥‹à¤°à¤¿à¤¯à¤² à¤¦à¥‡à¤–à¥‡à¤‚',
+  'nav.tutorialTitle': 'AsaanKhata Tutorial',
+  'nav.tutorialDescription': 'Learn the app in a few minutes',
   'nav.selectShop': 'à¤¦à¥à¤•à¤¾à¤¨ à¤šà¥à¤¨à¥‡à¤‚',
   'nav.switchShop': 'à¤¦à¥à¤•à¤¾à¤¨ à¤¬à¤¦à¤²à¥‡à¤‚',
   'nav.account': 'à¤–à¤¾à¤¤à¤¾',

@@ -246,7 +246,7 @@ export default function AddProduct() {
         <Header title={isEditing ? t('catalog.editProduct.title') : t('catalog.addProduct.title')} />
 
         <KeyboardAwareView>
-          <KeyboardAwareScrollView contentContainerStyle={{ padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xl }}>
+          <KeyboardAwareScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xl }}>
           <Pressable
             onPress={handlePickImage}
             style={{ alignItems: 'center', marginBottom: spacing.sm }}

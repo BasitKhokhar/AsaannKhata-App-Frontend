@@ -24,7 +24,13 @@ export function AppDrawer() {
   return (
     <Drawer.Navigator
       backBehavior="history"
-      screenOptions={{ headerShown: false, drawerType: 'front', overlayColor: 'rgba(0,0,0,0.4)' }}
+      screenOptions={{
+        headerShown: false,
+        drawerType: 'front',
+        overlayColor: 'rgba(0,0,0,0.4)',
+        drawerStyle: { width: 306, borderTopRightRadius: 28, borderBottomRightRadius: 28 },
+        sceneStyle: { backgroundColor: 'transparent' },
+      }}
       drawerContent={(props) => <SidebarContent {...props} />}
     >
       <Drawer.Screen name="HomeStack" component={HomeStack} />

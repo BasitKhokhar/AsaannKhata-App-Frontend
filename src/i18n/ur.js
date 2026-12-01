@@ -197,6 +197,8 @@ export const ur = {
   'nav.settings': 'ØªØ±ØªÛŒØ¨Ø§Øª',
   'nav.calculator': 'Ú©ÛŒÙ„Ú©ÙˆÙ„ÛŒÙ¹Ø±',
   'nav.watchTutorial': 'Ù¹ÛŒÙˆÙ¹ÙˆØ±ÛŒÙ„ Ø¯ÛŒÚ©Ú¾ÛŒÚº',
+  'nav.tutorialTitle': 'AsaanKhata Tutorial',
+  'nav.tutorialDescription': 'Learn the app in a few minutes',
   'nav.selectShop': 'Ø¯Ú©Ø§Ù† Ù…Ù†ØªØ®Ø¨ Ú©Ø±ÛŒÚº',
   'nav.switchShop': 'Ø¯Ú©Ø§Ù† ØªØ¨Ø¯ÛŒÙ„ Ú©Ø±ÛŒÚº',
   'nav.account': 'Ø§Ú©Ø§Ø¤Ù†Ù¹',

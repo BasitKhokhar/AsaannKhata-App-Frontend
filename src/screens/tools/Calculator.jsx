@@ -19,8 +19,12 @@ const buttonRows = [
 const precedence = { '+': 1, '−': 1, '×': 2, '÷': 2 };
 
 function evaluateExpression(input) {
-  const tokens = input.match(/(?:\d*\.?\d+|[+−×÷])/g) || [];
-  if (!tokens.length || !/^\d/.test(tokens[0]) || !/\d$/.test(tokens[tokens.length - 1])) return null;
+  const normalizedInput = input.replace(/\s/g, '');
+  const tokens = normalizedInput.match(/(?:\d+(?:\.\d*)?|\.\d+|[+−×÷])/g) || [];
+  // Do not let a partial regex match turn malformed input into a valid result.
+  // This is especially important for division because values such as `12..5`
+  // must never be silently interpreted as `12 ÷ 5`.
+  if (!tokens.length || tokens.join('') !== normalizedInput || !/^\d|^\./.test(tokens[0]) || !/\d$/.test(tokens[tokens.length - 1])) return null;
   const values = [];
   const operators = [];
   const applyTopOperator = () => {
@@ -34,7 +38,7 @@ function evaluateExpression(input) {
     return true;
   };
   for (const token of tokens) {
-    if (/^\d/.test(token)) values.push(Number(token));
+    if (/^(?:\d|\.)/.test(token)) values.push(Number(token));
     else {
       while (operators.length && precedence[operators[operators.length - 1]] >= precedence[token]) {
         if (!applyTopOperator()) return null;
@@ -48,7 +52,8 @@ function evaluateExpression(input) {
 
 const formatValue = (value) => {
   if (!Number.isFinite(value)) return 'Error';
-  return String(Math.round((value + Number.EPSILON) * 1e10) / 1e10);
+  const rounded = Math.round((value + Number.EPSILON) * 1e10) / 1e10;
+  return String(Object.is(rounded, -0) ? 0 : rounded);
 };
 
 export default function Calculator() {
@@ -120,7 +125,8 @@ export default function Calculator() {
             {buttonRows.map((row, rowIndex) => <View key={rowIndex} style={{ flexDirection: 'row', gap: spacing.xs }}>
               {row.map(([label, kind, span = 1]) => {
                 const isOperator = kind === 'operator' || kind === 'equals';
-                return <Pressable key={label} accessibilityRole="button" accessibilityLabel={label === 'DEL' ? t('calculator.delete') : label} onPress={() => press(label)} style={({ pressed }) => ({ flex: span, height: 62, borderRadius: radii.lg, alignItems: 'center', justifyContent: 'center', backgroundColor: kind === 'equals' ? colors.brand.primary : isOperator ? colors.brand.accentLight : kind === 'action' ? colors.surface.card : colors.surface.raised, borderWidth: kind === 'number' || kind === 'action' ? 1 : 0, borderColor: colors.surface.border, opacity: pressed ? 0.68 : 1, ...elevation.xs })}>{label === 'DEL' ? <Delete size={21} color={colors.ink.secondary} /> : <Text style={[typography.h2, { color: kind === 'equals' ? colors.ink.onBrand : isOperator ? colors.brand.primary : colors.ink.primary, fontSize: label === 'AC' ? 17 : 26 }]}>{label}</Text>}</Pressable>;
+                const accessibilityLabel = label === 'DEL' ? t('calculator.delete') : label === '÷' ? 'Divide' : label === '%' ? 'Percentage' : label;
+                return <Pressable key={label} accessibilityRole="button" accessibilityLabel={accessibilityLabel} onPress={() => press(label)} style={({ pressed }) => ({ flex: span, height: 62, borderRadius: radii.lg, alignItems: 'center', justifyContent: 'center', backgroundColor: kind === 'equals' ? colors.brand.primary : isOperator ? colors.brand.accentLight : kind === 'action' ? colors.surface.card : colors.surface.raised, borderWidth: kind === 'number' || kind === 'action' ? 1 : 0, borderColor: colors.surface.border, opacity: pressed ? 0.68 : 1, ...elevation.xs })}>{label === 'DEL' ? <Delete size={21} color={colors.ink.secondary} /> : <Text style={[typography.h2, { color: kind === 'equals' ? colors.ink.onBrand : isOperator ? colors.brand.primary : colors.ink.primary, fontSize: label === 'AC' ? 17 : 26 }]}>{label}</Text>}</Pressable>;
               })}
             </View>)}
           </View>

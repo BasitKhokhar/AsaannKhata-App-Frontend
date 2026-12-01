@@ -69,6 +69,7 @@ export function useRecordBillPayment() {
         queryClient.invalidateQueries({ queryKey: ['customers', activeShopId] });
         queryClient.invalidateQueries({ queryKey: ['customer', activeShopId] });
         queryClient.invalidateQueries({ queryKey: ['dashboardStats', activeShopId] });
+        queryClient.invalidateQueries({ queryKey: ['salesReport', activeShopId] });
         options?.onSuccess?.(payment);
       } catch (err) {
         options?.onError?.(err);

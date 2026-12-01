@@ -1,6 +1,6 @@
 import { eq, and, gte, lte, inArray, sql } from 'drizzle-orm';
 import { db } from '../client';
-import { bills, billItems, products, expenses, customers } from '../schema';
+import { bills, billItems, products, expenses, customers, customerPayments } from '../schema';
 import { isLowStock } from '../../utils/stock';
 
 function startOfTodayIso() {
@@ -58,6 +58,20 @@ function rangeConditions(column, range) {
   return conditions;
 }
 
+function collectedBillAmount(bill) {
+  // totalReceived includes the tendered amount, which may be greater than the
+  // bill total when change is returned. Revenue must reflect money kept by the
+  // shop, not the amount handed over at checkout.
+  return Math.min(Math.max(0, Number(bill.totalAmount) || 0), Math.max(0, Number(bill.totalReceived) || 0));
+}
+
+function addTrendValue(trendByDate, dateValue, field, amount) {
+  const dateKey = new Date(dateValue).toISOString().slice(0, 10);
+  const day = trendByDate.get(dateKey) || { sales: 0, revenue: 0, expenses: 0, profit: 0 };
+  day[field] += Number(amount) || 0;
+  trendByDate.set(dateKey, day);
+}
+
 export function computeSalesReport(shopId, range) {
   const selectedRange = range || { startDate: daysAgoIso(7), endDate: new Date().toISOString() };
 
@@ -67,18 +81,26 @@ export function computeSalesReport(shopId, range) {
     .where(and(eq(bills.shopId, shopId), eq(bills.isDeleted, false), ...rangeConditions(bills.createdAt, selectedRange)))
     .all();
 
-  const totalSales = periodBills.reduce((sum, b) => sum + (b.subtotal || 0), 0);
-  const revenue = periodBills.reduce((sum, b) => sum + (b.totalAmount || 0), 0);
+  // Sales are recorded when the bill is created and remain gross (before the
+  // discount), while revenue is cash/card/wallet/credit collection activity.
+  const totalSales = periodBills.reduce((sum, b) => sum + (Number(b.subtotal) || 0), 0);
+  const initialRevenue = periodBills.reduce((sum, b) => sum + collectedBillAmount(b), 0);
+  const laterPayments = db.select().from(customerPayments)
+    .where(and(eq(customerPayments.shopId, shopId), ...rangeConditions(customerPayments.createdAt, selectedRange)))
+    .all();
+  const laterRevenue = laterPayments.reduce((sum, payment) => sum + (Number(payment.amount) || 0), 0);
+  const revenue = initialRevenue + laterRevenue;
   const productTotals = new Map();
   const trendByDate = new Map();
   const billDates = new Map(periodBills.map((bill) => [bill.id, new Date(bill.createdAt).toISOString().slice(0, 10)]));
   for (const bill of periodBills) {
     const dateKey = billDates.get(bill.id);
     const day = trendByDate.get(dateKey) || { sales: 0, revenue: 0, expenses: 0, profit: 0 };
-    day.sales += bill.subtotal || 0;
-    day.revenue += bill.totalAmount || 0;
+    day.sales += Number(bill.subtotal) || 0;
+    day.revenue += collectedBillAmount(bill);
     trendByDate.set(dateKey, day);
   }
+  for (const payment of laterPayments) addTrendValue(trendByDate, payment.createdAt, 'revenue', payment.amount);
   let grossProfit = 0;
 
   for (const row of loadBillItems(periodBills)) {

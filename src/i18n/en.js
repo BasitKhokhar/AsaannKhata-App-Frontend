@@ -198,6 +198,8 @@ export const en = {
   'nav.settings': 'Settings',
   'nav.calculator': 'Calculator',
   'nav.watchTutorial': 'Watch Tutorial',
+  'nav.tutorialTitle': 'AsaanKhata Tutorial',
+  'nav.tutorialDescription': 'Learn the app in a few minutes',
   'nav.selectShop': 'Select a shop',
   'nav.switchShop': 'Switch shop',
   'nav.account': 'Account',

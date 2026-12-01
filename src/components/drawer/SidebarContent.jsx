@@ -4,7 +4,6 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   Receipt,
-  ReceiptText,
   Warehouse,
   Users,
   Wallet,
@@ -12,8 +11,8 @@ import {
   Bell,
   CreditCard,
   ChevronDown,
-  Clock,
   Calculator as CalculatorIcon,
+  PlayCircle,
 } from 'lucide-react-native';
 import { useTheme } from '../../theme';
 import { onBrandAlpha } from '../../theme/colors';
@@ -24,16 +23,14 @@ import { useT, useIsUrdu } from '../../store/languageStore';
 
 const NAV_ITEMS = [
   { route: 'BillingStack', screen: 'NewBill', labelKey: 'nav.billing', icon: Receipt },
-  { route: 'Records', labelKey: 'nav.records', icon: ReceiptText },
   { route: 'StockStack', labelKey: 'nav.stock', icon: Warehouse },
-    { route: 'SettingsStack', screen: 'StaffManagement', labelKey: 'settings.staff.title', icon: Users },
+  { route: 'SettingsStack', screen: 'StaffManagement', labelKey: 'settings.staff.title', icon: Users },
   { route: 'BillingStack', screen: 'CreditCustomers', labelKey: 'nav.creditCustomers', icon: Users },
   { route: 'Expenses', labelKey: 'nav.expenses', icon: Wallet },
   { route: 'Calculator', labelKey: 'nav.calculator', icon: CalculatorIcon },
   { route: 'ShopsStack', labelKey: 'nav.myShops', icon: Store },
   { route: 'Notifications', labelKey: 'nav.notifications', icon: Bell },
   { route: 'SubscriptionPlans', labelKey: 'nav.subscription', icon: CreditCard },
-
 ];
 
 export function SidebarContent({ navigation, state }) {
@@ -51,7 +48,7 @@ export function SidebarContent({ navigation, state }) {
   const activeShop = shops.find((s) => String(s.id) === String(activeShopId));
 
   return (
-    <LinearGradient colors={colors.gradient.header} style={{ flex: 1 }}>
+    <LinearGradient colors={colors.gradient.header} style={{ flex: 1, borderTopRightRadius: 28, borderBottomRightRadius: 28, overflow: 'hidden' }}>
       <SafeAreaView style={{ flex: 1 }}>
         <View style={{ padding: spacing.md, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.1)', paddingBottom: spacing.md }}>
           <Pressable onPress={() => setSwitcherOpen(true)} style={{ flexDirection: rowDirection, alignItems: 'center', gap: spacing.sm }}>
@@ -72,25 +69,30 @@ export function SidebarContent({ navigation, state }) {
           </Pressable>
         </View>
 
-        <View style={{ padding: spacing.md }}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('nav.watchTutorial')}
+          onPress={() => navigation.navigate('SettingsStack', { screen: 'TutorialWebPage' })}
+          style={{ marginHorizontal: spacing.md, marginVertical: spacing.md, borderRadius: radii.md, padding: spacing.sm, backgroundColor: onBrandAlpha(0.1), borderWidth: 1, borderColor: onBrandAlpha(0.22) }}
+        >
           <View
             style={{
               flexDirection: rowDirection,
               alignItems: 'center',
               gap: spacing.sm,
-              borderRadius: radii.md,
-              padding: spacing.sm,
-              backgroundColor: colors.brand.accentLight + '2E',
-              borderWidth: 1,
-              borderColor: colors.brand.accentLight + '59',
+              borderRadius: radii.sm,
             }}
           >
-            <Clock size={14} color={colors.brand.accentLight} strokeWidth={1.8} />
-            <Text style={[typography.label, { color: colors.brand.accentLight }]}>{t('nav.watchTutorial')}</Text>
+            <PlayCircle size={17} color={colors.ink.onBrand} strokeWidth={1.8} />
+            <View style={{ flex: 1 }}>
+              <Text style={[typography.label, { color: colors.ink.onBrand }]}>{t('nav.watchTutorial')}</Text>
+              <Text style={[typography.caption, { color: onBrandAlpha(0.65), marginTop: 2 }]}>{t('nav.tutorialDescription')}</Text>
+            </View>
+            <ChevronDown size={15} color={onBrandAlpha(0.65)} style={{ transform: [{ rotate: '-90deg' }] }} />
           </View>
-        </View>
+        </Pressable>
 
-        <ScrollView style={{ flex: 1, paddingHorizontal: spacing.sm }} contentContainerStyle={{ gap: 2 }}>
+        <ScrollView style={{ flex: 1, paddingHorizontal: spacing.sm }} contentContainerStyle={{ gap: 4, paddingBottom: spacing.md }}>
           {NAV_ITEMS.map((item) => {
             const active = item.route === activeRouteName;
             return (
@@ -103,8 +105,10 @@ export function SidebarContent({ navigation, state }) {
                   gap: spacing.sm,
                   paddingVertical: spacing.sm,
                   paddingHorizontal: spacing.sm,
-                  borderRadius: radii.sm,
-                  backgroundColor: active ? onBrandAlpha(0.12) : 'transparent',
+                  borderRadius: radii.md,
+                  borderWidth: 1,
+                  borderColor: active ? onBrandAlpha(0.7) : 'transparent',
+                  backgroundColor: active ? onBrandAlpha(0.16) : onBrandAlpha(0.02),
                 }}
               >
                 <item.icon size={15} color={active ? colors.ink.onBrand : onBrandAlpha(0.7)} strokeWidth={1.6} />

@@ -27,6 +27,7 @@ export function ManualSyncModal({ visible, onClose, shopIds, cloudEnabled }) {
   const syncCoinCost = useCoinsStore((state) => state.syncCoinCost);
   const syncUnlockExpiresAt = useCoinsStore((state) => state.syncUnlockExpiresAt);
   const usageSnapshotReady = useCoinsStore((state) => state.usageSnapshotReady);
+  const usageLoading = useCoinsStore((state) => state.usageLoading);
   const isSyncing = useSyncStore((state) => state.isSyncing);
   const [pendingRows, setPendingRows] = useState(0);
   const [watching, setWatching] = useState(false);
@@ -36,7 +37,7 @@ export function ManualSyncModal({ visible, onClose, shopIds, cloudEnabled }) {
   const shopKey = useMemo(() => shopIds.map(String).sort().join('|'), [shopIds]);
   const unlockActive = !!syncUnlockExpiresAt && Date.parse(syncUnlockExpiresAt) > Date.now();
   const needsUnlock = !cloudEnabled && !unlockActive;
-  const canStart = !needsUnlock || (usageSnapshotReady && adCoins >= syncCoinCost);
+  const canStart = !needsUnlock || (usageSnapshotReady && !usageLoading && adCoins >= syncCoinCost);
 
   useEffect(() => {
     if (!visible) {
@@ -69,6 +70,8 @@ export function ManualSyncModal({ visible, onClose, shopIds, cloudEnabled }) {
     try {
       const result = await adsService.showRewardedAd();
       if (result.earned) {
+        // showRewardedAd already merges the server response. Refresh once more
+        // so the modal and every other coin surface share the same snapshot.
         await useCoinsStore.getState().refresh().catch(() => { });
         showToast(t('dashboard.syncModal.coinsEarned'), 'success');
       }
@@ -87,8 +90,27 @@ export function ManualSyncModal({ visible, onClose, shopIds, cloudEnabled }) {
     setStarting(true);
     let completed = false;
     try {
-      if (needsUnlock) {
+      // Always re-read the account snapshot before spending. The modal can
+      // remain open while another screen earns/spends coins, and persisted
+      // values must never be trusted for an irreversible unlock.
+      const coinState = useCoinsStore.getState();
+      if (!cloudEnabled) await coinState.refresh();
+      const latestCoins = useCoinsStore.getState();
+      const latestUnlockActive = !!latestCoins.syncUnlockExpiresAt && Date.parse(latestCoins.syncUnlockExpiresAt) > Date.now();
+      const latestNeedsUnlock = !cloudEnabled && !latestUnlockActive;
+      if (latestNeedsUnlock && latestCoins.adCoins < latestCoins.syncCoinCost) {
+        await latestCoins.refresh().catch(() => { });
+        showToast(t('subscription.earnCoins.toastNotEnoughCoins'), 'warning');
+        return;
+      }
+      if (latestNeedsUnlock) {
         const unlock = await adsApi.unlockSync();
+        // The backend spends coins atomically with this successful response.
+        // Never update the global balance or continue into sync for an
+        // unexpected/partial response.
+        if (unlock?.success !== true || unlock?.adCoins == null || !unlock?.syncUnlockExpiresAt) {
+          throw new Error('SYNC_UNLOCK_INVALID_RESPONSE');
+        }
         useCoinsStore.getState().applyUnlockResult(unlock);
       }
       let result = await runSync();
@@ -103,14 +125,20 @@ export function ManualSyncModal({ visible, onClose, shopIds, cloudEnabled }) {
         if (!replaceExisting) return;
         result = await runSync({ replaceExistingDevices: true });
       }
-      if (!result?.ok) {
+      if (!result?.ok || result?.skipped || result?.reason === 'SYNC_UNLOCK_REQUIRED') {
         showToast(result?.message || t('dashboard.syncModal.failed'), 'danger');
         return;
       }
       setPendingRows(countPendingSyncRows(shopIds));
       completed = true;
     } catch (error) {
-      if (error?.response?.status === 402) showToast(t('subscription.earnCoins.toastNotEnoughCoins'), 'warning');
+      if (error?.response?.status === 402) {
+        // A second device or another tab may have spent the balance after the
+        // preflight check. Reconcile the global snapshot before showing the
+        // earn-coins state again.
+        await useCoinsStore.getState().refresh().catch(() => { });
+        showToast(t('subscription.earnCoins.toastNotEnoughCoins'), 'warning');
+      }
       else showToast(t('dashboard.syncModal.failed'), 'danger');
     } finally {
       if (!cloudEnabled) await useCoinsStore.getState().refresh().catch(() => { });
@@ -178,18 +206,18 @@ export function ManualSyncModal({ visible, onClose, shopIds, cloudEnabled }) {
                     <Text style={[typography.bodyMedium, { color: colors.ink.primary, textAlign }]}>{t('dashboard.syncModal.yourCoins')}</Text>
                     <View style={{ flexDirection: direction, alignItems: 'center', gap: spacing.xs }}>
                       <Coins size={17} color={colors.semantic.warning} />
-                      {usageSnapshotReady
+                      {usageSnapshotReady && !usageLoading
                         ? <Text style={[typography.h3, { color: colors.semantic.warning }]}>{adCoins}</Text>
                         : <Skeleton width={26} height={18} />}
                     </View>
                   </View>
                   {needsUnlock ? <View style={{ flexDirection: direction, justifyContent: 'space-between', alignItems: 'center' }}>
                     <Text style={[typography.bodyMedium, { color: colors.ink.primary, textAlign }]}>{t('dashboard.syncModal.syncCost')}</Text>
-                    {usageSnapshotReady
+                    {usageSnapshotReady && !usageLoading
                       ? <Text style={[typography.h3, { color: colors.ink.secondary }]}>{syncCoinCost}</Text>
                       : <Skeleton width={26} height={18} />}
                   </View> : null}
-                  {usageSnapshotReady && !canStart ? (
+                  {usageSnapshotReady && !usageLoading && !canStart ? (
                     <>
                       <Text style={[typography.caption, { color: colors.semantic.warning, textAlign }]}>{t('dashboard.syncModal.needCoins').replace('{count}', Math.max(0, syncCoinCost - adCoins))}</Text>
                       <Button
