@@ -13,6 +13,7 @@ import {
   ChevronDown,
   Calculator as CalculatorIcon,
   PlayCircle,
+  ChartNoAxesCombined,
 } from 'lucide-react-native';
 import { useTheme } from '../../theme';
 import { onBrandAlpha } from '../../theme/colors';
@@ -26,6 +27,7 @@ const NAV_ITEMS = [
   { route: 'StockStack', labelKey: 'nav.stock', icon: Warehouse },
   { route: 'SettingsStack', screen: 'StaffManagement', labelKey: 'settings.staff.title', icon: Users },
   { route: 'BillingStack', screen: 'CreditCustomers', labelKey: 'nav.creditCustomers', icon: Users },
+  { route: 'SalesReport', labelKey: 'nav.reports', icon: ChartNoAxesCombined },
   { route: 'Expenses', labelKey: 'nav.expenses', icon: Wallet },
   { route: 'Calculator', labelKey: 'nav.calculator', icon: CalculatorIcon },
   { route: 'ShopsStack', labelKey: 'nav.myShops', icon: Store },

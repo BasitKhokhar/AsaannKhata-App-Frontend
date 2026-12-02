@@ -19,7 +19,7 @@ import { isAdSupportedEntitlement } from '../utils/entitlements';
 // paid-plan gate, a Zustand-persisted store instead of a bare AsyncStorage
 // key for pacing counters).
 
-const INTERSTITIAL_COOLDOWN_MS = 3 * 60 * 1000; // three minutes between eligible interstitials
+const INTERSTITIAL_COOLDOWN_MS = 2 * 60 * 1000; // two minutes between eligible interstitials
 const INTERSTITIAL_WATCHDOG_MS = 15000; // fail open if the SDK never reports that the ad closed
 const INTERSTITIAL_RETRY_DELAY_MS = 5000;
 const MAX_INTERSTITIAL_LOAD_RETRIES = 2;
@@ -134,12 +134,26 @@ export function preloadInterstitialAd() {
 // user's navigation.
 export function showInterstitialThenContinue(proceed) {
   let continued = false;
+  let continuationScheduled = false;
   let watchdog;
   const continueOnce = () => {
-    if (continued) return;
-    continued = true;
+    if (continued || continuationScheduled) return;
+    continuationScheduled = true;
     clearTimeout(watchdog);
-    try { proceed(); } catch (err) { /* preserve navigation failure semantics */ }
+    // Google Mobile Ads closes its native activity just before emitting CLOSED.
+    // Let that transition finish before changing the React Navigation tree;
+    // dispatching in the same frame can briefly leave a native-stack screen blank.
+    const run = () => {
+      if (continued) return;
+      continued = true;
+      try {
+        proceed();
+      } catch (err) {
+        console.error('[ads] continuation navigation failed', err);
+      }
+    };
+    requestAnimationFrame(run);
+    setTimeout(run, 500);
   };
   watchdog = setTimeout(continueOnce, INTERSTITIAL_WATCHDOG_MS + 1000);
   InteractionManager.runAfterInteractions(async () => {

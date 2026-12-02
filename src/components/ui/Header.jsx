@@ -11,7 +11,7 @@ import { showInterstitialThenContinue } from '../../services/adsService';
 // Shared back/title/right-action header — replaces the back-chevron-plus-
 // title row that used to be hand-rolled per screen. Every stack in the app
 // runs with headerShown:false, so this component *is* the header.
-export function Header({ title, subtitle, onBack, showBack = true, right, transparent = false, style, foregroundColor, subtitleColor, interstitialBack = true }) {
+export function Header({ title, subtitle, onBack, showBack = true, right, transparent = false, style, foregroundColor, subtitleColor, interstitialBack = false }) {
   const navigation = useNavigation();
   const t = useT();
   const isUrdu = useIsUrdu();

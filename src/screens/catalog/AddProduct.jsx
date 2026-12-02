@@ -363,16 +363,18 @@ export default function AddProduct() {
           )}
 
           {stockType === 'PACK' && (
-            <View style={{ backgroundColor: colors.brand.accentLight + '1F', borderRadius: radii.md, padding: spacing.md, gap: spacing.sm }}>
-              <Text style={[typography.label, { color: colors.brand.accentDark, letterSpacing: 0.5, textAlign }]}>{t('catalog.addProduct.packFields')}</Text>
-              <SimpleInput label={t('catalog.addProduct.unitsPerPack')} value={packSize} onChangeText={setPackSize} placeholder="6" keyboardType="numeric" editable={inventoryEditable} textAlign={textAlign} />
-              <View style={{ flexDirection: rowDirection, gap: spacing.sm }}>
-                <SimpleInput label={t('catalog.addProduct.unitPurchasePrice')} value={purchasePrice} onChangeText={setPurchasePrice} placeholder="Rs" keyboardType="numeric" style={{ flex: 1 }} />
-                <SimpleInput label={t('catalog.addProduct.unitSalePrice')} value={salePrice} onChangeText={setSalePrice} placeholder="Rs" keyboardType="numeric" style={{ flex: 1 }} />
-              </View>
-              <View style={{ flexDirection: rowDirection, gap: spacing.sm }}>
-                <SimpleInput label={t('catalog.addProduct.fullPackPurchasePriceOptional')} value={packPurchasePrice} onChangeText={setPackPurchasePrice} placeholder="Rs" keyboardType="numeric" style={{ flex: 1 }} />
-                <SimpleInput label={t('catalog.addProduct.fullPackSalePriceOptional')} value={packSalePrice} onChangeText={setPackSalePrice} placeholder="Rs" keyboardType="numeric" style={{ flex: 1 }} />
+            <View style={{ gap: spacing.sm }}>
+              <View style={{ backgroundColor: colors.brand.accentLight + '1F', borderRadius: radii.md, borderWidth: 1, borderColor: colors.surface.border, padding: spacing.md, gap: spacing.sm }}>
+                <Text style={[typography.label, { color: colors.brand.accentDark, letterSpacing: 0.5, textAlign }]}>{t('catalog.addProduct.packFields')}</Text>
+                <SimpleInput label={t('catalog.addProduct.unitsPerPack')} value={packSize} onChangeText={setPackSize} placeholder="6" keyboardType="numeric" editable={inventoryEditable} textAlign={textAlign} />
+                <View style={{ flexDirection: rowDirection, gap: spacing.sm }}>
+                  <SimpleInput label={t('catalog.addProduct.unitPurchasePrice')} value={purchasePrice} onChangeText={setPurchasePrice} placeholder="Rs" keyboardType="numeric" style={{ flex: 1 }} />
+                  <SimpleInput label={t('catalog.addProduct.unitSalePrice')} value={salePrice} onChangeText={setSalePrice} placeholder="Rs" keyboardType="numeric" style={{ flex: 1 }} />
+                </View>
+                <View style={{ flexDirection: rowDirection, gap: spacing.sm }}>
+                  <SimpleInput label={t('catalog.addProduct.fullPackPurchasePriceOptional')} value={packPurchasePrice} onChangeText={setPackPurchasePrice} placeholder="Rs" keyboardType="numeric" style={{ flex: 1 }} />
+                  <SimpleInput label={t('catalog.addProduct.fullPackSalePriceOptional')} value={packSalePrice} onChangeText={setPackSalePrice} placeholder="Rs" keyboardType="numeric" style={{ flex: 1 }} />
+                </View>
               </View>
               <Text style={[typography.caption, { color: colors.ink.secondary, textAlign }]}>{t('catalog.addProduct.packStockHint')}</Text>
               <View style={{ flexDirection: rowDirection, gap: spacing.sm }}>

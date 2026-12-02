@@ -31,10 +31,11 @@ export default function BillDetail() {
   const t = useT();
   const isUrdu = useIsUrdu();
   const rowDirection = isUrdu ? 'row-reverse' : 'row';
-  const interstitialHandled = useRef(false);
+  const exitStarted = useRef(false);
 
   function leaveWithInterstitial(proceed) {
-    interstitialHandled.current = true;
+    if (exitStarted.current) return;
+    exitStarted.current = true;
     adsService.showInterstitialThenContinue(proceed);
   }
 
@@ -46,10 +47,12 @@ export default function BillDetail() {
     if (!route.params?.interstitialEligible) return undefined;
     adsService.preloadInterstitialAd();
     return navigation.addListener('beforeRemove', (event) => {
-      if (interstitialHandled.current) return;
+      if (exitStarted.current) return;
       event.preventDefault();
-      interstitialHandled.current = true;
-      adsService.showInterstitialThenContinue(() => navigation.dispatch(event.data.action));
+      // Checkout bills always return to a fresh POS screen. Replaying the
+      // native GO_BACK action here can target the screen underneath the ad
+      // while the native ad activity is still dismissing.
+      leaveWithInterstitial(() => resetToPos(navigation));
     });
   }, [navigation, route.params?.interstitialEligible]);
 

@@ -14,13 +14,13 @@ export const NATIVE_SPLASH_BACKGROUND = '#064B42';
 export const NATIVE_SPLASH_ACCENT = '#12A66E';
 
 export const themePresets = {
-  emerald: { label: 'Emerald', primary: '#07885C', deep: '#064B42', accent: '#12A66E', soft: '#E5F5ED' },
-  ocean: { label: 'Ocean', primary: '#087E9B', deep: '#075169', accent: '#15A8B7', soft: '#E2F4F7' },
-  indigo: { label: 'Indigo', primary: '#5658B9', deep: '#343773', accent: '#7775DA', soft: '#EEEEFC' },
-  amber: { label: 'Amber', primary: '#AB6B0B', deep: '#71440A', accent: '#D58B13', soft: '#FFF2DC' },
-  rose: { label: 'Rose', primary: '#B44870', deep: '#772C4B', accent: '#D76589', soft: '#FCEAF0' },
-  slate: { label: 'Slate', primary: '#47647B', deep: '#273C50', accent: '#6A8BA1', soft: '#EAF1F5' },
-  classic: { label: 'Classic', primary: palette.navy700, deep: palette.navy900, accent: palette.gold600, soft: '#F0EEE8' },
+  emerald: { label: 'Emerald', primary: '#087F5B', deep: '#075B43', accent: '#20A879', soft: '#EAF6F0' },
+  ocean: { label: 'Ocean', primary: '#0066CC', deep: '#004C99', accent: '#2F80ED', soft: '#EAF3FF' },
+  indigo: { label: 'Indigo', primary: '#5146A5', deep: '#373078', accent: '#7869D4', soft: '#F0EEFA' },
+  amber: { label: 'Amber', primary: '#A85D00', deep: '#7A4300', accent: '#D58A1F', soft: '#FFF4E3' },
+  rose: { label: 'Rose', primary: '#A33D62', deep: '#702944', accent: '#C85B7C', soft: '#FBEFF3' },
+  slate: { label: 'Slate', primary: '#40566B', deep: '#26394D', accent: '#66849C', soft: '#EDF2F6' },
+  classic: { label: 'Classic', primary: '#26364F', deep: '#152235', accent: '#B18A3B', soft: '#F5F1E8' },
 };
 
 export function isThemePreset(key) {
@@ -30,7 +30,8 @@ export function isThemePreset(key) {
 // A shop's category suggests a starting color; an explicit user choice wins.
 export function suggestedPresetForShopType(code) {
   if (!code) return DEFAULT_PRESET;
-  if (/PHARMACY|MEDIC|MILK|DAIRY/.test(code)) return 'ocean';
+  if (/PHARMACY|MEDIC|HEALTH|CLINIC|HOSPITAL/.test(code)) return 'ocean';
+  if (/MILK|DAIRY/.test(code)) return 'emerald';
   if (/HARDWARE|ELECTRIC|AUTO|PIPE|CABLE/.test(code)) return 'amber';
   if (/CLOTH|FABRIC|SALON|BEAUTY|FOOTWEAR/.test(code)) return 'rose';
   if (/MOBILE|ELECTRONIC|TECH/.test(code)) return 'indigo';
@@ -51,15 +52,15 @@ export function createTheme(presetKey = DEFAULT_PRESET, mode = 'light') {
       accentLight: dark ? preset.primary : preset.soft,
     },
     surface: {
-      bg: dark ? '#111A1B' : '#FAFCFB',
-      card: dark ? '#1B2829' : '#F2F7F5',
-      raised: dark ? '#263536' : '#FFFFFF',
-      border: dark ? '#354748' : '#E1E9E6',
-      overlay: dark ? 'rgba(0,0,0,0.72)' : 'rgba(9,35,29,0.44)',
+      bg: dark ? '#101820' : '#F7F9FC',
+      card: dark ? '#18232D' : '#F1F4F8',
+      raised: dark ? '#202D38' : '#FFFFFF',
+      border: dark ? '#30404D' : '#E1E7EF',
+      overlay: dark ? 'rgba(0,0,0,0.72)' : 'rgba(15,23,42,0.44)',
     },
     ink: {
-      primary: dark ? '#F4F8F7' : '#10252A',
-      secondary: dark ? '#AEBDBA' : '#61727A',
+      primary: dark ? '#F3F6FA' : '#17212B',
+      secondary: dark ? '#AAB6C2' : '#5F6B78',
       inverse: '#FFFFFF', onBrand: '#FFFFFF',
     },
     semantic: {
@@ -72,7 +73,7 @@ export function createTheme(presetKey = DEFAULT_PRESET, mode = 'light') {
     },
     gradient: {
       primary: [preset.primary, preset.accent],
-      header: dark ? [preset.deep, '#112325'] : [preset.deep, preset.primary],
+      header: dark ? [preset.deep, '#101820'] : [preset.deep, preset.primary],
       accent: [preset.accent, preset.primary],
     },
   };
