@@ -179,7 +179,7 @@ export const hi = {
   'dashboard.customersCount': 'à¤—à¥à¤°à¤¾à¤¹à¤•',
   'dashboard.lowStockCount': 'à¤•à¤® à¤¸à¥à¤Ÿà¥‰à¤•',
   'dashboard.pendingDues': 'à¤¬à¤•à¤¾à¤¯à¤¾',
-  'dashboard.quickActions': 'à¤”à¤°',
+  'dashboard.quickActions': 'à¤¤à¥à¤µà¤°à¤¿à¤¤ à¤•à¤¾à¤°à¥à¤¯',
   'dashboard.quickNewSale': 'à¤¨à¤ˆ à¤¬à¤¿à¤•à¥à¤°à¥€',
   'dashboard.quickAddItem': 'à¤†à¤‡à¤Ÿà¤® à¤œà¥‹à¤¡à¤¼à¥‡à¤‚',
   'dashboard.quickCustomers': 'à¤—à¥à¤°à¤¾à¤¹à¤•',

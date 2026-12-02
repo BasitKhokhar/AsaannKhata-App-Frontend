@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ScrollView, Text, Pressable, View } from 'react-native';
-import { ChevronDown } from 'lucide-react-native';
+import { ChevronDown, MessageCircle } from 'lucide-react-native';
 import { useQuery } from '@tanstack/react-query';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AnimatedScreen } from '../../components/motion/AnimatedScreen';
@@ -26,5 +26,5 @@ export default function Faqs() {
   const t = useT(); const isUrdu = useIsUrdu();
   const { data, isLoading } = useQuery({ queryKey: ['supportInfo'], queryFn: supportApi.getInfo });
   const faqs = data?.faqs || [];
-  return <AnimatedScreen><SafeAreaView edges={['bottom', 'left', 'right']} style={{ flex: 1 }}><Header title={t('settings.helpSupport.faqsScreenTitle')} subtitle={t('settings.helpSupport.faqsScreenSubtitle')} /><ScrollView contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.xs }}>{isLoading ? null : faqs.length ? <Card bordered={false} style={{ padding: spacing.xs }}>{faqs.map((faq) => <FaqRow key={faq.id} question={faq.question} answer={faq.answer} />)}</Card> : <EmptyState title={t('settings.helpSupport.faqsEmpty')} />}</ScrollView></SafeAreaView></AnimatedScreen>;
+  return <AnimatedScreen><SafeAreaView edges={['bottom', 'left', 'right']} style={{ flex: 1 }}><Header title={t('settings.helpSupport.faqsScreenTitle')} subtitle={t('settings.helpSupport.faqsScreenSubtitle')} /><ScrollView contentContainerStyle={{ flexGrow: 1, padding: spacing.lg, paddingTop: spacing.xs }}>{isLoading ? null : faqs.length ? <Card bordered={false} style={{ padding: spacing.xs }}>{faqs.map((faq) => <FaqRow key={faq.id} question={faq.question} answer={faq.answer} />)}</Card> : <EmptyState icon={<MessageCircle size={38} color={colors.brand.primary} strokeWidth={1.8} />} title={t('settings.helpSupport.faqsEmpty')} />}</ScrollView></SafeAreaView></AnimatedScreen>;
 }

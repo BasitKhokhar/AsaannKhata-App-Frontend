@@ -117,7 +117,8 @@ export default function EarnCoins() {
             <Button
               title={t('subscription.earnCoins.watchAdButton')}
               variant="accent"
-              icon={<PlayCircle size={18} color={colors.ink.primary} strokeWidth={1.8} />}
+              icon={<PlayCircle size={18} color={colors.ink.onBrand} strokeWidth={1.8} />}
+              foregroundColor={colors.ink.onBrand}
               loading={watching}
               disabled={watching || !canWatchAd}
               onPress={handleWatchAd}

@@ -17,7 +17,7 @@ import { paymentMethodLabelKey } from '../../utils/paymentMethod';
 import { useT, useIsUrdu } from '../../store/languageStore';
 import { formatBillItemQuantity } from '../../utils/billItems';
 import { adsService } from '../../services/adsService';
-import { resetToPos, resetToRecordDetail } from '../../navigation/flowResets';
+import { resetToPos } from '../../navigation/flowResets';
 import { formatInvoiceId } from '../../utils/invoiceId';
 
 export default function BillDetail() {
@@ -33,6 +33,15 @@ export default function BillDetail() {
   const rowDirection = isUrdu ? 'row-reverse' : 'row';
   const interstitialHandled = useRef(false);
 
+  function leaveWithInterstitial(proceed) {
+    interstitialHandled.current = true;
+    adsService.showInterstitialThenContinue(proceed);
+  }
+
+  function backToPos() {
+    leaveWithInterstitial(() => resetToPos(navigation));
+  }
+
   useEffect(() => {
     if (!route.params?.interstitialEligible) return undefined;
     adsService.preloadInterstitialAd();
@@ -44,7 +53,7 @@ export default function BillDetail() {
     });
   }, [navigation, route.params?.interstitialEligible]);
 
-  if (!bill) return <AnimatedScreen><Header title={t('records.details')} onBack={() => resetToPos(navigation)} /></AnimatedScreen>;
+  if (!bill) return <AnimatedScreen><Header title={t('records.details')} onBack={backToPos} interstitialBack={false} /></AnimatedScreen>;
   const taxAmount = Math.max(0, Number(bill.totalAmount) - (Number(bill.subtotal) - Number(bill.discount)));
 
   return (
@@ -52,7 +61,8 @@ export default function BillDetail() {
       <SafeAreaView edges={['bottom', 'left', 'right']} style={{ flex: 1 }}>
         <Header
           title={t('billing.billDetail.title').replace('{id}', formatInvoiceId(bill))}
-          onBack={() => resetToPos(navigation)}
+          onBack={backToPos}
+          interstitialBack={false}
         />
 
         <ScrollView contentContainerStyle={{ padding: spacing.lg }}>
@@ -128,8 +138,7 @@ export default function BillDetail() {
 
         <View style={{ paddingHorizontal: spacing.lg, paddingTop: spacing.sm }}><ReceiptActions bill={bill} /></View>
         <View style={{ padding: spacing.lg, paddingTop: spacing.sm, gap: spacing.sm }}>
-          <Button title={t('billing.billDetail.goToPos')} onPress={() => resetToPos(navigation)} />
-          <Button title={t('records.viewPaymentRecord')} variant="outline" onPress={() => resetToRecordDetail(navigation, bill.id)} />
+          <Button title={t('billing.billDetail.goToPos')} onPress={backToPos} />
         </View>
       </SafeAreaView>
     </AnimatedScreen>

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { View, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
@@ -6,19 +6,51 @@ import { ArrowLeft } from 'lucide-react-native';
 import { useTheme } from '../../theme';
 import { useT, useIsUrdu } from '../../store/languageStore';
 import { IconButton } from './IconButton';
+import { showInterstitialThenContinue } from '../../services/adsService';
 
 // Shared back/title/right-action header — replaces the back-chevron-plus-
 // title row that used to be hand-rolled per screen. Every stack in the app
 // runs with headerShown:false, so this component *is* the header.
-export function Header({ title, subtitle, onBack, showBack = true, right, transparent = false, style, foregroundColor, subtitleColor }) {
+export function Header({ title, subtitle, onBack, showBack = true, right, transparent = false, style, foregroundColor, subtitleColor, interstitialBack = true }) {
   const navigation = useNavigation();
   const t = useT();
   const isUrdu = useIsUrdu();
-  const handleBack = () => {
-    if (onBack) return onBack();
+  const onBackRef = useRef(onBack);
+  const navigationAllowedRef = useRef(false);
+  onBackRef.current = onBack;
+
+  const continueBack = () => {
+    navigationAllowedRef.current = true;
+    if (onBackRef.current) return onBackRef.current();
     if (navigation.canGoBack()) return navigation.goBack();
     navigation.navigate('HomeStack', { screen: 'Dashboard' });
   };
+
+  const handleBack = () => {
+    if (interstitialBack) return showInterstitialThenContinue(continueBack);
+    return continueBack();
+  };
+
+  // Native-stack hardware Back and swipe gestures dispatch navigation actions
+  // without going through the shared button. Intercept only actual back/pop
+  // actions so ordinary cross-stack navigation is never delayed by an ad.
+  useEffect(() => {
+    if (!interstitialBack) return undefined;
+    return navigation.addListener('beforeRemove', (event) => {
+      if (navigationAllowedRef.current) {
+        navigationAllowedRef.current = false;
+        return;
+      }
+      const actionType = event.data.action?.type;
+      if (actionType !== 'GO_BACK' && actionType !== 'POP') return;
+      event.preventDefault();
+      showInterstitialThenContinue(() => {
+        navigationAllowedRef.current = true;
+        navigation.dispatch(event.data.action);
+      });
+    });
+  }, [navigation, interstitialBack]);
+
   const { colors, typography, spacing } = useTheme();
 
   return (

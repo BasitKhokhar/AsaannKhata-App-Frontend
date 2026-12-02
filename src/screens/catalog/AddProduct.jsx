@@ -168,7 +168,7 @@ export default function AddProduct() {
             deleteLocalProductImage(existingProduct.imageLocalUri);
           }
           setSaving(false);
-          adsService.showInterstitialThenContinue(() => navigation.goBack(), { requirePriorShow: true });
+          adsService.showInterstitialThenContinue(() => navigation.goBack());
         },
         onError: (cause) => {
           if (persistedImageUri) deleteLocalProductImage(persistedImageUri);

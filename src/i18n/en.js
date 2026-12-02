@@ -182,7 +182,7 @@ export const en = {
   'dashboard.customersCount': 'Customers',
   'dashboard.lowStockCount': 'Low stock',
   'dashboard.pendingDues': 'Pending dues',
-  'dashboard.quickActions': 'More',
+  'dashboard.quickActions': 'Quick actions',
   'dashboard.quickNewSale': 'New sale',
   'dashboard.quickAddItem': 'Add item',
   'dashboard.quickCustomers': 'Customer',

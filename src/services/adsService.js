@@ -19,8 +19,8 @@ import { isAdSupportedEntitlement } from '../utils/entitlements';
 // paid-plan gate, a Zustand-persisted store instead of a bare AsyncStorage
 // key for pacing counters).
 
-const INTERSTITIAL_COOLDOWN_MS = 90 * 1000; // 90 seconds between eligible completion breaks
-const INTERSTITIAL_WATCHDOG_MS = 4000; // never let an interstitial block navigation longer than this
+const INTERSTITIAL_COOLDOWN_MS = 3 * 60 * 1000; // three minutes between eligible interstitials
+const INTERSTITIAL_WATCHDOG_MS = 15000; // fail open if the SDK never reports that the ad closed
 const INTERSTITIAL_RETRY_DELAY_MS = 5000;
 const MAX_INTERSTITIAL_LOAD_RETRIES = 2;
 
@@ -129,64 +129,72 @@ export function preloadInterstitialAd() {
     .catch(() => {});
 }
 
-// Navigation must never wait for an interstitial. Continue immediately, then
-// try to show an already-loaded ad after the transition has settled. If no ad
-// is ready (or AdMob has no inventory), navigation has already completed and
-// the next preload happens in the background.
-export function showInterstitialThenContinue(proceed, { requirePriorShow = false } = {}) {
-  try {
-    proceed();
-  } catch (err) {
-    // Preserve the caller's navigation error semantics without allowing ad
-    // handling to create a second navigation attempt.
-    return;
-  }
-
-  InteractionManager.runAfterInteractions(() => {
-    void showInterstitialIfReady({ requirePriorShow });
+// Show an already-loaded interstitial before continuing when possible. If no
+// ad is ready, continue immediately; an unavailable ad must never block the
+// user's navigation.
+export function showInterstitialThenContinue(proceed) {
+  let continued = false;
+  let watchdog;
+  const continueOnce = () => {
+    if (continued) return;
+    continued = true;
+    clearTimeout(watchdog);
+    try { proceed(); } catch (err) { /* preserve navigation failure semantics */ }
+  };
+  watchdog = setTimeout(continueOnce, INTERSTITIAL_WATCHDOG_MS + 1000);
+  InteractionManager.runAfterInteractions(async () => {
+    try {
+      const wasShown = await showInterstitialIfReady();
+      if (!wasShown) continueOnce();
+    } catch {
+      continueOnce();
+    }
   });
 }
 
 let interstitialShowing = false;
 
-async function showInterstitialIfReady({ requirePriorShow = false } = {}) {
+async function showInterstitialIfReady() {
   if (interstitialShowing) return;
 
   try {
     const { lastInterstitialShownAt } = useCoinsStore.getState();
     const offCooldown = Date.now() - (lastInterstitialShownAt || 0) >= INTERSTITIAL_COOLDOWN_MS;
-    const hasRequiredPriorShow = !requirePriorShow || !!lastInterstitialShownAt;
-    const eligible = hasRequiredPriorShow && offCooldown && interstitialLoaded && interstitial && (await canShowAds());
+    const eligible = offCooldown && interstitialLoaded && interstitial && (await canShowAds());
 
     if (!eligible) {
       preloadInterstitialAd();
-      return;
+      return false;
     }
 
     const ad = interstitial;
     interstitialShowing = true;
     interstitialLoaded = false;
-    let settled = false;
-    let watchdog;
-    const finish = (wasShown) => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(watchdog);
-      unsubClosed?.();
-      unsubError?.();
-      interstitialShowing = false;
-      if (wasShown) useCoinsStore.getState().setLastInterstitialShownAt(Date.now());
-      preloadInterstitialAd();
-    };
-    const unsubClosed = ad.addAdEventListener(AdEventType.CLOSED, () => finish(true));
-    const unsubError = ad.addAdEventListener(AdEventType.ERROR, () => finish(false));
-    watchdog = setTimeout(() => finish(false), INTERSTITIAL_WATCHDOG_MS);
+    return await new Promise((resolve) => {
+      let settled = false;
+      let watchdog;
+      const finish = (wasShown) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(watchdog);
+        unsubClosed?.();
+        unsubError?.();
+        interstitialShowing = false;
+        if (wasShown) useCoinsStore.getState().setLastInterstitialShownAt(Date.now());
+        preloadInterstitialAd();
+        resolve(wasShown);
+      };
+      const unsubClosed = ad.addAdEventListener(AdEventType.CLOSED, () => finish(true));
+      const unsubError = ad.addAdEventListener(AdEventType.ERROR, () => finish(false));
+      watchdog = setTimeout(() => finish(false), INTERSTITIAL_WATCHDOG_MS);
 
-    await ad.show();
+      ad.show().catch(() => finish(false));
+    });
   } catch (err) {
     interstitialShowing = false;
     interstitialLoaded = false;
     preloadInterstitialAd();
+    return false;
   }
 }
 

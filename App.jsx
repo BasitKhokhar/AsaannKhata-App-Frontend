@@ -35,7 +35,7 @@ import { useShopStore } from './src/store/shopStore';
 import { useThemeStore } from './src/store/themeStore';
 import * as secureSession from './src/services/secureSession';
 import { useSyncTriggers } from './src/sync/triggers';
-import { initAds } from './src/services/adsService';
+import { initAds, preloadInterstitialAd, preloadRewardedAd } from './src/services/adsService';
 import { initAnalytics } from './src/services/analyticsService';
 import { initFcm, registerCurrentToken } from './src/services/fcmService';
 import { syncLocalLowStockNotifications } from './src/services/localLowStockNotifications';
@@ -211,6 +211,14 @@ export default function App() {
     // Analytics is also best-effort and must not block first paint.
     initAnalytics().catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (!adminId) return;
+    initAds().then(() => {
+      preloadInterstitialAd();
+      preloadRewardedAd();
+    }).catch(() => {});
+  }, [adminId]);
 
   useEffect(() => {
     // Push permission belongs to the signed-in account flow. Do not ask on

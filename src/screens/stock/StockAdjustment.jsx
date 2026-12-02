@@ -71,7 +71,7 @@ export default function StockAdjustment() {
     setError(null);
     adjustStock.mutate(
       { productId: product.id, type: direction, quantity: normalizedQty, description: [reason, note].filter(Boolean).join(' — ') || undefined },
-      { onSuccess: () => adsService.showInterstitialThenContinue(() => navigation.goBack(), { requirePriorShow: true }) }
+      { onSuccess: () => adsService.showInterstitialThenContinue(() => navigation.goBack()) }
     );
   }
 

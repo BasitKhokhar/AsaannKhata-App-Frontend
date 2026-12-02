@@ -9,6 +9,7 @@ import { Chip } from '../../components/ui/Chip';
 import { Sheet } from '../../components/ui/Sheet';
 import { TextField } from '../../components/ui/TextField';
 import { Button } from '../../components/ui/Button';
+import { IconButton } from '../../components/ui/IconButton';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { useTheme } from '../../theme';
 import { useExpenses, useExpenseActions } from '../../hooks/useExpenses';
@@ -53,8 +54,8 @@ export default function Expenses() {
   const columns = [
     { key: 'expense', label: t('expenses.tableExpense'), width: 190, render: (row) => { const meta = categories.find((item) => item.key === row.category) || categories.at(-1); const Icon = meta.icon; return <View style={{ flexDirection: isUrdu ? 'row-reverse' : 'row', alignItems: 'center', gap: spacing.sm }}><Icon size={16} color={colors.brand.primary} /><View style={{ flex: 1 }}><Text numberOfLines={1} style={[typography.bodyMedium, { color: colors.ink.primary, textAlign: isUrdu ? 'right' : 'left' }]}>{t(`expenses.category.${meta.key}`)}</Text>{row.note ? <Text numberOfLines={1} style={[typography.caption, { color: colors.ink.secondary, textAlign: isUrdu ? 'right' : 'left' }]}>{row.note}</Text> : null}</View></View>; } },
     { key: 'date', label: t('expenses.tableDate'), width: 88, align: 'center', render: (row) => new Date(row.occurredAt).toLocaleDateString() },
-    { key: 'amount', label: t('expenses.amount'), width: 105, align: 'right', render: (row) => <Text style={{ color: colors.semantic.danger }}>{formatCurrency(row.amount)}</Text> },
-    { key: 'actions', label: '', width: 60, align: 'center', render: (row) => <Pressable accessibilityRole="button" accessibilityLabel={t('common.edit')} onPress={() => edit(row)} style={({ pressed }) => ({ width: 36, height: 34, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.surface.border, borderRadius: radii.sm, backgroundColor: colors.surface.raised, opacity: pressed ? 0.65 : 1 })}><Pencil size={17} color={colors.brand.primary} /></Pressable> },
+    { key: 'amount', label: t('expenses.amount'), width: 105, align: 'center', render: (row) => <Text style={{ color: colors.semantic.danger, textAlign: 'center' }}>{formatCurrency(row.amount)}</Text> },
+    { key: 'actions', label: t('records.actions'), width: 68, align: 'center', render: (row) => <IconButton icon={Pencil} size={16} color={colors.brand.primary} onPress={() => edit(row)} accessibilityLabel={t('common.edit')} style={{ width: 32, height: 32, borderWidth: 1, borderColor: colors.surface.border, backgroundColor: colors.surface.raised }} /> },
   ];
 
   function edit(row) {
@@ -106,7 +107,7 @@ export default function Expenses() {
           </View>
           <View style={{ marginTop: spacing.sm, flexDirection: isUrdu ? 'row-reverse' : 'row', alignItems: 'baseline', gap: spacing.sm }}><Text style={[typography.caption, { color: colors.ink.secondary }]}>{t('expenses.total')}</Text><Text style={[typography.bodyMedium, { color: colors.ink.primary }]}>{formatCurrency(total)}</Text><Text style={[typography.caption, { color: colors.ink.secondary }]}>{visible.length} {visible.length === 1 ? t('expenses.entry') : t('expenses.entries')}</Text></View>
         </View>
-        <View style={{ flex: 1, marginHorizontal: spacing.lg }}><DataTable columns={columns} data={isLoading ? [] : visible} keyExtractor={(item) => item.id} estimatedItemSize={62} onRowPress={edit} renderEmpty={isLoading ? null : <EmptyState icon={<ReceiptText size={32} color={colors.brand.primary} />} title={t('expenses.empty')} description={t('expenses.emptyDescription')} actionLabel={t('expenses.add')} onAction={() => setDraft(defaultDraft())} />} contentContainerStyle={{ paddingBottom: spacing.lg }} /></View>
+        <View style={{ flex: 1, marginHorizontal: spacing.lg }}><DataTable columns={columns} data={isLoading ? [] : visible} keyExtractor={(item) => item.id} estimatedItemSize={62} onRowPress={edit} renderEmpty={isLoading ? null : <EmptyState icon={<ReceiptText size={32} color={colors.brand.primary} />} title={t('expenses.empty')} description={t('expenses.emptyDescription')} actionLabel={t('expenses.add')} onAction={() => setDraft(defaultDraft())} />} contentContainerStyle={{ flexGrow: 1, paddingTop: spacing.xl, paddingBottom: spacing.lg }} /></View>
       </SafeAreaView>
       <Sheet
         visible={!!draft}

@@ -46,6 +46,8 @@ export function SidebarContent({ navigation, state }) {
 
   const activeRouteName = state.routes[state.index]?.name;
   const activeShop = shops.find((s) => String(s.id) === String(activeShopId));
+  const shopInitials = activeShop?.name?.slice(0, 2)?.toUpperCase() || 'AK';
+  const accountInitials = name?.trim()?.slice(0, 2)?.toUpperCase() || shopInitials;
 
   return (
     <LinearGradient colors={colors.gradient.header} style={{ flex: 1, borderTopRightRadius: 28, borderBottomRightRadius: 28, overflow: 'hidden' }}>
@@ -53,7 +55,9 @@ export function SidebarContent({ navigation, state }) {
         <View style={{ padding: spacing.md, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.1)', paddingBottom: spacing.md }}>
           <Pressable onPress={() => setSwitcherOpen(true)} style={{ flexDirection: rowDirection, alignItems: 'center', gap: spacing.sm }}>
             <View style={{ width: 32, height: 32, borderRadius: radii.sm, overflow: 'hidden' }}>
-              <LinearGradient colors={colors.gradient.accent} style={{ flex: 1 }} />
+              <LinearGradient colors={colors.gradient.accent} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={[typography.label, { color: colors.ink.onBrand, fontSize: 11 }]}>{shopInitials}</Text>
+              </LinearGradient>
             </View>
             <View style={{ flex: 1 }}>
               <Text numberOfLines={1} style={[typography.bodyMedium, { color: colors.ink.onBrand, textAlign: isUrdu ? 'right' : 'left' }]}>
@@ -130,7 +134,9 @@ export function SidebarContent({ navigation, state }) {
             borderTopColor: 'rgba(255,255,255,0.1)',
           }}
         >
-          <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: onBrandAlpha(0.15) }} />
+          <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: onBrandAlpha(0.15), alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={[typography.label, { color: colors.ink.onBrand, fontSize: 10 }]}>{accountInitials}</Text>
+          </View>
           <Text numberOfLines={1} style={[typography.caption, { color: onBrandAlpha(0.7), flex: 1, textAlign: isUrdu ? 'right' : 'left' }]}>
             {name || t('nav.account')}
           </Text>

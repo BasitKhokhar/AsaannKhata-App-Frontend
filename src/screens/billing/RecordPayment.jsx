@@ -42,7 +42,7 @@ export default function RecordPayment() {
     recordPayment.mutate({ billId: bill.id, amount }, {
       onSuccess: () => {
         showToast(t('records.paymentSaved'), 'success');
-        adsService.showInterstitialThenContinue(() => navigation.replace('RecordDetail', { billId: bill.id }), { requirePriorShow: true });
+        adsService.showInterstitialThenContinue(() => navigation.replace('RecordDetail', { billId: bill.id }));
       },
       onError: (cause) => { saving.current = false; setError(cause.message?.startsWith('records.error.') ? t(cause.message) : t('records.paymentFailed')); },
     });

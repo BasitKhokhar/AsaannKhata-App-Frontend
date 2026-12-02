@@ -181,7 +181,7 @@ export const ur = {
   'dashboard.customersCount': 'Ú¯Ø§ÛÚ©',
   'dashboard.lowStockCount': 'Ú©Ù… Ø§Ø³Ù¹Ø§Ú©',
   'dashboard.pendingDues': 'Ø¨Ø§Ù‚ÛŒ ÙˆØ§Ø¬Ø¨Ø§Øª',
-  'dashboard.quickActions': 'Ù…Ø²ÛŒØ¯',
+  'dashboard.quickActions': 'ÙÙˆØ±ÛŒ Ø§Ú©Ø´Ù†Ø²',
   'dashboard.quickNewSale': 'Ù†Ø¦ÛŒ ÙØ±ÙˆØ®Øª',
   'dashboard.quickAddItem': 'Ø´Û’ Ø´Ø§Ù…Ù„ Ú©Ø±ÛŒÚº',
   'dashboard.quickCustomers': 'Ú¯Ø§ÛÚ©',

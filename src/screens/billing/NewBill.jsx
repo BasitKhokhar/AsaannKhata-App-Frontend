@@ -80,6 +80,7 @@ export default function NewBill() {
   const [width, setWidth] = useState('');
   const [height, setHeight] = useState('');
   const [error, setError] = useState('');
+  const [selectedCartLineIndex, setSelectedCartLineIndex] = useState(null);
 
   const { rows: products, loadMore, isError, refetch } = useProductPages({ search });
   useEffect(() => {
@@ -100,14 +101,7 @@ export default function NewBill() {
     try {
       const product = productRepository.findByBarcode(shopId, code);
       if (!product) { setUnknown(code); return; }
-      if (product.stockType === 'AREA' || product.stockType === 'LENGTH' || product.stockType === 'LIQUID') { openProduct(product); return; }
-      const store = useCartStore.getState();
-      store.bindShop(shopId);
-      const line = lineFor(product, 1, product.barcodeUnit);
-      assertCartStock(product, useCartStore.getState().lines, line);
-      useCartStore.getState().addScannedLine(line);
-      setError('');
-      showToast(t('barcode.added').replace('{name}', product.name), 'success');
+      openProduct(product);
     } catch (cause) { setError(t(cause.message)); }
   }
 
@@ -115,13 +109,26 @@ export default function NewBill() {
 
   function openProduct(product) {
     if (isOutOfStock(product)) return;
-    setSaleUnit(product.stockType === 'LIQUID' ? 'liter' : product.barcodeUnit || (product.stockType === 'PACK' && !product.stockPacks ? 'loose' : 'default'));
-    setMeasurementUnit('feet');
-    setSalePrice(String(displaySalePrice(product, product.stockType === 'LIQUID' ? 'liter' : product.barcodeUnit || 'default', 'feet')));
-    setWidth('');
-    setHeight('');
+    const defaultUnit = product.stockType === 'LIQUID' ? 'liter' : product.barcodeUnit || (product.stockType === 'PACK' && !product.stockPacks ? 'loose' : 'default');
+    const existingIndex = cart.lines.findIndex((line) => line.productId === product.id && (product.stockType !== 'PACK' || line.unit === (defaultUnit === 'loose' ? 'loose' : 'pack')));
+    const existingLine = existingIndex >= 0 ? cart.lines[existingIndex] : null;
+    const nextUnit = existingLine?.unit || defaultUnit;
+    const nextMeasurementUnit = product.stockType === 'AREA' ? existingLine?.unit || 'feet' : 'feet';
+    const nextQuantity = existingLine
+      ? product.stockType === 'PACK'
+        ? (nextUnit === 'loose' ? existingLine.looseQuantity : existingLine.packQuantity)
+        : product.stockType === 'LIQUID'
+          ? (nextUnit === 'liter' ? (existingLine.volumeMl || 0) / 1000 : existingLine.volumeMl)
+          : existingLine.quantity
+      : product.stockType === 'LENGTH' ? Math.min(1, product.stockLengthCm / 100) : product.stockType === 'LIQUID' && defaultUnit === 'ml' ? 500 : 1;
+    setSelectedCartLineIndex(existingIndex >= 0 ? existingIndex : null);
+    setSaleUnit(nextUnit);
+    setMeasurementUnit(nextMeasurementUnit);
+    setSalePrice(String(displaySalePrice(product, nextUnit, nextMeasurementUnit)));
+    setWidth(existingLine?.width ? String(existingLine.width) : '');
+    setHeight(existingLine?.height ? String(existingLine.height) : '');
     setSelected(product);
-    setQuantity(product.stockType === 'LENGTH' ? Math.min(1, product.stockLengthCm / 100) : 1);
+    setQuantity(nextQuantity || 1);
     setError('');
   }
 
@@ -148,10 +155,14 @@ export default function NewBill() {
       const fresh = productRepository.getById(selected.id);
       if (!fresh || fresh.shopId !== shopId || fresh.isDeleted) throw new Error('barcode.notFound');
       const line = lineFor(fresh, quantity, saleUnit, { width, height, unit: measurementUnit, priceOverride: normalizedSalePrice() });
-      assertCartStock(fresh, useCartStore.getState().lines, line);
-      cart.addLine(line);
+      const currentLines = useCartStore.getState().lines;
+      const linesWithoutEditedItem = selectedCartLineIndex == null ? currentLines : currentLines.filter((_, index) => index !== selectedCartLineIndex);
+      assertCartStock(fresh, linesWithoutEditedItem, line);
+      if (selectedCartLineIndex == null) cart.addLine(line);
+      else cart.updateLine(selectedCartLineIndex, line);
     } catch (cause) { setError(t(cause.message)); return; }
     setSelected(null);
+    setSelectedCartLineIndex(null);
     setError('');
   }
 
