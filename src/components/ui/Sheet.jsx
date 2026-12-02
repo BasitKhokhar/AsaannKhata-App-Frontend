@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { X } from 'lucide-react-native';
 import { useTheme } from '../../theme';
 import { IconButton } from './IconButton';
+import { KeyboardAwareScrollView } from './KeyboardAware';
 
 // Generic modal shell: drag handle + header + scrollable
 // keyboard-aware body + optional footer actions. Bottom placement remains the
@@ -11,11 +12,11 @@ import { IconButton } from './IconButton';
 // that used to be hand-rolled per-screen (NewBill's product picker,
 // CustomerDetail's payment form) so every sheet in the app opens, closes,
 // and looks the same.
-export function Sheet({ visible, onClose, title, children, footer, scrollable = true, placement = 'bottom' }) {
+export function Sheet({ visible, onClose, title, children, footer, scrollable = true, placement = 'bottom', keyboardAware = false }) {
   const { colors, radii, typography, spacing, elevation } = useTheme();
   const centered = placement === 'center';
 
-  const Body = scrollable ? ScrollView : View;
+  const Body = scrollable ? (keyboardAware ? KeyboardAwareScrollView : ScrollView) : View;
   const bodyProps = scrollable
     ? {
       style: { flex: 1 },

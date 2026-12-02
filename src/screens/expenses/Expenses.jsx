@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Plus, ReceiptText, Store, Zap, Users, Truck, MoreHorizontal, Trash2, Pencil } from 'lucide-react-native';
 import { Header } from '../../components/ui/Header';
 import { AnimatedScreen } from '../../components/motion/AnimatedScreen';
@@ -34,8 +34,7 @@ function defaultDraft() {
 }
 
 export default function Expenses() {
-  const { colors, radii, typography, spacing, elevation } = useTheme();
-  const insets = useSafeAreaInsets();
+  const { colors, radii, typography, spacing } = useTheme();
   const t = useT();
   const isUrdu = useIsUrdu();
   const { data: rows = [], isLoading } = useExpenses();
@@ -53,9 +52,9 @@ export default function Expenses() {
 
   const columns = [
     { key: 'expense', label: t('expenses.tableExpense'), width: 190, render: (row) => { const meta = categories.find((item) => item.key === row.category) || categories.at(-1); const Icon = meta.icon; return <View style={{ flexDirection: isUrdu ? 'row-reverse' : 'row', alignItems: 'center', gap: spacing.sm }}><Icon size={16} color={colors.brand.primary} /><View style={{ flex: 1 }}><Text numberOfLines={1} style={[typography.bodyMedium, { color: colors.ink.primary, textAlign: isUrdu ? 'right' : 'left' }]}>{t(`expenses.category.${meta.key}`)}</Text>{row.note ? <Text numberOfLines={1} style={[typography.caption, { color: colors.ink.secondary, textAlign: isUrdu ? 'right' : 'left' }]}>{row.note}</Text> : null}</View></View>; } },
-    { key: 'date', label: t('expenses.tableDate'), width: 110, render: (row) => new Date(row.occurredAt).toLocaleDateString() },
+    { key: 'date', label: t('expenses.tableDate'), width: 88, align: 'center', render: (row) => new Date(row.occurredAt).toLocaleDateString() },
     { key: 'amount', label: t('expenses.amount'), width: 105, align: 'right', render: (row) => <Text style={{ color: colors.semantic.danger }}>{formatCurrency(row.amount)}</Text> },
-    { key: 'actions', label: '', width: 58, align: 'center', render: (row) => <Pencil size={16} color={colors.ink.secondary} /> },
+    { key: 'actions', label: '', width: 60, align: 'center', render: (row) => <Pressable accessibilityRole="button" accessibilityLabel={t('common.edit')} onPress={() => edit(row)} style={({ pressed }) => ({ width: 36, height: 34, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.surface.border, borderRadius: radii.sm, backgroundColor: colors.surface.raised, opacity: pressed ? 0.65 : 1 })}><Pencil size={17} color={colors.brand.primary} /></Pressable> },
   ];
 
   function edit(row) {
@@ -97,15 +96,24 @@ export default function Expenses() {
     <AnimatedScreen>
       <SafeAreaView edges={['bottom', 'left', 'right']} style={{ flex: 1 }}>
         <Header title={t('nav.expenses')} />
-        <View style={{ paddingHorizontal: spacing.lg, paddingBottom: spacing.md }}><DateFilterSection selectedRange={dateRangeLabel(dateRange, dateRangeId, t)} onPress={() => setDateFilterOpen(true)} /><View style={{ marginTop: spacing.sm, flexDirection: isUrdu ? 'row-reverse' : 'row', alignItems: 'baseline', gap: spacing.sm }}><Text style={[typography.caption, { color: colors.ink.secondary }]}>{t('expenses.total')}</Text><Text style={[typography.bodyMedium, { color: colors.ink.primary }]}>{formatCurrency(total)}</Text><Text style={[typography.caption, { color: colors.ink.secondary }]}>{visible.length} {visible.length === 1 ? t('expenses.entry') : t('expenses.entries')}</Text></View></View>
-        <View style={{ flex: 1, marginHorizontal: spacing.lg }}><DataTable columns={columns} data={isLoading ? [] : visible} keyExtractor={(item) => item.id} estimatedItemSize={62} onRowPress={edit} renderEmpty={isLoading ? null : <EmptyState icon={<ReceiptText size={32} color={colors.brand.primary} />} title={t('expenses.empty')} description={t('expenses.emptyDescription')} actionLabel={t('expenses.add')} onAction={() => setDraft(defaultDraft())} />} contentContainerStyle={{ paddingBottom: 104 + insets.bottom }} /></View>
-        <Pressable accessibilityRole="button" accessibilityLabel={t('expenses.add')} onPress={() => setDraft(defaultDraft())} style={{ position: 'absolute', right: spacing.lg, bottom: insets.bottom + spacing.lg, width: 58, height: 58, borderRadius: 29, backgroundColor: colors.brand.primary, alignItems: 'center', justifyContent: 'center', ...elevation.lg }}><Plus size={25} color={colors.ink.onBrand} /></Pressable>
+        <View style={{ paddingHorizontal: spacing.lg, paddingBottom: spacing.md }}>
+          <View style={{ flexDirection: isUrdu ? 'row-reverse' : 'row', alignItems: 'center', gap: spacing.sm }}>
+            <DateFilterSection compact style={{ flex: 1 }} selectedRange={dateRangeLabel(dateRange, dateRangeId, t)} onPress={() => setDateFilterOpen(true)} />
+            <Pressable accessibilityRole="button" accessibilityLabel={t('expenses.add')} onPress={() => setDraft(defaultDraft())} style={({ pressed }) => ({ height: 50, borderRadius: radii.md, borderWidth: 1.5, borderColor: colors.brand.primary, backgroundColor: colors.brand.primary, flexDirection: isUrdu ? 'row-reverse' : 'row', alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.md, gap: spacing.xs, opacity: pressed ? 0.75 : 1 })}>
+              <Plus size={17} color={colors.ink.onBrand} />
+              <Text style={[typography.label, { color: colors.ink.onBrand }]}>{t('expenses.add')}</Text>
+            </Pressable>
+          </View>
+          <View style={{ marginTop: spacing.sm, flexDirection: isUrdu ? 'row-reverse' : 'row', alignItems: 'baseline', gap: spacing.sm }}><Text style={[typography.caption, { color: colors.ink.secondary }]}>{t('expenses.total')}</Text><Text style={[typography.bodyMedium, { color: colors.ink.primary }]}>{formatCurrency(total)}</Text><Text style={[typography.caption, { color: colors.ink.secondary }]}>{visible.length} {visible.length === 1 ? t('expenses.entry') : t('expenses.entries')}</Text></View>
+        </View>
+        <View style={{ flex: 1, marginHorizontal: spacing.lg }}><DataTable columns={columns} data={isLoading ? [] : visible} keyExtractor={(item) => item.id} estimatedItemSize={62} onRowPress={edit} renderEmpty={isLoading ? null : <EmptyState icon={<ReceiptText size={32} color={colors.brand.primary} />} title={t('expenses.empty')} description={t('expenses.emptyDescription')} actionLabel={t('expenses.add')} onAction={() => setDraft(defaultDraft())} />} contentContainerStyle={{ paddingBottom: spacing.lg }} /></View>
       </SafeAreaView>
       <Sheet
         visible={!!draft}
         onClose={() => setDraft(null)}
         title={draft?.id ? t('expenses.edit') : t('expenses.add')}
         placement="bottom"
+        keyboardAware
         footer={draft ? <View style={{ gap: spacing.sm }}><Button title={t('common.save')} onPress={save} /><>{draft.id ? <Button title={t('expenses.delete')} variant="danger" icon={<Trash2 size={17} color={colors.semantic.danger} />} onPress={remove} /> : null}</></View> : null}
       >
         {draft ? <View style={{ gap: spacing.md }}>
