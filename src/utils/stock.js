@@ -1,4 +1,5 @@
 import { t } from '../store/languageStore';
+import { normalizePackStock, totalPackUnits } from './packStock';
 
 // Human-readable stock line + mode badge for product rows, matching the
 // design's "6 units left" / "142.5 ft² in stock" / "3 packs + 8 loose" style.
@@ -14,7 +15,8 @@ export function formatStockLabel(product) {
     case 'LENGTH':
       return t('stock.lengthInStock').replace('{count}', round((product.stockLengthCm || 0) / 100));
     case 'PACK':
-      return t('stock.packInStock').replace('{count}', round(product.stockPacks || 0)).replace('{loose}', round(product.stockLooseUnits || 0));
+      const { stockPacks, stockLooseUnits } = normalizePackStock(product.stockPacks, product.stockLooseUnits, product.packSize);
+      return t('stock.packInStock').replace('{count}', round(stockPacks)).replace('{loose}', round(stockLooseUnits));
     case 'LIQUID':
       return t('stock.liquidInStock').replace('{count}', round((product.stockVolumeMl || 0) / 1000));
     default:
@@ -39,7 +41,7 @@ function primaryStockValue(product) {
     case 'LENGTH':
       return product.stockLengthCm || 0;
     case 'PACK':
-      return (product.stockPacks || 0) + (product.stockLooseUnits || 0);
+      return totalPackUnits(product);
     case 'LIQUID':
       return product.stockVolumeMl || 0;
     default:

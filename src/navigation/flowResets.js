@@ -1,11 +1,17 @@
 import { CommonActions } from '@react-navigation/native';
 
-function drawerNavigation(navigation) {
-  return navigation.getParent()?.getParent();
+function drawerNavigation(navigation, routeName) {
+  let current = navigation;
+  while (current) {
+    const routeNames = current.getState?.()?.routeNames || [];
+    if (routeNames.includes(routeName)) return current;
+    current = current.getParent?.();
+  }
+  return null;
 }
 
 export function resetToPos(navigation) {
-  drawerNavigation(navigation)?.dispatch(
+  drawerNavigation(navigation, 'BillingStack')?.dispatch(
     CommonActions.reset({
       index: 0,
       routes: [
@@ -22,7 +28,7 @@ export function resetToPos(navigation) {
 }
 
 export function resetToRecordDetail(navigation, billId) {
-  drawerNavigation(navigation)?.dispatch(
+  drawerNavigation(navigation, 'Records')?.dispatch(
     CommonActions.reset({
       index: 0,
       routes: [
@@ -42,7 +48,7 @@ export function resetToRecordDetail(navigation, billId) {
 }
 
 export function resetToRecords(navigation) {
-  drawerNavigation(navigation)?.dispatch(
+  drawerNavigation(navigation, 'Records')?.dispatch(
     CommonActions.reset({
       index: 0,
       routes: [

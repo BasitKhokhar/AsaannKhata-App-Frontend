@@ -1,10 +1,18 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useNavigationState } from '@react-navigation/native';
 import { House, Package, ReceiptText, Settings, Plus } from 'lucide-react-native';
 import { useTheme } from '../../theme';
 import { useT, useIsUrdu } from '../../store/languageStore';
+
+const NAV_TOP_SPACE = 20;
+const NAV_BAR_HEIGHT = 66;
+
+export function getBottomNavContentInset(bottomInset, spacing) {
+  const navBottom = Math.max(bottomInset, spacing.sm) + spacing.sm;
+  return Math.max(120, navBottom + NAV_TOP_SPACE + NAV_BAR_HEIGHT + spacing.md);
+}
 
 const tabs = [
   { key: 'home', label: 'nav.home', icon: House, route: 'HomeStack', screen: 'Dashboard' },
@@ -15,12 +23,16 @@ const tabs = [
 
 export function BottomNav({ active }) {
   const navigation = useNavigation();
+  const focusedRouteName = useNavigationState((state) => state.routes[state.index]?.name);
   const { colors, typography, spacing, radii } = useTheme();
   const t = useT();
   const isUrdu = useIsUrdu();
   const insets = useSafeAreaInsets();
   const leftTabs = tabs.slice(0, 2);
   const rightTabs = tabs.slice(2);
+  const primaryScreen = tabs.find((tab) => tab.key === active)?.screen;
+
+  if (!primaryScreen || focusedRouteName !== primaryScreen) return null;
 
   function openSale() {
     navigation.navigate('BillingStack', { screen: 'NewBill' });
@@ -28,11 +40,11 @@ export function BottomNav({ active }) {
 
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: Math.max(insets.bottom, spacing.sm) + spacing.sm }}>
-      <View pointerEvents="box-none" style={{ paddingHorizontal: spacing.md, paddingTop: 20 }}>
+      <View pointerEvents="box-none" style={{ paddingHorizontal: spacing.md, paddingTop: NAV_TOP_SPACE }}>
         <View style={{
           flexDirection: isUrdu ? 'row-reverse' : 'row',
           alignItems: 'stretch',
-          minHeight: 66,
+          minHeight: NAV_BAR_HEIGHT,
           paddingHorizontal: spacing.xs,
           backgroundColor: colors.surface.raised,
           borderWidth: 1,

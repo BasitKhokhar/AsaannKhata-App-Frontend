@@ -210,7 +210,7 @@ export function computeLocalDashboardStats(shopId, range) {
   const lowStockAlerts = allProducts
     .filter(isLowStock)
     .slice(0, 5)
-    .map((p) => ({ id: p.id, name: p.name, stock: p.stockType === 'AREA' ? p.stockAreaCm2 : p.stockType === 'LENGTH' ? p.stockLengthCm : p.stockType === 'PACK' ? (p.stockPacks || 0) + (p.stockLooseUnits || 0) : p.stockType === 'LIQUID' ? p.stockVolumeMl : p.stockQuantity }));
+    .map((p) => ({ id: p.id, name: p.name, stock: p.stockType === 'AREA' ? p.stockAreaCm2 : p.stockType === 'LENGTH' ? p.stockLengthCm : p.stockType === 'PACK' ? (p.stockPacks || 0) * (p.packSize || 1) + (p.stockLooseUnits || 0) : p.stockType === 'LIQUID' ? p.stockVolumeMl : p.stockQuantity }));
 
   const recentInvoices = db
     .select()

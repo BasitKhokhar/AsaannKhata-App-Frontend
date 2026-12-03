@@ -5,6 +5,7 @@ import { stockRepository } from '../db/repositories/stockRepository';
 import { expoDb } from '../db/client';
 import { useShopStore } from '../store/shopStore';
 import { convertToCm, calculateAreaCm2, getAreaConversionFactor, getLengthConversionFactor, convertToMl, getVolumeConversionFactor } from '../utils/unitConverter';
+import { normalizePackStock, splitPackUnits, totalPackUnits } from '../utils/packStock';
 
 // Mirrors Backend/controllers/productsController.js's createProduct exactly —
 // raw human-entered values (sheetWidth/sheetHeight/quantity/unit) come in,
@@ -52,8 +53,7 @@ export function normalizeProductFields(raw) {
     }
   } else if (stockType === 'PACK') {
     data.packSize = parseInt(raw.packSize, 10) || null;
-    data.stockPacks = parseFloat(raw.stockPacks) || 0;
-    data.stockLooseUnits = parseFloat(raw.stockLooseUnits) || 0;
+    Object.assign(data, normalizePackStock(raw.stockPacks, raw.stockLooseUnits, data.packSize));
     data.packPurchasePrice = raw.packPurchasePrice ? parseFloat(raw.packPurchasePrice) : null;
     data.packSalePrice = raw.packSalePrice ? parseFloat(raw.packSalePrice) : null;
   } else if (stockType === 'LIQUID') {
@@ -169,11 +169,15 @@ export function useAdjustStock() {
 
         expoDb.withTransactionSync(() => {
           if (type === 'PACK_BREAK') {
+            if (quantity > (product.stockPacks || 0)) throw new Error('Insufficient packs in stock');
             productRepository.adjustStock(productId, {
               stockPacks: Math.max(0, (product.stockPacks || 0) - quantity),
               stockLooseUnits: (product.stockLooseUnits || 0) + quantity * (product.packSize || 1),
             });
           } else {
+            if (product.stockType === 'PACK' && type === 'OUT' && quantity > (product.stockPacks || 0)) {
+              throw new Error('Insufficient packs in stock');
+            }
             const patch = patchForStockType(product, signedQty);
             productRepository.adjustStock(productId, patch);
           }
@@ -198,7 +202,7 @@ function initialStockQuantityFor(product) {
     case 'LENGTH':
       return product.stockLengthCm || 0;
     case 'PACK':
-      return (product.stockPacks || 0) * (product.packSize || 1) + (product.stockLooseUnits || 0);
+      return totalPackUnits(product);
     case 'LIQUID':
       return product.stockVolumeMl || 0;
     default:
@@ -213,7 +217,7 @@ function patchForStockType(product, signedQty) {
     case 'LENGTH':
       return { stockLengthCm: Math.max(0, (product.stockLengthCm || 0) + signedQty) };
     case 'PACK':
-      return { stockPacks: Math.max(0, (product.stockPacks || 0) + signedQty) };
+      return splitPackUnits(totalPackUnits(product) + signedQty * Math.max(1, Number(product.packSize) || 1), product.packSize);
     case 'LIQUID':
       return { stockVolumeMl: Math.max(0, (product.stockVolumeMl || 0) + signedQty) };
     default:

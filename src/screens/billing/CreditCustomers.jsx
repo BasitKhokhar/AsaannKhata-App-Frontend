@@ -10,7 +10,6 @@ import { TextField } from '../../components/ui/TextField';
 import { Button } from '../../components/ui/Button';
 import { Header } from '../../components/ui/Header';
 import { ListRow } from '../../components/ui/ListRow';
-import { PulseFab } from '../../components/motion/PulseFab';
 import { useTheme } from '../../theme';
 import { useCustomers, useCreateCustomer, useUpdateCustomer } from '../../hooks/useCustomers';
 import { joinCustomerName, splitCustomerName } from '../../utils/customerName';
@@ -84,13 +83,25 @@ export default function CreditCustomers() {
     <AnimatedScreen>
       <SafeAreaView edges={['bottom', 'left', 'right']} style={{ flex: 1 }}>
         <Header title={t('nav.creditCustomers')} />
-        <View style={{ paddingHorizontal: spacing.lg, paddingVertical: spacing.sm }}>
+        <View style={{ marginHorizontal: spacing.lg, marginVertical: spacing.sm, flexDirection: rowDirection, alignItems: 'center', gap: spacing.sm }}>
           <TextField
+            style={{ flex: 1 }}
+            label={t('common.search')}
             value={search}
             onChangeText={setSearch}
             placeholder={t('billing.creditCustomers.searchPlaceholder')}
-            right={<Search size={16} color={colors.ink.secondary} />}
+            textAlign={textAlign}
+            left={<Search size={17} color={colors.ink.secondary} />}
           />
+          <Pressable
+            onPress={openAdd}
+            accessibilityRole="button"
+            accessibilityLabel={t('billing.creditCustomers.addCustomer')}
+            style={({ pressed }) => ({ height: 46, borderRadius: radii.md, borderWidth: 1.5, borderColor: colors.brand.primary, backgroundColor: colors.brand.primary, flexDirection: rowDirection, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.md, gap: spacing.xs, opacity: pressed ? 0.8 : 1 })}
+          >
+            <Plus size={17} color={colors.ink.onBrand} />
+            <Text style={[typography.label, { color: colors.ink.onBrand }]}>{t('billing.creditCustomers.addCustomer')}</Text>
+          </Pressable>
         </View>
 
         {!isLoading && customers.length === 0 ? (
@@ -98,8 +109,6 @@ export default function CreditCustomers() {
             icon={<Users size={32} color={colors.brand.primary} strokeWidth={1.6} />}
             title={t('billing.creditCustomers.emptyTitle')}
             description={t('billing.creditCustomers.emptyDescription')}
-            actionLabel={t('billing.creditCustomers.addCustomer')}
-            onAction={openAdd}
           />
         ) : (
           <StaggeredList
@@ -131,9 +140,6 @@ export default function CreditCustomers() {
           />
         )}
 
-        <View style={{ position: 'absolute', bottom: spacing.lg, ...(isUrdu ? { left: spacing.lg } : { right: spacing.lg }) }}>
-          <PulseFab onPress={openAdd} icon={<Plus size={22} color={colors.ink.onBrand} strokeWidth={2} />} />
-        </View>
       </SafeAreaView>
 
       <Modal visible={formOpen} transparent animationType="fade" onRequestClose={closeForm}>

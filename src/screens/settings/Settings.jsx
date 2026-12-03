@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { Bell, Cloud, Coins, CreditCard, FileText, HelpCircle, Languages, LogOut, MessageCircle, Palette, Printer, Store, Trash2, User, Wrench } from 'lucide-react-native';
 import { AnimatedScreen } from '../../components/motion/AnimatedScreen';
@@ -8,7 +8,7 @@ import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { ListRow } from '../../components/ui/ListRow';
 import { SectionHeader } from '../../components/ui/SectionHeader';
-import { BottomNav } from '../../components/ui/BottomNav';
+import { BottomNav, getBottomNavContentInset } from '../../components/ui/BottomNav';
 import { useTheme } from '../../theme';
 import { useAuthStore } from '../../store/authStore';
 import { useLanguageStore, useT, useIsUrdu } from '../../store/languageStore';
@@ -42,6 +42,8 @@ export default function Settings() {
   const navigation = useNavigation();
   const queryClient = useQueryClient();
   const { colors, radii, typography, spacing } = useTheme();
+  const insets = useSafeAreaInsets();
+  const bottomContentInset = getBottomNavContentInset(insets.bottom, spacing);
   const t = useT();
   const isUrdu = useIsUrdu();
   const textAlign = isUrdu ? 'right' : 'left';
@@ -96,7 +98,7 @@ export default function Settings() {
   return <AnimatedScreen><SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1 }}>
     <Text style={[typography.h1, { color: colors.ink.primary, paddingHorizontal: spacing.lg, paddingTop: spacing.lg, paddingBottom: spacing.xs, textAlign }]}>{t('settings.title')}</Text>
     <Text style={[typography.body, { color: colors.ink.secondary, paddingHorizontal: spacing.lg, paddingBottom: spacing.lg, textAlign }]}>{t('settings.subtitle')}</Text>
-    <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingTop: 0, paddingBottom: spacing.xl, gap: spacing.lg }} showsVerticalScrollIndicator={false}>
+    <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingTop: 0, paddingBottom: bottomContentInset, gap: spacing.lg }} showsVerticalScrollIndicator={false}>
       <SettingsSection title={t('settings.account')} items={accountItems} colors={colors} radii={radii} rowDirection={rowDirection} textAlign={textAlign} />
       <SettingsSection title={t('settings.business')} items={businessItems} colors={colors} radii={radii} rowDirection={rowDirection} textAlign={textAlign} />
       <SettingsSection title={t('settings.support')} items={supportItems} colors={colors} radii={radii} rowDirection={rowDirection} textAlign={textAlign} />

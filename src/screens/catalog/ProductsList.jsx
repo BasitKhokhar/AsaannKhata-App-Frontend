@@ -13,16 +13,19 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import { Chip } from '../../components/ui/Chip';
 import { DataTable } from '../../components/ui/DataTable';
 import { SubscriptionBanner } from '../../components/ui/SubscriptionBanner';
-import { BottomNav } from '../../components/ui/BottomNav';
+import { BottomNav, getBottomNavContentInset } from '../../components/ui/BottomNav';
 import { useTheme } from '../../theme';
 import { useProductPages } from '../../hooks/useProducts';
 import { formatStockLabel, isLowStock, isOutOfStock } from '../../utils/stock';
 import { useT, useIsUrdu } from '../../store/languageStore';
 import { TextField } from '../../components/ui/TextField';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function ProductsList() {
   const navigation = useNavigation();
   const { colors, radii, typography, spacing } = useTheme();
+  const insets = useSafeAreaInsets();
+  const bottomContentInset = getBottomNavContentInset(insets.bottom, spacing);
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('all');
   const { rows: visible, isLoading, isRefetching, refetch, loadMore, isError } = useProductPages({ search, lowStock: filter === 'low' });
@@ -86,6 +89,7 @@ export default function ProductsList() {
           {isError ? <Button title={t('barcode.retry')} variant="ghost" onPress={refetch} /> : null}
         </View>
         {!isLoading && visible.length === 0 ? (
+          <View style={{ flex: 1, marginBottom: bottomContentInset }}>
           <EmptyState
             icon={<Package size={40} color={colors.brand.primary} strokeWidth={1.6} />}
             title={t('catalog.productsList.emptyTitle')}
@@ -93,7 +97,8 @@ export default function ProductsList() {
             actionLabel={t('billing.addProduct')}
             onAction={() => navigation.navigate('AddProduct')}
           />
-        ) : <View style={{ flex: 1, marginHorizontal: spacing.lg, marginBottom: spacing.sm }}><DataTable columns={columns} data={visible} keyExtractor={(item) => item.id} onEndReached={loadMore} refreshing={isRefetching} onRefresh={refetch} estimatedItemSize={64} /></View>}
+          </View>
+        ) : <View style={{ flex: 1, marginHorizontal: spacing.lg, marginBottom: bottomContentInset }}><DataTable columns={columns} data={visible} keyExtractor={(item) => item.id} onEndReached={loadMore} refreshing={isRefetching} onRefresh={refetch} estimatedItemSize={64} /></View>}
 
       </SafeAreaView>
       <BottomNav active="products" />

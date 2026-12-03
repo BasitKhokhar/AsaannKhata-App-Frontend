@@ -8,7 +8,6 @@ import { AnimatedScreen } from '../../components/motion/AnimatedScreen';
 import { Card } from '../../components/ui/Card';
 import { StatCard } from '../../components/ui/StatCard';
 import { Button } from '../../components/ui/Button';
-import { BottomNav } from '../../components/ui/BottomNav';
 import { DateFilterSection } from '../../components/ui/DateFilterSection';
 import { DateFilterSheet } from '../../components/ui/DateFilterSheet';
 import { useTheme } from '../../theme';
@@ -79,7 +78,7 @@ export default function SalesReport() {
       <Card><Text style={[typography.h3, { color: colors.ink.primary, textAlign: align, marginBottom: spacing.sm }]}>{t('dashboard.topProducts')}</Text>{(report?.topProducts || []).length ? report.topProducts.map((product) => <View key={product.name} style={{ flexDirection: isUrdu ? 'row-reverse' : 'row', justifyContent: 'space-between', paddingVertical: spacing.xs }}><Text style={[typography.body, { color: colors.ink.primary, textAlign: align }]}>{product.name}</Text><Text style={[typography.bodyMedium, { color: colors.ink.primary }]}>{formatCurrency(product.total)}</Text></View>) : <Text style={[typography.caption, { color: colors.ink.secondary, textAlign: align }]}>{t('reports.sales.noSalesPeriod')}</Text>}</Card>
       <Button title={exporting ? t('reports.sales.exporting') : t('reports.sales.exportReport')} variant="outline" onPress={exportReport} loading={exporting} icon={exporting ? <ActivityIndicator color={colors.brand.primary} /> : <Download size={16} color={colors.brand.primary} strokeWidth={1.8} />} />
     </ScrollView>
-  </SafeAreaView><BottomNav active="reports" /><DateFilterSheet visible={dateFilterOpen} onClose={() => setDateFilterOpen(false)} value={dateRange} showAllTime onSelect={(range, label) => { setDateRange(range); setDateRangeId(label); }} /></AnimatedScreen>;
+  </SafeAreaView><DateFilterSheet visible={dateFilterOpen} onClose={() => setDateFilterOpen(false)} value={dateRange} showAllTime onSelect={(range, label) => { setDateRange(range); setDateRangeId(label); }} /></AnimatedScreen>;
 }
 
 function Legend({ color, label, colors, typography }) { return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: color }} /><Text style={[typography.caption, { color: colors.ink.secondary }]}>{label}</Text></View>; }

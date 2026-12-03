@@ -7,6 +7,7 @@ import { createSyncableRepository } from './createSyncableRepository';
 import { productRepository } from './productRepository';
 import { stockRepository } from './stockRepository';
 import { customerRepository } from './customerRepository';
+import { splitPackUnits, totalPackUnits } from '../../utils/packStock';
 
 const base = createSyncableRepository(bills);
 
@@ -112,7 +113,7 @@ function createBillWithItems({ shopId, customerId, customerName, customerPhone, 
       shopId,
       productId: item.productId,
       type: 'OUT',
-      quantity: quantityForLog(item),
+      quantity: quantityForLog(item, product),
       price: item.pricePerUnit,
       description: `Sold in Bill #${billId}`,
     });
@@ -138,11 +139,11 @@ function stockPatchForSale(product, item) {
       return { stockLengthCm: Math.max(0, (product.stockLengthCm || 0) - (item.lengthCm || 0)) };
     }
     case 'PACK': {
-      if ((item.packQuantity || 0) > (product.stockPacks || 0) || (item.looseQuantity || 0) > (product.stockLooseUnits || 0)) throw new Error(`Insufficient stock for ${product.name}`);
-      return {
-        stockPacks: Math.max(0, (product.stockPacks || 0) - (item.packQuantity || 0)),
-        stockLooseUnits: Math.max(0, (product.stockLooseUnits || 0) - (item.looseQuantity || 0)),
-      };
+      const packSize = Math.max(1, Number(product.packSize) || 1);
+      const soldUnits = (Number(item.packQuantity) || 0) * packSize + (Number(item.looseQuantity) || 0);
+      const remainingUnits = totalPackUnits(product) - soldUnits;
+      if (remainingUnits < -1e-8) throw new Error(`Insufficient stock for ${product.name}`);
+      return splitPackUnits(Math.max(0, remainingUnits), packSize);
     }
     case 'LIQUID': {
       if ((item.volumeMl || 0) > (product.stockVolumeMl || 0)) throw new Error(`Insufficient stock for ${product.name}`);
@@ -155,10 +156,10 @@ function stockPatchForSale(product, item) {
   }
 }
 
-function quantityForLog(item) {
+function quantityForLog(item, product) {
   if (item.stockType === 'AREA') return item.totalArea || 0;
   if (item.stockType === 'LENGTH') return item.lengthCm || 0;
-  if (item.stockType === 'PACK') return item.packQuantity || 0;
+  if (item.stockType === 'PACK') return (item.packQuantity || 0) * Math.max(1, Number(product?.packSize) || 1) + (item.looseQuantity || 0);
   if (item.stockType === 'LIQUID') return item.volumeMl || 0;
   return item.quantity || 0;
 }

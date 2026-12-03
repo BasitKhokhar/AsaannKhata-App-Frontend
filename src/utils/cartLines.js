@@ -1,3 +1,5 @@
+import { totalPackUnits } from './packStock';
+
 const round2 = (value) => Math.round(value * 100) / 100;
 
 export function lineFor(product, amount, unit = 'default', measurements = {}) {
@@ -39,7 +41,7 @@ export function assertCartStock(product, lines, added) {
   const sum = (key) => all.reduce((total, line) => total + (Number(line[key]) || 0), 0);
   const enough = product.stockType === 'AREA' ? sum('totalArea') <= product.stockAreaCm2
     : product.stockType === 'LENGTH' ? sum('lengthCm') <= product.stockLengthCm
-    : product.stockType === 'PACK' ? sum('packQuantity') <= product.stockPacks && sum('looseQuantity') <= product.stockLooseUnits
+    : product.stockType === 'PACK' ? sum('packQuantity') * Math.max(1, Number(product.packSize) || 1) + sum('looseQuantity') <= totalPackUnits(product)
     : product.stockType === 'LIQUID' ? sum('volumeMl') <= product.stockVolumeMl
     : sum('quantity') <= product.stockQuantity;
   if (!enough) throw new Error('billing.quantityExceedsStock');

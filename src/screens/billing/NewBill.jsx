@@ -4,6 +4,7 @@ import { useScannerStore } from '../../store/scannerStore';
 import { useShopStore } from '../../store/shopStore';
 import { productRepository } from '../../db/repositories/productRepository';
 import { lineFor, assertCartStock } from '../../utils/cartLines';
+import { totalPackUnits } from '../../utils/packStock';
 import { showToast } from '../../store/toastStore';
 import { BarcodeUnknown } from '../../components/barcode/BarcodeUnknown';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -291,7 +292,7 @@ export default function NewBill() {
               {selected.stockType !== 'LENGTH' && selected.stockType !== 'LIQUID' ? <View style={{ flexDirection: direction, alignItems: 'center', justifyContent: 'center', gap: spacing.lg }}>
                 <QuantityButton icon={Minus} onPress={() => setQuantity((value) => Math.max(1, value - 1))} colors={colors} radii={radii} />
                 <View style={{ minWidth: 72, alignItems: 'center' }}><Text style={[typography.h1, { color: colors.ink.primary }]}>{quantity}</Text><Text style={[typography.caption, { color: colors.ink.secondary }]}>{selected.stockType === 'AREA' ? t('billing.pieces') : saleUnit === 'loose' ? t('barcode.loose') : t('billing.quantity')}</Text></View>
-                <QuantityButton icon={Plus} onPress={() => setQuantity((value) => selected.stockType === 'AREA' ? Number(value) + 1 : Math.max(value, Math.min(saleUnit === 'loose' ? selected.stockLooseUnits : availableUnits(selected), Number(value) + 1)))} colors={colors} radii={radii} />
+                <QuantityButton icon={Plus} onPress={() => setQuantity((value) => selected.stockType === 'AREA' ? Number(value) + 1 : Math.max(value, Math.min(saleUnit === 'loose' && selected.stockType === 'PACK' ? totalPackUnits(selected) : saleUnit === 'loose' ? selected.stockLooseUnits : availableUnits(selected), Number(value) + 1)))} colors={colors} radii={radii} />
               </View> : null}
               <View style={{ backgroundColor: colors.brand.primary + '10', borderRadius: radii.lg, borderWidth: 1, borderColor: colors.brand.primary + '32', padding: spacing.md, gap: spacing.sm }}>
                 <View style={{ flexDirection: direction, alignItems: 'center', gap: spacing.xs }}>

@@ -136,13 +136,14 @@ export function showInterstitialThenContinue(proceed) {
   let continued = false;
   let continuationScheduled = false;
   let watchdog;
-  const continueOnce = () => {
+  const continueOnce = (dismissalDelayMs = 500) => {
     if (continued || continuationScheduled) return;
     continuationScheduled = true;
     clearTimeout(watchdog);
-    // Google Mobile Ads closes its native activity just before emitting CLOSED.
-    // Let that transition finish before changing the React Navigation tree;
-    // dispatching in the same frame can briefly leave a native-stack screen blank.
+    // Google Mobile Ads emits CLOSED while its native activity is still
+    // finishing dismissal. Give that transition time to complete before
+    // changing the React Navigation tree; dispatching in the same frame can
+    // leave a native-stack screen stranded beneath the dismissed ad.
     const run = () => {
       if (continued) return;
       continued = true;
@@ -152,16 +153,15 @@ export function showInterstitialThenContinue(proceed) {
         console.error('[ads] continuation navigation failed', err);
       }
     };
-    requestAnimationFrame(run);
-    setTimeout(run, 500);
+    setTimeout(run, dismissalDelayMs);
   };
   watchdog = setTimeout(continueOnce, INTERSTITIAL_WATCHDOG_MS + 1000);
   InteractionManager.runAfterInteractions(async () => {
     try {
       const wasShown = await showInterstitialIfReady();
-      if (!wasShown) continueOnce();
+      continueOnce(wasShown ? 500 : 0);
     } catch {
-      continueOnce();
+      continueOnce(0);
     }
   });
 }

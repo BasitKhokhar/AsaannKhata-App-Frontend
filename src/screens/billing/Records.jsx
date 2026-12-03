@@ -18,13 +18,16 @@ import { useT, useIsUrdu } from '../../store/languageStore';
 import { DateFilterSheet } from '../../components/ui/DateFilterSheet';
 import { DateFilterSection } from '../../components/ui/DateFilterSection';
 import { DataTable } from '../../components/ui/DataTable';
-import { BottomNav } from '../../components/ui/BottomNav';
+import { BottomNav, getBottomNavContentInset } from '../../components/ui/BottomNav';
 import { dateIsInRange, dateRangeForPreset, dateRangeLabel } from '../../utils/dateRanges';
 import { formatInvoiceId } from '../../utils/invoiceId';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function Records() {
   const navigation = useNavigation();
   const { colors, radii, typography, spacing } = useTheme();
+  const insets = useSafeAreaInsets();
+  const bottomContentInset = getBottomNavContentInset(insets.bottom, spacing);
   const t = useT();
   const isUrdu = useIsUrdu();
   const direction = isUrdu ? 'row-reverse' : 'row';
@@ -76,7 +79,7 @@ export default function Records() {
         <View style={{ paddingHorizontal: spacing.lg, gap: spacing.sm }}>
           <View style={{ flexDirection: direction, alignItems: 'center', gap: spacing.sm }}>
             <View style={{ flex: 7, minWidth: 0 }}>
-              <TextField style={{ flex: 1 }} value={search} onChangeText={setSearch} placeholder={t('records.search')} right={<Search size={16} color={colors.ink.secondary} />} />
+              <TextField style={{ flex: 1 }} label={t('records.search')} value={search} onChangeText={setSearch} textAlign={align} left={<Search size={17} color={colors.ink.secondary} />} />
             </View>
             <View style={{ flex: 3, minWidth: 0 }}>
               <DateFilterSection compact style={{ flex: 1 }} selectedRange={dateRangeLabel(dateRange, dateRangeId, t)} onPress={() => setFilterOpen(true)} />
@@ -88,7 +91,7 @@ export default function Records() {
           <Pressable onPress={exportReport} disabled={exporting} style={{ flexDirection: direction, alignItems: 'center', justifyContent: 'center', gap: spacing.xs, minHeight: 42, borderRadius: radii.md, backgroundColor: colors.brand.primary, opacity: exporting ? 0.65 : 1 }}>{exporting ? <ActivityIndicator color={colors.ink.onBrand} /> : <Download size={17} color={colors.ink.onBrand} />}<Text style={[typography.label, { color: colors.ink.onBrand }]}>{exporting ? t('records.exporting') : t('records.exportPdf')}</Text></Pressable>
         </View>
 
-        <View style={{ flex: 1, marginHorizontal: spacing.lg, marginTop: spacing.md, marginBottom: spacing.sm }}>
+        <View style={{ flex: 1, marginHorizontal: spacing.lg, marginTop: spacing.md, marginBottom: bottomContentInset }}>
           <DataTable columns={columns} data={visible} keyExtractor={(bill) => bill.id} refreshing={isRefetching} onRefresh={refetch} estimatedItemSize={66} renderEmpty={<View style={{ alignItems: 'center', padding: spacing.xxl, gap: spacing.sm }}><ReceiptText size={32} color={colors.ink.secondary} /><Text style={[typography.body, { color: colors.ink.secondary }]}>{t('records.empty')}</Text></View>} />
         </View>
       </SafeAreaView>
