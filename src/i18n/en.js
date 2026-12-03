@@ -805,14 +805,20 @@ export const en = {
   'home.shopsList.active': 'ACTIVE',
   'home.shopsList.defaultShopType': 'Shop',
   'home.shopsList.limit': '{used} of {limit} shops used',
+  'home.shopsList.unlimited': '{used} shops used · Unlimited',
   'home.shopsList.limitReached': 'Shop limit reached',
 
   'home.addShop.title': 'Add Shop',
+  'home.addShop.editTitle': 'Edit Shop',
   'home.addShop.shopName': 'Shop name',
   'home.addShop.addressOptional': 'Address (optional)',
   'home.addShop.phoneOptional': 'Phone (optional)',
   'home.addShop.saveShop': 'Save Shop',
+  'home.addShop.updateShop': 'Update Shop',
   'home.addShop.genericError': 'Could not create shop. Are you online?',
+  'home.addShop.updateError': 'Could not update shop. Are you online?',
+  'auth.register2.processingLogo': 'Preparing logo…',
+  'home.shopsList.edit': 'Edit shop',
 
   // ---------------------------------------------------------------------
   // Settings / Profile
@@ -909,6 +915,11 @@ export const en = {
   'settings.helpSupport.form.category.account': 'Account help',
   'settings.helpSupport.form.category.feature_request': 'Feature request',
   'settings.helpSupport.form.category.delete_account': 'Delete account',
+  'settings.helpSupport.form.category.play_store_policy': 'Google Play policy question',
+  'settings.helpSupport.form.category.play_store_data_safety': 'Play data safety requirements',
+  'settings.helpSupport.form.category.play_store_permissions': 'App permissions policy',
+  'settings.helpSupport.form.category.play_store_billing': 'Play billing or subscriptions',
+  'settings.helpSupport.form.category.play_store_app_content': 'Play app content or listing policy',
   'settings.helpSupport.form.category.other': 'Other',
   'settings.helpSupport.form.contactEmail': 'Your contact email',
   'settings.helpSupport.form.subject': 'Subject',

@@ -17,6 +17,7 @@ import {
 } from '../services/productImages';
 import { adsApi } from '../services/adsApi';
 import { useCoinsStore } from '../store/coinsStore';
+import { shopRepository } from '../db/repositories/shopRepository';
 
 // The inverse of idMap.resolveLocalIdByServerId — a local UUID FK needs to
 // become the referenced row's serverId before the backend (which only knows
@@ -49,6 +50,35 @@ function applyResults(repo, results, operations) {
 }
 
 const PUSH_BATCH_SIZE = 100;
+
+async function pushPendingShop(shopId, deviceId) {
+  const pending = shopRepository.listPending();
+  const shop = pending.find((row) => String(row.id) === String(shopId));
+  if (!shop) return;
+
+  if (shop.logoLocalUri && !shop.logoRemoteUrl) {
+    const logoRemoteUrl = await uploadProductImage(shopId, deviceId, shop.logoLocalUri);
+    if (!shopRepository.setLogoRemoteUrl(shop.id, shop.logoLocalUri, logoRemoteUrl)) {
+      throw new Error('Shop logo changed during sync; retry synchronization');
+    }
+  }
+
+  const current = shopRepository.getById(shop.id);
+  const operations = [{
+    clientId: String(current.id),
+    operationType: 'UPSERT',
+    payload: { name: current.name, address: current.address, phone: current.phone, logo: current.logoRemoteUrl },
+    baseUpdatedAt: current.updatedAt,
+  }];
+  const { results } = await syncApi.pushShops(shopId, deviceId, operations);
+  const result = results?.[0];
+  if (!result || result.clientId !== operations[0].clientId) throw new Error('Sync server returned an invalid shop response');
+  if (result.status === 'conflict') {
+    shopRepository.markConflict(current.id, current.updatedAt);
+    throw new Error('Shop edit conflict; review the shop and try again');
+  } else if (result.status === 'updated' || result.status === 'created') shopRepository.markSynced(current.id, current.updatedAt);
+  else throw new Error(result.error || 'Shop could not be synchronized');
+}
 
 async function pushBatches(shopId, deviceId, operations, send, repo) {
   for (let offset = 0; offset < operations.length;) {
@@ -286,6 +316,7 @@ export async function pushPendingCoinUsage() {
 // Order matters for FK resolution: a row can only be pushed once whatever
 // it references (category, product, customer) already has a serverId.
 export async function pushAllPending(shopId, deviceId) {
+  await pushPendingShop(shopId, deviceId);
   await pushPendingCategories(shopId, deviceId);
   await pushPendingProducts(shopId, deviceId);
   await pushPendingStockAdjustments(shopId, deviceId);

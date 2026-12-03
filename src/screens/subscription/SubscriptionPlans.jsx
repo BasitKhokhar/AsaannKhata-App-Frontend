@@ -177,11 +177,7 @@ export default function SubscriptionPlans() {
       }
       await purchasePackage(pkg, adminId);
       storePurchaseCompleted = true;
-      const confirmed = await verifyRevenueCatEntitlement(queryClient);
-      if (confirmed.planCode !== plan.code || !confirmed.canWrite) {
-        setMessage({ text: t('subscription.plans.verificationPending'), tone: 'warning' });
-        return;
-      }
+      await verifyRevenueCatEntitlement(queryClient, { expectedPlanCode: plan.code });
       showToast(t('subscription.plans.subscriptionUpdated'), 'success');
     } catch (err) {
       if (err?.userCancelled) return;

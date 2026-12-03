@@ -1,9 +1,10 @@
 import React from 'react';
-import { View, Text, Pressable, FlatList } from 'react-native';
+import { View, Text, Pressable, FlatList, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Path } from 'react-native-svg';
+import { Pencil } from 'lucide-react-native';
 import { Header } from '../../components/ui/Header';
 import { AnimatedScreen } from '../../components/motion/AnimatedScreen';
 import { Badge } from '../../components/ui/Badge';
@@ -23,12 +24,30 @@ export default function ShopsList() {
   const t = useT();
   const isUrdu = useIsUrdu();
   const rowDirection = isUrdu ? 'row-reverse' : 'row';
-  const shopLimitReached = entitlement?.maxShops != null && shops.length >= entitlement.maxShops;
+  const rawMaxShops = entitlement?.maxShops ?? entitlement?.plan?.maxShops;
+  const parsedMaxShops = rawMaxShops == null ? null : Number(rawMaxShops);
+  const maxShops = Number.isFinite(parsedMaxShops) ? parsedMaxShops : null;
+  const shopLimitReached = maxShops != null && shops.length >= maxShops;
+  const shopUsageLabel = maxShops == null ? `${shops.length}/∞` : `${shops.length}/${maxShops}`;
+  const shopUsageDescription = maxShops == null
+    ? t('home.shopsList.unlimited').replace('{used}', String(shops.length))
+    : t('home.shopsList.limit').replace('{used}', String(shops.length)).replace('{limit}', String(maxShops));
 
   return (
     <AnimatedScreen>
       <SafeAreaView edges={['bottom', 'left', 'right']} style={{ flex: 1 }}>
-        <Header title={t('nav.myShops')} />
+        <Header
+          title={t('nav.myShops')}
+          right={entitlement ? (
+            <View
+              accessible
+              accessibilityRole="text"
+              accessibilityLabel={shopUsageDescription}
+            >
+              <Badge label={shopUsageLabel} tone={shopLimitReached ? 'warning' : 'neutral'} />
+            </View>
+          ) : null}
+        />
 
         <FlatList
           data={shops}
@@ -57,8 +76,12 @@ export default function ShopsList() {
                   backgroundColor: active ? colors.brand.primary + '14' : 'transparent',
                 }}
               >
-                <View style={{ width: 44, height: 44, borderRadius: radii.md, overflow: 'hidden' }}>
-                  <LinearGradient colors={colors.gradient.primary} style={{ flex: 1 }} />
+                <View style={{ width: 44, height: 44, borderRadius: radii.md, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
+                  {item.logoLocalUri || item.logoRemoteUrl ? (
+                    <Image source={{ uri: item.logoLocalUri || item.logoRemoteUrl }} style={{ width: 44, height: 44 }} resizeMode="cover" />
+                  ) : (
+                    <LinearGradient colors={colors.gradient.primary} style={{ flex: 1, width: '100%' }} />
+                  )}
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={[typography.bodyMedium, { color: colors.ink.primary, textAlign: isUrdu ? 'right' : 'left' }]}>{item.name}</Text>
@@ -66,14 +89,25 @@ export default function ShopsList() {
                     {item.shopTypeCode || t('home.shopsList.defaultShopType')} {item.address ? `· ${item.address}` : ''}
                   </Text>
                 </View>
-                {active ? <Badge label={t('home.shopsList.active')} tone="brand" /> : null}
+                <View style={{ flexDirection: rowDirection, alignItems: 'center', gap: spacing.sm }}>
+                  {active ? <Badge label={t('home.shopsList.active')} tone="brand" /> : null}
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t('home.shopsList.edit')}
+                    hitSlop={8}
+                    onPress={() => navigation.navigate('AddShop', { shopId: item.id })}
+                    style={{ width: 34, height: 34, borderRadius: radii.sm, borderWidth: 1, borderColor: colors.surface.border, alignItems: 'center', justifyContent: 'center' }}
+                  >
+                    <Pencil size={16} color={colors.brand.primary} />
+                  </Pressable>
+                </View>
               </Pressable>
             );
           }}
         />
 
         <View style={{ padding: spacing.lg }}>
-          {entitlement?.maxShops != null ? (
+          {entitlement ? (
             <Text
               style={[typography.caption, {
                 color: shopLimitReached ? colors.semantic.warning : colors.ink.secondary,
@@ -81,7 +115,7 @@ export default function ShopsList() {
                 marginBottom: spacing.sm,
               }]}
             >
-              {t('home.shopsList.limit').replace('{used}', String(shops.length)).replace('{limit}', String(entitlement.maxShops))}
+              {shopUsageDescription}
             </Text>
           ) : null}
           <Pressable

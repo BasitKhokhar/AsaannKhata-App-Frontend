@@ -84,7 +84,7 @@ export function BottomNav({ active }) {
               borderRadius: radii.pill,
               backgroundColor: colors.brand.primary,
               borderWidth: 4,
-              borderColor: colors.surface.bg,
+              borderColor: colors.mode === 'dark' ? colors.ink.inverse : colors.surface.bg,
               shadowColor: colors.brand.primaryDark,
               shadowOffset: { width: 0, height: 4 },
               shadowOpacity: 0.3,

@@ -787,6 +787,7 @@ export const hi = {
   'home.shopsList.active': 'à¤¸à¤•à¥à¤°à¤¿à¤¯',
   'home.shopsList.defaultShopType': 'à¤¦à¥à¤•à¤¾à¤¨',
   'home.shopsList.limit': '{used} à¤®à¥‡à¤‚ à¤¸à¥‡ {limit} à¤¦à¥à¤•à¤¾à¤¨à¥‡à¤‚ à¤‰à¤ªà¤¯à¥‹à¤— à¤¹à¥à¤ˆà¤‚',
+  'home.shopsList.unlimited': '{used} shops used · Unlimited',
   'home.shopsList.limitReached': 'à¤¦à¥à¤•à¤¾à¤¨à¥‹à¤‚ à¤•à¥€ à¤¸à¥€à¤®à¤¾ à¤ªà¥‚à¤°à¥€ à¤¹à¥‹ à¤—à¤ˆ',
 
   'home.addShop.title': 'à¤¦à¥à¤•à¤¾à¤¨ à¤œà¥‹à¤¡à¤¼à¥‡à¤‚',
@@ -795,6 +796,11 @@ export const hi = {
   'home.addShop.phoneOptional': 'à¤«à¤¼à¥‹à¤¨ à¤¨à¤‚à¤¬à¤° (à¤µà¥ˆà¤•à¤²à¥à¤ªà¤¿à¤•)',
   'home.addShop.saveShop': 'à¤¦à¥à¤•à¤¾à¤¨ à¤¸à¤¹à¥‡à¤œà¥‡à¤‚',
   'home.addShop.genericError': 'à¤¦à¥à¤•à¤¾à¤¨ à¤¨à¤¹à¥€à¤‚ à¤¬à¤¨à¤¾à¤ˆ à¤œà¤¾ à¤¸à¤•à¥€à¥¤ à¤•à¥à¤¯à¤¾ à¤†à¤ª à¤‘à¤¨à¤²à¤¾à¤‡à¤¨ à¤¹à¥ˆà¤‚?',
+  'home.addShop.editTitle': 'Edit Shop',
+  'home.addShop.updateShop': 'Update Shop',
+  'home.addShop.updateError': 'Could not update shop. Are you online?',
+  'auth.register2.processingLogo': 'Preparing logo…',
+  'home.shopsList.edit': 'Edit shop',
 
   // ---------------------------------------------------------------------
   // Settings / Profile
@@ -891,6 +897,11 @@ export const hi = {
   'settings.helpSupport.form.category.account': 'à¤–à¤¾à¤¤à¥‡ à¤•à¥€ à¤¸à¤¹à¤¾à¤¯à¤¤à¤¾',
   'settings.helpSupport.form.category.feature_request': 'à¤¸à¥à¤µà¤¿à¤§à¤¾ à¤•à¤¾ à¤…à¤¨à¥à¤°à¥‹à¤§',
   'settings.helpSupport.form.category.delete_account': 'à¤–à¤¾à¤¤à¤¾ à¤¹à¤Ÿà¤¾à¤à¤',
+  'settings.helpSupport.form.category.play_store_policy': 'Google Play policy question',
+  'settings.helpSupport.form.category.play_store_data_safety': 'Play data safety requirements',
+  'settings.helpSupport.form.category.play_store_permissions': 'App permissions policy',
+  'settings.helpSupport.form.category.play_store_billing': 'Play billing or subscriptions',
+  'settings.helpSupport.form.category.play_store_app_content': 'Play app content or listing policy',
   'settings.helpSupport.form.category.other': 'à¤…à¤¨à¥à¤¯',
   'settings.helpSupport.form.contactEmail': 'à¤†à¤ªà¤•à¤¾ à¤¸à¤‚à¤ªà¤°à¥à¤• à¤ˆà¤®à¥‡à¤²',
   'settings.helpSupport.form.subject': 'à¤µà¤¿à¤·à¤¯',

@@ -12,8 +12,9 @@ import m0008 from './0008_liquid_stock.sql';
 import m0009 from './0009_dynamic_shop_entitlements.sql';
 import m0010 from './0010_staff_book.sql';
 import m0011 from './0011_staff_payroll.sql';
+import m0012 from './0012_shop_edit_sync.sql';
 
 export default {
   journal,
-  migrations: { m0000, m0001, m0002, m0003, m0004, m0005, m0006, m0007, m0008, m0009, m0010, m0011 },
+  migrations: { m0000, m0001, m0002, m0003, m0004, m0005, m0006, m0007, m0008, m0009, m0010, m0011, m0012 },
 };

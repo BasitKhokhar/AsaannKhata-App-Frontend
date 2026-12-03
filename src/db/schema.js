@@ -25,6 +25,7 @@ export const shops = sqliteTable('shops', {
   phone: text('phone'),
   logoLocalUri: text('logo_local_uri'),
   logoRemoteUrl: text('logo_remote_url'),
+  syncStatus: text('sync_status').notNull().default('synced'),
   updatedAt: text('updated_at').notNull(),
   createdAt: text('created_at').notNull(),
 }, (table) => [index('shops_admin_id_idx').on(table.adminId)]);

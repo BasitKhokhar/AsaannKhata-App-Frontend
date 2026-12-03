@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, Pressable, Modal, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { X } from 'lucide-react-native';
 import { useTheme } from '../../theme';
 import { IconButton } from './IconButton';
@@ -12,20 +12,23 @@ import { KeyboardAwareScrollView } from './KeyboardAware';
 // that used to be hand-rolled per-screen (NewBill's product picker,
 // CustomerDetail's payment form) so every sheet in the app opens, closes,
 // and looks the same.
-export function Sheet({ visible, onClose, title, children, footer, scrollable = true, placement = 'bottom', keyboardAware = false }) {
+export function Sheet({ visible, onClose, title, children, footer, scrollable = true, placement = 'bottom', keyboardAware = false, maxHeight = '88%' }) {
   const { colors, radii, typography, spacing, elevation } = useTheme();
+  const insets = useSafeAreaInsets();
   const centered = placement === 'center';
 
   const Body = scrollable ? (keyboardAware ? KeyboardAwareScrollView : ScrollView) : View;
   const bodyProps = scrollable
     ? {
       style: { flex: 1 },
-      contentContainerStyle: { padding: spacing.lg, gap: spacing.md },
+      // Modal windows can extend behind Android's native navigation bar. Keep
+      // the final option/action in the scrollable content above that inset.
+      contentContainerStyle: { padding: spacing.lg, paddingBottom: spacing.lg + insets.bottom, gap: spacing.md },
       keyboardShouldPersistTaps: 'handled',
       keyboardDismissMode: Platform.OS === 'ios' ? 'interactive' : 'on-drag',
       automaticallyAdjustKeyboardInsets: Platform.OS === 'ios',
     }
-    : { style: { padding: spacing.lg, gap: spacing.md } };
+    : { style: { padding: spacing.lg, paddingBottom: spacing.lg + insets.bottom, gap: spacing.md } };
 
   return (
     <Modal visible={visible} transparent animationType={centered ? 'fade' : 'slide'} onRequestClose={onClose}>
@@ -40,7 +43,7 @@ export function Sheet({ visible, onClose, title, children, footer, scrollable = 
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           style={centered
             ? { width: '100%', maxWidth: 520, height: '80%', maxHeight: '80%', paddingHorizontal: spacing.lg }
-            : { position: 'absolute', left: 0, right: 0, bottom: 0, maxHeight: '88%' }}
+            : { position: 'absolute', left: 0, right: 0, bottom: 0, maxHeight }}
         >
         <View
           style={[

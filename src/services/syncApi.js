@@ -20,6 +20,7 @@ export const syncApi = {
   pushCustomers: (shopId, deviceId, operations) => push('/sync/push/customers', shopId, deviceId, operations),
   pushCustomerPayments: (shopId, deviceId, operations) => push('/sync/push/customer-payments', shopId, deviceId, operations),
   pushExpenses: (shopId, deviceId, operations) => push('/sync/push/expenses', shopId, deviceId, operations),
+  pushShops: (shopId, deviceId, operations) => push('/sync/push/shops', shopId, deviceId, operations),
 };
 
 function push(path, shopId, deviceId, operations) {

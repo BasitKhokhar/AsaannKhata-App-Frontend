@@ -789,14 +789,20 @@ export const ur = {
   'home.shopsList.active': 'ÙØ¹Ø§Ù„',
   'home.shopsList.defaultShopType': 'Ø¯Ú©Ø§Ù†',
   'home.shopsList.limit': '{used} Ù…ÛŒÚº Ø³Û’ {limit} Ø¯Ú©Ø§Ù†ÛŒÚº Ø§Ø³ØªØ¹Ù…Ø§Ù„ ÛÙˆØ¦ÛŒÚº',
+  'home.shopsList.unlimited': '{used} shops used · Unlimited',
   'home.shopsList.limitReached': 'Ø¯Ú©Ø§Ù†ÙˆÚº Ú©ÛŒ Ø­Ø¯ Ù¾ÙˆØ±ÛŒ ÛÙˆ Ú¯Ø¦ÛŒ',
 
   'home.addShop.title': 'Ø¯Ú©Ø§Ù† Ø´Ø§Ù…Ù„ Ú©Ø±ÛŒÚº',
+  'home.addShop.editTitle': 'Ø¯Ú©Ø§Ù† Ú©ÛŒ ØªØ±Ù…ÛŒÙ…',
   'home.addShop.shopName': 'Ø¯Ú©Ø§Ù† Ú©Ø§ Ù†Ø§Ù…',
   'home.addShop.addressOptional': 'Ù¾ØªÛ (Ø§Ø®ØªÛŒØ§Ø±ÛŒ)',
   'home.addShop.phoneOptional': 'ÙÙˆÙ† Ù†Ù…Ø¨Ø± (Ø§Ø®ØªÛŒØ§Ø±ÛŒ)',
   'home.addShop.saveShop': 'Ø¯Ú©Ø§Ù† Ù…Ø­ÙÙˆØ¸ Ú©Ø±ÛŒÚº',
+  'home.addShop.updateShop': 'Ø¯Ú©Ø§Ù† Ø§Ù¾ÚˆÛŒÙ¹ Ú©Ø±ÛŒÚº',
   'home.addShop.genericError': 'Ø¯Ú©Ø§Ù† Ù†ÛÛŒÚº Ø¨Ù†Ø§Ø¦ÛŒ Ø¬Ø§ Ø³Ú©ÛŒÛ” Ú©ÛŒØ§ Ø¢Ù¾ Ø¢Ù† Ù„Ø§Ø¦Ù† ÛÛŒÚºØŸ',
+  'home.addShop.updateError': 'Ø¯Ú©Ø§Ù† Ø§Ù¾ÚˆÛŒÙ¹ Ù†ÛÛŒÚº ÛÙˆ Ø³Ú©ÛŒÛ”',
+  'auth.register2.processingLogo': 'Preparing logo…',
+  'home.shopsList.edit': 'Ø¯Ú©Ø§Ù† Ú©ÛŒ ØªØ±Ù…ÛŒÙ…',
 
   // ---------------------------------------------------------------------
   // Settings / Profile
@@ -893,6 +899,11 @@ export const ur = {
   'settings.helpSupport.form.category.account': 'Ø§Ú©Ø§Ø¤Ù†Ù¹ Ú©ÛŒ Ù…Ø¯Ø¯',
   'settings.helpSupport.form.category.feature_request': 'Ù†Ø¦ÛŒ Ø³ÛÙˆÙ„Øª Ú©ÛŒ Ø¯Ø±Ø®ÙˆØ§Ø³Øª',
   'settings.helpSupport.form.category.delete_account': 'Ø§Ú©Ø§Ø¤Ù†Ù¹ Ø­Ø°Ù Ú©Ø±ÛŒÚº',
+  'settings.helpSupport.form.category.play_store_policy': 'Google Play policy question',
+  'settings.helpSupport.form.category.play_store_data_safety': 'Play data safety requirements',
+  'settings.helpSupport.form.category.play_store_permissions': 'App permissions policy',
+  'settings.helpSupport.form.category.play_store_billing': 'Play billing or subscriptions',
+  'settings.helpSupport.form.category.play_store_app_content': 'Play app content or listing policy',
   'settings.helpSupport.form.category.other': 'Ø¯ÛŒÚ¯Ø±',
   'settings.helpSupport.form.contactEmail': 'Ø¢Ù¾ Ú©Ø§ Ø±Ø§Ø¨Ø·Û Ø§ÛŒ Ù…ÛŒÙ„',
   'settings.helpSupport.form.subject': 'Ù…ÙˆØ¶ÙˆØ¹',

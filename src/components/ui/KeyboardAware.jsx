@@ -17,7 +17,14 @@ export function KeyboardAwareView({ children, style, ...props }) {
   );
 }
 
-export const KeyboardAwareScrollView = React.forwardRef(function KeyboardAwareScrollView({ children, style, contentContainerStyle, ...props }, ref) {
+export const KeyboardAwareScrollView = React.forwardRef(function KeyboardAwareScrollView({
+  children,
+  style,
+  contentContainerStyle,
+  onScroll,
+  scrollEventThrottle,
+  ...props
+}, ref) {
   const scrollViewRef = useRef(null);
   const focusedInputRef = useRef(null);
   const scrollOffsetRef = useRef(0);
@@ -38,19 +45,26 @@ export const KeyboardAwareScrollView = React.forwardRef(function KeyboardAwareSc
     // Measure after the keyboard/window transition instead of relying only on
     // the native responder. On Android edge-to-edge, that responder can run
     // before the resized viewport is available and leave lower fields covered.
-    input.measureInWindow((x, y, width, height) => {
-      const windowHeight = Dimensions.get('window').height;
-      const keyboardTop = keyboardTopRef.current ?? (windowHeight - keyboardHeightRef.current);
-      const bottomInset = Platform.OS === 'ios' ? 12 : 24;
-      const visibleBottom = Math.min(keyboardTop, windowHeight - keyboardHeightRef.current) - bottomInset;
-      const overlap = y + height - visibleBottom;
-      if (overlap > 0) {
-        const nextOffset = Math.max(0, scrollOffsetRef.current + overlap);
-        // Keep the ref in sync immediately so the several post-focus passes
-        // do not accumulate the same offset before onScroll is delivered.
-        scrollOffsetRef.current = nextOffset;
-        scrollViewRef.current.scrollTo({ y: nextOffset, animated: true });
-      }
+    scrollViewRef.current.measureInWindow((scrollX, scrollY, scrollWidth, scrollHeight) => {
+      input.measureInWindow((x, y, width, height) => {
+        const windowHeight = Dimensions.get('window').height;
+        const keyboardTop = keyboardTopRef.current ?? (windowHeight - keyboardHeightRef.current);
+        const bottomInset = Platform.OS === 'ios' ? 12 : 24;
+        // The footer (for example, Add Product's Save button) is outside the
+        // scroll view and moves above the keyboard. Use the scroll viewport's
+        // bottom as an additional boundary so inputs never scroll underneath it.
+        const viewportBottom = scrollY + scrollHeight;
+        const keyboardBottom = Math.min(keyboardTop, windowHeight - keyboardHeightRef.current);
+        const visibleBottom = Math.min(viewportBottom, keyboardBottom) - bottomInset;
+        const overlap = y + height - visibleBottom;
+        if (overlap > 0) {
+          const nextOffset = Math.max(0, scrollOffsetRef.current + overlap);
+          // Keep the ref in sync immediately so the several post-focus passes
+          // do not accumulate the same offset before onScroll is delivered.
+          scrollOffsetRef.current = nextOffset;
+          scrollViewRef.current.scrollTo({ y: nextOffset, animated: true });
+        }
+      });
     });
   }
 
@@ -88,7 +102,7 @@ export const KeyboardAwareScrollView = React.forwardRef(function KeyboardAwareSc
   const contextValue = useMemo(() => ({ focusInput }), []);
   const handleScroll = (event) => {
     scrollOffsetRef.current = event.nativeEvent.contentOffset.y;
-    props.onScroll?.(event);
+    onScroll?.(event);
   };
 
   const requestedBottomPadding = Array.isArray(contentContainerStyle)
@@ -99,14 +113,14 @@ export const KeyboardAwareScrollView = React.forwardRef(function KeyboardAwareSc
     <KeyboardAwareContext.Provider value={contextValue}>
       <ScrollView
         ref={setScrollViewRef}
+        {...props}
         style={[{ flex: 1 }, style]}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
         automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
         contentContainerStyle={[contentContainerStyle, { flexGrow: 1, paddingBottom: requestedBottomPadding + 32 + (Platform.OS === 'android' ? keyboardHeight : 0) }]}
-        {...props}
         onScroll={handleScroll}
-        scrollEventThrottle={props.scrollEventThrottle || 16}
+        scrollEventThrottle={scrollEventThrottle || 16}
       >
         {children}
       </ScrollView>

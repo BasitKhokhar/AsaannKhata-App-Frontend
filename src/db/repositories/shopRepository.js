@@ -2,9 +2,6 @@ import { eq } from 'drizzle-orm';
 import { db } from '../client';
 import { shops } from '../schema';
 
-// Shops are never created offline (POST /shops/add is online-only per the
-// backend) — this repository is a pure read-through cache of GET /shops/all
-// so the app can show "My Shops" / the shop switcher without a network call.
 function upsertMany(shopRows) {
   const timestamp = new Date().toISOString();
   for (const s of shopRows) {
@@ -20,15 +17,54 @@ function upsertMany(shopRows) {
       phone: s.phone || null,
       logoRemoteUrl: s.logo || null,
       logoLocalUri: existing?.logoRemoteUrl === (s.logo || null) ? existing?.logoLocalUri : null,
+      syncStatus: existing?.syncStatus === 'pending' || existing?.syncStatus === 'conflict' ? existing.syncStatus : 'synced',
       updatedAt: s.updatedAt || timestamp,
       createdAt: s.createdAt || timestamp,
     };
+    if (existing && (existing.syncStatus === 'pending' || existing.syncStatus === 'conflict')) continue;
     if (existing) {
       db.update(shops).set(row).where(eq(shops.id, id)).run();
     } else {
       db.insert(shops).values(row).run();
     }
   }
+}
+
+function update(id, fields) {
+  const current = getById(id);
+  if (!current) throw new Error('Shop not found');
+  const timestamp = new Date().toISOString();
+  db.update(shops)
+    .set({ ...fields, updatedAt: timestamp, syncStatus: 'pending' })
+    .where(eq(shops.id, String(id)))
+    .run();
+  return getById(id);
+}
+
+function listPending(adminId) {
+  return db.select().from(shops).where(eq(shops.adminId, adminId)).all()
+    .filter((shop) => shop.syncStatus === 'pending');
+}
+
+function setLogoRemoteUrl(id, expectedLocalUri, logoRemoteUrl) {
+  const current = getById(id);
+  if (!current || current.logoLocalUri !== expectedLocalUri) return false;
+  db.update(shops).set({ logoRemoteUrl }).where(eq(shops.id, String(id))).run();
+  return true;
+}
+
+function markSynced(id, expectedUpdatedAt) {
+  const current = getById(id);
+  if (!current || current.updatedAt !== expectedUpdatedAt) return false;
+  db.update(shops).set({ syncStatus: 'synced' }).where(eq(shops.id, String(id))).run();
+  return true;
+}
+
+function markConflict(id, expectedUpdatedAt) {
+  const current = getById(id);
+  if (!current || current.updatedAt !== expectedUpdatedAt) return false;
+  db.update(shops).set({ syncStatus: 'conflict' }).where(eq(shops.id, String(id))).run();
+  return true;
 }
 
 function listAll(adminId) {
@@ -40,4 +76,4 @@ function getById(id) {
   return db.select().from(shops).where(eq(shops.id, String(id))).get();
 }
 
-export const shopRepository = { upsertMany, listAll, getById };
+export const shopRepository = { upsertMany, listAll, getById, update, listPending, setLogoRemoteUrl, markSynced, markConflict };

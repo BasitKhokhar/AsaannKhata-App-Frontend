@@ -24,7 +24,7 @@ import {
   NotoSansDevanagari_700Bold,
 } from './src/theme/typography';
 
-import { ThemeProvider } from './src/theme';
+import { ThemeProvider, useTheme } from './src/theme';
 import { useDbMigrations } from './src/db/migrator';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { useAuthStore } from './src/store/authStore';
@@ -249,7 +249,7 @@ export default function App() {
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
           <ThemeProvider>
-            <StatusBar style="auto" />
+            <ThemedStatusBar />
             <RootNavigator />
             <Toast />
             <ConfirmDialog />
@@ -258,4 +258,9 @@ export default function App() {
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
+}
+
+function ThemedStatusBar() {
+  const { mode } = useTheme();
+  return <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />;
 }

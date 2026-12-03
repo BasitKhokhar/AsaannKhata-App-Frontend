@@ -16,7 +16,7 @@ import { showToast } from '../../store/toastStore';
 import { useIsUrdu, useT } from '../../store/languageStore';
 import { notificationsApi } from '../../services/notificationsApi';
 
-const CATEGORY_KEYS = ['app_bug', 'general_question', 'billing', 'account', 'feature_request', 'privacy', 'delete_account', 'other'];
+const CATEGORY_KEYS = ['app_bug', 'general_question', 'billing', 'account', 'feature_request', 'privacy', 'delete_account', 'play_store_policy', 'play_store_data_safety', 'play_store_permissions', 'play_store_billing', 'play_store_app_content', 'other'];
 
 export default function ContactSupport() {
   const route = useRoute();
@@ -90,7 +90,7 @@ export default function ContactSupport() {
         </KeyboardAwareView>
       </SafeAreaView>
 
-      <Sheet visible={categoryOpen} onClose={() => setCategoryOpen(false)} title={t('settings.helpSupport.form.categoryLabel')}>
+      <Sheet visible={categoryOpen} onClose={() => setCategoryOpen(false)} title={t('settings.helpSupport.form.categoryLabel')} maxHeight="60%">
         {CATEGORY_KEYS.map((key) => (
           <Pressable
             key={key}
