@@ -94,6 +94,7 @@ function createBillWithItems({ shopId, customerId, customerName, customerPhone, 
         totalArea: item.totalArea ?? null,
         lengthCm: item.lengthCm ?? null,
         volumeMl: item.volumeMl ?? null,
+        weightGrams: item.weightGrams ?? null,
         pricePerUnit: item.pricePerUnit,
         total: item.total,
         createdAt: timestamp,
@@ -149,6 +150,10 @@ function stockPatchForSale(product, item) {
       if ((item.volumeMl || 0) > (product.stockVolumeMl || 0)) throw new Error(`Insufficient stock for ${product.name}`);
       return { stockVolumeMl: Math.max(0, (product.stockVolumeMl || 0) - (item.volumeMl || 0)) };
     }
+    case 'WEIGHT': {
+      if ((item.weightGrams || 0) > (product.stockWeightGrams || 0)) throw new Error(`Insufficient stock for ${product.name}`);
+      return { stockWeightGrams: Math.max(0, (product.stockWeightGrams || 0) - (item.weightGrams || 0)) };
+    }
     default: {
       if ((item.quantity || 0) > (product.stockQuantity || 0)) throw new Error(`Insufficient stock for ${product.name}`);
       return { stockQuantity: Math.max(0, (product.stockQuantity || 0) - (item.quantity || 0)) };
@@ -161,6 +166,7 @@ function quantityForLog(item, product) {
   if (item.stockType === 'LENGTH') return item.lengthCm || 0;
   if (item.stockType === 'PACK') return (item.packQuantity || 0) * Math.max(1, Number(product?.packSize) || 1) + (item.looseQuantity || 0);
   if (item.stockType === 'LIQUID') return item.volumeMl || 0;
+  if (item.stockType === 'WEIGHT') return item.weightGrams || 0;
   return item.quantity || 0;
 }
 

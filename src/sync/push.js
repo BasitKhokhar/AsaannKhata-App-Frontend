@@ -145,6 +145,7 @@ async function pushPendingProducts(shopId, deviceId) {
       sheetAreaCm2: row.sheetAreaCm2,
       stockLengthCm: row.stockLengthCm,
       stockVolumeMl: row.stockVolumeMl,
+      stockWeightGrams: row.stockWeightGrams,
       packSize: row.packSize,
       stockPacks: row.stockPacks,
       stockLooseUnits: row.stockLooseUnits,

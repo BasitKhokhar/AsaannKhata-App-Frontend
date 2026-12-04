@@ -12,7 +12,7 @@ This is the durable project map for coding agents. Read this before scanning the
 
 ## Product in one paragraph
 
-AsaanKhata is a portrait mobile bookkeeping/POS app for small shops. It supports multiple shops, products and categories, five stock modes, bills/receipts, credit-customer ledgers, stock adjustments, dashboards/reports, cloud synchronization, subscriptions, ads/reward coins, notifications, light/dark themes, and English/Urdu/Hindi. Core business writes are offline-first: the UI commits to local SQLite immediately and the sync engine later reconciles eligible accounts with the backend.
+AsaanKhata is a portrait mobile bookkeeping/POS app for small shops. It supports multiple shops, products and categories, six stock modes, bills/receipts, credit-customer ledgers, stock adjustments, dashboards/reports, cloud synchronization, subscriptions, ads/reward coins, notifications, light/dark themes, and English/Urdu/Hindi. Core business writes are offline-first: the UI commits to local SQLite immediately and the sync engine later reconciles eligible accounts with the backend.
 
 ## Stack and runtime shape
 
@@ -130,20 +130,22 @@ After a free-tier account uses its server-configured daily free-bill allowance, 
 
 ### Products and stock
 
-Stock types are `QUANTITY`, `AREA`, `LENGTH`, `PACK`, and `LIQUID`.
+Stock types are `QUANTITY`, `AREA`, `LENGTH`, `PACK`, `LIQUID`, and `WEIGHT`.
 
 - AREA and LENGTH are normalized to centimeters/cm² before local insertion.
 - AREA sales require width, height, measurement unit, and piece count; bill lines preserve the entered dimensions while stock and pricing use normalized cm².
 - PACK stores stock as full packs plus a remainder of loose units (always less than one pack). Cart loose-unit sales can consume items from unopened packs; stock is recalculated from total item count after checkout, while full-pack sales remain priced and recorded as packs.
 - LIQUID stock and bill lines are normalized to millilitres; product and sale forms accept litres or millilitres while prices are stored per mL.
+- WEIGHT stock and bill lines are normalized to grams; product and sale forms accept kilograms or grams while prices are stored per gram.
 - Product creation also writes an initial `IN` stock transaction when initial stock is positive.
 - Selecting a product opens a shop-scoped detail screen. `AddProduct` is the shared create/edit form: `EditProduct` routes to it with a product ID, preloads the existing values, and updates metadata, category, prices, image and low-stock threshold locally. Inventory fields are visible but locked while editing the existing stock type; selecting a different stock type enables that new type's fields and saves its normalized stock configuration, while ordinary stock quantity changes remain in the dedicated Stock Adjustment flow so they retain an audit row.
 - Product creation stores a default sale price for catalog/POS prefill. The billing product sheet exposes a final sale price override for each transaction (for local-market bargaining) without changing the product default; the overridden unit price is carried on the cart line and completed bill item.
 - Product photos are resized/compressed to JPEGs no larger than 50 KiB and stored under app document storage; SQLite keeps separate local-file and remote-URL fields. Sync uploads local photos to the backend bucket before pushing product rows, and downloads/compresses remote photos before advancing the pull cursor so restored products retain offline images.
+- Add Product's stock-mode selector has a per-mode “Learn how to use” modal. Migrations 0014–0016 add `stock_mode_tutorial_images`, keyed by the six stock types with a stable display order and server revision; SQLite stores CDN URL and local file URI metadata while image bytes stay in app document storage. After admin login/session restore and when the app returns active, `syncStockModeTutorialImages` calls `GET /tutorial-images/stock-modes`, downloads changed HTTPS images into app documents, and upserts the local cache; failed requests leave the last usable cache in place. The modal prefers the cached local URI and links to `SettingsStack > TutorialWebPage`. The backend-managed URL contract is documented in the backend migration notes.
 - Every stock adjustment changes counters on `products` and appends a stock transaction.
 - The Stock History screen pages SQLite transactions by selected shop and type (100 per page); cloud changes arrive through sync rather than a second unbounded history request.
 - Unit-conversion logic in `src/utils/unitConverter.js` must continue matching the backend contract.
-- Product low-stock thresholds are optional and synchronized to Prisma. AREA/LENGTH/LIQUID thresholds entered in the selected form unit are normalized to cm²/cm/mL; alerts compare against the stored stock counter. PACK compares full packs plus loose units. An unset threshold suppresses that product's low-stock alert.
+- Product low-stock thresholds are optional and synchronized to Prisma. AREA/LENGTH/LIQUID/WEIGHT thresholds entered in the selected form unit are normalized to cm²/cm/mL/g; alerts compare against the stored stock counter. PACK compares full packs plus loose units. An unset threshold suppresses that product's low-stock alert.
 
 ### Credit customers
 

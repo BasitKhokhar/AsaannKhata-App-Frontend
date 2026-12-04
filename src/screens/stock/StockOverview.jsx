@@ -80,6 +80,7 @@ function StockProductCell({ product }) {
 function displaySalePrice(product) {
   if (product.stockType === 'PACK') return product.packSalePrice ?? product.salePrice * (product.packSize || 1);
   if (product.stockType === 'LIQUID') return product.salePrice * 1000;
+  if (product.stockType === 'WEIGHT') return product.salePrice * 1000;
   return product.salePrice;
 }
 

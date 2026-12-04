@@ -45,6 +45,7 @@ function lineCost(item, { purchasePrice, packPurchasePrice, packSize }) {
   return purchasePrice * (item.stockType === 'AREA' ? item.totalArea || 0
     : item.stockType === 'LENGTH' ? item.lengthCm || 0
       : item.stockType === 'LIQUID' ? item.volumeMl || 0
+      : item.stockType === 'WEIGHT' ? item.weightGrams || 0
         : item.quantity || 0);
 }
 
@@ -188,6 +189,8 @@ export function computeLocalDashboardStats(shopId, range) {
         return sum + p.stockLengthCm * p.salePrice;
       case 'LIQUID':
         return sum + p.stockVolumeMl * p.salePrice;
+      case 'WEIGHT':
+        return sum + p.stockWeightGrams * p.salePrice;
       default:
         return sum + p.stockQuantity * p.salePrice;
     }
@@ -210,7 +213,7 @@ export function computeLocalDashboardStats(shopId, range) {
   const lowStockAlerts = allProducts
     .filter(isLowStock)
     .slice(0, 5)
-    .map((p) => ({ id: p.id, name: p.name, stock: p.stockType === 'AREA' ? p.stockAreaCm2 : p.stockType === 'LENGTH' ? p.stockLengthCm : p.stockType === 'PACK' ? (p.stockPacks || 0) * (p.packSize || 1) + (p.stockLooseUnits || 0) : p.stockType === 'LIQUID' ? p.stockVolumeMl : p.stockQuantity }));
+    .map((p) => ({ id: p.id, name: p.name, stock: p.stockType === 'AREA' ? p.stockAreaCm2 : p.stockType === 'LENGTH' ? p.stockLengthCm : p.stockType === 'PACK' ? (p.stockPacks || 0) * (p.packSize || 1) + (p.stockLooseUnits || 0) : p.stockType === 'LIQUID' ? p.stockVolumeMl : p.stockType === 'WEIGHT' ? p.stockWeightGrams : p.stockQuantity }));
 
   const recentInvoices = db
     .select()

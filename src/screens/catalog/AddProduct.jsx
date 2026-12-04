@@ -1,11 +1,12 @@
 import { BarcodeScanner } from '../../components/barcode/BarcodeScanner';
 import { randomUUID } from 'expo-crypto';
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, Pressable, Image } from 'react-native';
+import { useQuery } from '@tanstack/react-query';
+import { View, Text, ScrollView, Pressable, Image, Modal, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import * as ImagePicker from 'expo-image-picker';
-import { Camera, Pencil } from 'lucide-react-native';
+import { Camera, Pencil, PlayCircle, X } from 'lucide-react-native';
 import { AnimatedScreen } from '../../components/motion/AnimatedScreen';
 import { Header } from '../../components/ui/Header';
 import { Chip } from '../../components/ui/Chip';
@@ -17,6 +18,8 @@ import { useCategories } from '../../hooks/useCategories';
 import { normalizeProductFields, useCreateProduct, useProduct, useUpdateProduct } from '../../hooks/useProducts';
 import { useT, useIsUrdu } from '../../store/languageStore';
 import { adsService } from '../../services/adsService';
+import { syncStockModeTutorialImages } from '../../services/stockModeTutorialImages';
+import { stockModeTutorialImageRepository } from '../../db/repositories/stockModeTutorialImageRepository';
 import {
   compressProductImage,
   deleteLocalProductImage,
@@ -27,6 +30,7 @@ export default function AddProduct() {
   const navigation = useNavigation();
   const route = useRoute();
   const { colors, radii, typography, spacing, elevation } = useTheme();
+  const { height: screenHeight } = useWindowDimensions();
   const { data: categories = [] } = useCategories();
   const createProduct = useCreateProduct();
   const updateProduct = useUpdateProduct();
@@ -37,15 +41,13 @@ export default function AddProduct() {
   const isUrdu = useIsUrdu();
   const rowDirection = isUrdu ? 'row-reverse' : 'row';
   const textAlign = isUrdu ? 'right' : 'left';
-  const typeChanged = isEditing && existingProduct && stockType !== existingProduct.stockType;
-  const inventoryEditable = !isEditing || typeChanged;
-
   const MODES = [
     { key: 'QUANTITY', label: t('catalog.addProduct.modeQty') },
     { key: 'AREA', label: t('catalog.addProduct.modeArea') },
     { key: 'LENGTH', label: t('catalog.addProduct.modeLength') },
     { key: 'PACK', label: t('catalog.addProduct.modePack') },
     { key: 'LIQUID', label: t('catalog.addProduct.modeLiquid') },
+    { key: 'WEIGHT', label: t('catalog.addProduct.modeWeight') },
   ];
 
   const [barcode, setBarcode] = useState(route.params?.barcode || '');
@@ -56,11 +58,19 @@ export default function AddProduct() {
   const [selectedImageUri, setSelectedImageUri] = useState(null);
   const [categoryId, setCategoryId] = useState(null);
   const [stockType, setStockType] = useState('QUANTITY');
+  const typeChanged = isEditing && existingProduct && stockType !== existingProduct.stockType;
+  const inventoryEditable = !isEditing || typeChanged;
   const [purchasePrice, setPurchasePrice] = useState('');
   const [salePrice, setSalePrice] = useState('');
   const [lowStockThreshold, setLowStockThreshold] = useState('');
   const [error, setError] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [stockTutorialVisible, setStockTutorialVisible] = useState(false);
+  const { data: stockTutorialImage } = useQuery({
+    queryKey: ['stockModeTutorialImage', stockType],
+    queryFn: () => stockModeTutorialImageRepository.get(stockType),
+    initialData: () => stockModeTutorialImageRepository.get(stockType),
+  });
 
   // Mode-specific fields
   const [quantity, setQuantity] = useState('');
@@ -82,11 +92,11 @@ export default function AddProduct() {
     setSelectedImageUri(null);
     setCategoryId(existingProduct.categoryId || null);
     setStockType(existingProduct.stockType);
-    const displayFactor = existingProduct.stockType === 'LIQUID' ? 1000 : 1;
+    const displayFactor = ['LIQUID', 'WEIGHT'].includes(existingProduct.stockType) ? 1000 : 1;
     setPurchasePrice(String((existingProduct.purchasePrice ?? 0) * displayFactor));
     setSalePrice(String((existingProduct.salePrice ?? 0) * displayFactor));
     setLowStockThreshold(existingProduct.lowStockThreshold == null ? '' : String(existingProduct.lowStockThreshold / displayFactor));
-    setUnit(existingProduct.stockType === 'LIQUID' ? 'liter' : 'cm');
+    setUnit(existingProduct.stockType === 'LIQUID' ? 'liter' : existingProduct.stockType === 'WEIGHT' ? 'kg' : 'cm');
     setSheetWidth(existingProduct.sheetWidthCm == null ? '' : String(existingProduct.sheetWidthCm));
     setSheetHeight(existingProduct.sheetHeightCm == null ? '' : String(existingProduct.sheetHeightCm));
     setQuantity(existingProduct.stockType === 'AREA'
@@ -95,6 +105,8 @@ export default function AddProduct() {
         ? String(existingProduct.stockLengthCm || 0)
         : existingProduct.stockType === 'LIQUID'
           ? String((existingProduct.stockVolumeMl || 0) / 1000)
+        : existingProduct.stockType === 'WEIGHT'
+          ? String((existingProduct.stockWeightGrams || 0) / 1000)
         : String(existingProduct.stockQuantity || 0));
     setPackSize(existingProduct.packSize == null ? '' : String(existingProduct.packSize));
     setStockPacks(String(existingProduct.stockPacks || 0));
@@ -105,6 +117,13 @@ export default function AddProduct() {
 
   useEffect(() => {
     adsService.preloadInterstitialAd();
+  }, []);
+
+  // Login/startup normally preloads these images. Retry when this screen is
+  // reached so a slow login sync still completes before the guide is opened;
+  // offline users continue using the local SQLite/file-system cache.
+  useEffect(() => {
+    syncStockModeTutorialImages().catch(() => {});
   }, []);
 
   async function handlePickImage() {
@@ -326,19 +345,73 @@ export default function AddProduct() {
           ) : null}
 
           <View>
-            <Text style={[typography.label, { color: colors.ink.secondary, marginBottom: spacing.sm, textAlign }]}>{t('catalog.addProduct.stockMode')}</Text>
+            <View style={{ flexDirection: rowDirection, justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.sm }}>
+              <Text style={[typography.label, { color: colors.ink.secondary, textAlign }]}>{t('catalog.addProduct.stockMode')}</Text>
+              <Pressable
+                onPress={() => {
+                  setStockTutorialVisible(true);
+                }}
+                accessibilityRole="button"
+                style={({ pressed }) => [
+                  {
+                    flexDirection: isUrdu ? 'row-reverse' : 'row',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: spacing.xs,
+                    minHeight: 34,
+                    paddingHorizontal: spacing.sm,
+                    paddingVertical: 2,
+                    borderRadius: radii.md,
+                    borderWidth: 1.2,
+                    borderColor: colors.brand.primary,
+                    backgroundColor: pressed ? colors.brand.primary : colors.brand.accentLight,
+                    transform: [{ scale: pressed ? 0.98 : 1 }],
+                  },
+                  elevation.xs,
+                ]}
+              >
+                {({ pressed }) => <>
+                  <PlayCircle size={16} color={pressed ? colors.ink.onBrand : colors.brand.primary} strokeWidth={2} />
+                  <Text style={[typography.caption, { color: pressed ? colors.ink.onBrand : colors.brand.primary }]}>{t('catalog.addProduct.learnHowToUse')}</Text>
+                </>}
+              </Pressable>
+            </View>
             <View style={{ flexDirection: rowDirection, flexWrap: 'wrap', gap: spacing.xs }}>
               {MODES.map((m) => (
                 <Chip
                   key={m.key}
                   label={m.label}
                   selected={m.key === stockType}
-                  onPress={() => { setStockType(m.key); setUnit(m.key === 'LIQUID' ? 'liter' : m.key === 'AREA' ? 'feet' : m.key === 'LENGTH' ? 'meter' : 'cm'); }}
+                  onPress={() => { setStockType(m.key); setUnit(m.key === 'LIQUID' ? 'liter' : m.key === 'WEIGHT' ? 'kg' : m.key === 'AREA' ? 'feet' : m.key === 'LENGTH' ? 'meter' : 'cm'); }}
                   style={{ alignItems: 'center' }}
                 />
               ))}
             </View>
           </View>
+
+          <Modal visible={stockTutorialVisible} transparent animationType="fade" onRequestClose={() => setStockTutorialVisible(false)}>
+            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: spacing.lg, backgroundColor: colors.surface.overlay }}>
+              <View style={{ width: '100%', height: screenHeight * 0.85, maxHeight: '85%', backgroundColor: colors.surface.card, borderRadius: radii.xl, padding: spacing.lg, gap: spacing.md }}>
+                <View style={{ flexDirection: rowDirection, alignItems: 'center', justifyContent: 'space-between' }}>
+                  <Text style={[typography.h3, { color: colors.ink.primary, flex: 1, textAlign }]}>{MODES.find((mode) => mode.key === stockType)?.label}</Text>
+                  <Pressable onPress={() => setStockTutorialVisible(false)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('common.close')}>
+                    <X size={22} color={colors.ink.secondary} />
+                  </Pressable>
+                </View>
+                <View style={{ flex: 1, minHeight: 0, borderRadius: radii.md, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface.raised }}>
+                  {stockTutorialImage?.localUri || stockTutorialImage?.remoteUrl ? (
+                    <Image source={{ uri: stockTutorialImage.localUri || stockTutorialImage.remoteUrl }} style={{ width: '100%', height: '100%' }} resizeMode="contain" accessibilityLabel={MODES.find((mode) => mode.key === stockType)?.label} />
+                  ) : (
+                    <Text style={[typography.body, { color: colors.ink.secondary, textAlign: 'center', padding: spacing.lg }]}>{t('catalog.addProduct.stockTutorialImagePending')}</Text>
+                  )}
+                </View>
+                <Button title={t('catalog.addProduct.watchFullTutorial')} onPress={() => {
+                  setStockTutorialVisible(false);
+                  navigation.navigate('SettingsStack', { screen: 'TutorialWebPage' });
+                }} />
+              </View>
+            </View>
+          </Modal>
 
           {isEditing && !typeChanged ? <Text style={[typography.caption, { color: colors.ink.secondary, textAlign }]}>{t('catalog.editProduct.stockHint')}</Text> : null}
 
@@ -396,9 +469,17 @@ export default function AddProduct() {
             </View>
           )}
 
+          {stockType === 'WEIGHT' && (
+            <View style={{ backgroundColor: colors.brand.primary + '14', borderRadius: radii.md, padding: spacing.md, gap: spacing.sm }}>
+              <Text style={[typography.label, { color: colors.brand.primary, letterSpacing: 0.5, textAlign }]}>{t('catalog.addProduct.weightFields')}</Text>
+              <SimpleInput label={t('catalog.addProduct.weightStock')} value={quantity} onChangeText={setQuantity} placeholder="e.g. 25" keyboardType="decimal-pad" editable={inventoryEditable} textAlign={textAlign} />
+              <UnitPicker unit={unit} setUnit={setUnit} options={['kg', 'g']} disabled={!inventoryEditable} />
+            </View>
+          )}
+
           {stockType !== 'PACK' ? <View style={{ flexDirection: rowDirection, gap: spacing.sm }}>
             <SimpleInput
-              label={`${t('catalog.addProduct.purchasePrice')}${stockType === 'AREA' || stockType === 'LENGTH' || stockType === 'LIQUID' ? ` (${t('catalog.addProduct.perUnit').replace('{unit}', unit)})` : ''}`}
+              label={`${t('catalog.addProduct.purchasePrice')}${['AREA', 'LENGTH', 'LIQUID', 'WEIGHT'].includes(stockType) ? ` (${t('catalog.addProduct.perUnit').replace('{unit}', unit)})` : ''}`}
               value={purchasePrice}
               onChangeText={setPurchasePrice}
               placeholder="Rs"
@@ -406,7 +487,7 @@ export default function AddProduct() {
               style={{ flex: 1 }}
             />
             <SimpleInput
-              label={`${t('catalog.addProduct.salePrice')}${stockType === 'AREA' || stockType === 'LENGTH' || stockType === 'LIQUID' ? ` (${t('catalog.addProduct.perUnit').replace('{unit}', unit)})` : ''}`}
+              label={`${t('catalog.addProduct.salePrice')}${['AREA', 'LENGTH', 'LIQUID', 'WEIGHT'].includes(stockType) ? ` (${t('catalog.addProduct.perUnit').replace('{unit}', unit)})` : ''}`}
               value={salePrice}
               onChangeText={setSalePrice}
               placeholder="Rs"
@@ -417,7 +498,7 @@ export default function AddProduct() {
           {stockType !== 'PACK' ? <Text style={[typography.caption, { color: colors.ink.secondary, textAlign }]}>{t('catalog.addProduct.salePriceHint')}</Text> : null}
 
           <SimpleInput
-            label={`${t('catalog.addProduct.lowStockThresholdOptional')}${stockType === 'AREA' ? ` (${unit}²)` : stockType === 'LENGTH' || stockType === 'LIQUID' ? ` (${unit})` : ''}`}
+            label={`${t('catalog.addProduct.lowStockThresholdOptional')}${stockType === 'AREA' ? ` (${unit}²)` : ['LENGTH', 'LIQUID', 'WEIGHT'].includes(stockType) ? ` (${unit})` : ''}`}
             value={lowStockThreshold}
             onChangeText={setLowStockThreshold}
             placeholder="e.g. 10"

@@ -1,4 +1,4 @@
-const { withAndroidStyles, withAppBuildGradle } = require('expo/config-plugins');
+const { withAndroidStyles, withAppBuildGradle, withGradleProperties } = require('expo/config-plugins');
 
 const DEPRECATED_EDGE_TO_EDGE_ITEMS = new Set([
   'android:statusBarColor',
@@ -24,6 +24,12 @@ function enableOptimizingR8Profile(buildGradle) {
 }
 
 module.exports = function withAndroidReleaseHardening(config) {
+  config = withGradleProperties(config, (modConfig) => {
+    modConfig.modResults = modConfig.modResults.filter(
+      (property) => !(property.type === 'property' && property.key === 'edgeToEdgeEnabled'),
+    );
+    return modConfig;
+  });
   config = withAndroidStyles(config, (modConfig) => {
     removeDeprecatedEdgeToEdgeItems(modConfig.modResults.resources);
     return modConfig;

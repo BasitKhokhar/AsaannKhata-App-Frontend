@@ -37,6 +37,7 @@ function lineDetail(line, t) {
   if (line.stockType === 'AREA') return `${line.width} × ${line.height} ${line.unit} · ${line.quantity} ${t('billing.pieces')}`;
   if (line.stockType === 'LENGTH') return `${line.quantity} ${t('billing.meters')}`;
   if (line.stockType === 'LIQUID') return `${line.quantity} ${line.unit === 'ml' ? t('billing.milliliterShort') : t('billing.literShort')}`;
+  if (line.stockType === 'WEIGHT') return `${line.quantity} ${line.unit === 'g' ? t('billing.grams') : t('billing.kilograms')}`;
   if (line.stockType === 'PACK') return `${lineQuantity(line)} ${line.unit === 'loose' ? t('barcode.loose') : t('receipt.packs')}`;
   return `${line.quantity} ${t('receipt.units')}`;
 }
@@ -54,6 +55,10 @@ function recalculate(line, quantity) {
   if (line.stockType === 'LIQUID') {
     const volumeMl = line.unit === 'liter' ? quantity * 1000 : quantity;
     return { quantity, volumeMl, total: round2(volumeMl * line.pricePerUnit) };
+  }
+  if (line.stockType === 'WEIGHT') {
+    const weightGrams = line.unit === 'kg' ? quantity * 1000 : quantity;
+    return { quantity, weightGrams, total: round2(weightGrams * line.pricePerUnit) };
   }
   return { quantity, total: round2(quantity * line.pricePerUnit) };
 }

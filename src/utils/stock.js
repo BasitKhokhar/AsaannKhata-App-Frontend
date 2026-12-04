@@ -19,6 +19,8 @@ export function formatStockLabel(product) {
       return t('stock.packInStock').replace('{count}', round(stockPacks)).replace('{loose}', round(stockLooseUnits));
     case 'LIQUID':
       return t('stock.liquidInStock').replace('{count}', round((product.stockVolumeMl || 0) / 1000));
+    case 'WEIGHT':
+      return t('stock.weightInStock').replace('{count}', round((product.stockWeightGrams || 0) / 1000));
     default:
       return t('stock.unitsLeft').replace('{count}', round(product.stockQuantity || 0));
   }
@@ -44,6 +46,8 @@ function primaryStockValue(product) {
       return totalPackUnits(product);
     case 'LIQUID':
       return product.stockVolumeMl || 0;
+    case 'WEIGHT':
+      return product.stockWeightGrams || 0;
     default:
       return product.stockQuantity || 0;
   }

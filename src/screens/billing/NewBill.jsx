@@ -34,12 +34,14 @@ function availableUnits(product) {
   if (product.stockType === 'LENGTH') return Math.floor((product.stockLengthCm || 0) / 100);
   if (product.stockType === 'PACK') return Math.floor(product.stockPacks || 0);
   if (product.stockType === 'LIQUID') return (product.stockVolumeMl || 0) / 1000;
+  if (product.stockType === 'WEIGHT') return (product.stockWeightGrams || 0) / 1000;
   return Math.floor(product.stockQuantity || 0);
 }
 
 function displaySalePrice(product, saleUnit = 'default', measurementUnit = 'feet') {
   if (product.stockType === 'PACK' && saleUnit !== 'loose') return product.packSalePrice ?? product.salePrice * (product.packSize || 1);
   if (product.stockType === 'LIQUID' && saleUnit !== 'ml') return product.salePrice * 1000;
+  if (product.stockType === 'WEIGHT' && saleUnit !== 'g') return product.salePrice * 1000;
   if (product.stockType === 'LENGTH') return product.salePrice * 100;
   if (product.stockType === 'AREA') {
     const factor = measurementUnit === 'meter' ? 100 : measurementUnit === 'feet' ? 30.48 : measurementUnit === 'inch' ? 2.54 : 1;
@@ -52,6 +54,7 @@ function displayPriceUnit(product, saleUnit, measurementUnit, t) {
   if (product.stockType === 'AREA') return `${t(`billing.unit.${measurementUnit}`)}²`;
   if (product.stockType === 'LENGTH') return t('billing.meters');
   if (product.stockType === 'LIQUID') return saleUnit === 'ml' ? t('billing.milliliterShort') : t('billing.literShort');
+  if (product.stockType === 'WEIGHT') return saleUnit === 'g' ? t('billing.grams') : t('billing.kilograms');
   return null;
 }
 
@@ -110,7 +113,7 @@ export default function NewBill() {
 
   function openProduct(product) {
     if (isOutOfStock(product)) return;
-    const defaultUnit = product.stockType === 'LIQUID' ? 'liter' : product.barcodeUnit || (product.stockType === 'PACK' && !product.stockPacks ? 'loose' : 'default');
+    const defaultUnit = product.stockType === 'LIQUID' ? 'liter' : product.stockType === 'WEIGHT' ? 'kg' : product.barcodeUnit || (product.stockType === 'PACK' && !product.stockPacks ? 'loose' : 'default');
     const existingIndex = cart.lines.findIndex((line) => line.productId === product.id && (product.stockType !== 'PACK' || line.unit === (defaultUnit === 'loose' ? 'loose' : 'pack')));
     const existingLine = existingIndex >= 0 ? cart.lines[existingIndex] : null;
     const nextUnit = existingLine?.unit || defaultUnit;
@@ -120,8 +123,10 @@ export default function NewBill() {
         ? (nextUnit === 'loose' ? existingLine.looseQuantity : existingLine.packQuantity)
         : product.stockType === 'LIQUID'
           ? (nextUnit === 'liter' ? (existingLine.volumeMl || 0) / 1000 : existingLine.volumeMl)
+        : product.stockType === 'WEIGHT'
+          ? (nextUnit === 'kg' ? (existingLine.weightGrams || 0) / 1000 : existingLine.weightGrams)
           : existingLine.quantity
-      : product.stockType === 'LENGTH' ? Math.min(1, product.stockLengthCm / 100) : product.stockType === 'LIQUID' && defaultUnit === 'ml' ? 500 : 1;
+      : product.stockType === 'LENGTH' ? Math.min(1, product.stockLengthCm / 100) : product.stockType === 'LIQUID' && defaultUnit === 'ml' ? 500 : product.stockType === 'WEIGHT' && defaultUnit === 'g' ? 500 : 1;
     setSelectedCartLineIndex(existingIndex >= 0 ? existingIndex : null);
     setSaleUnit(nextUnit);
     setMeasurementUnit(nextMeasurementUnit);
@@ -142,6 +147,7 @@ export default function NewBill() {
     }
     if (selected.stockType === 'LENGTH') return entered / 100;
     if (selected.stockType === 'LIQUID' && saleUnit === 'liter') return entered / 1000;
+    if (selected.stockType === 'WEIGHT' && saleUnit === 'kg') return entered / 1000;
     return entered;
   }
 
@@ -276,6 +282,14 @@ export default function NewBill() {
                 </View>
                 <TextField label={t('billing.volume')} value={String(quantity)} keyboardType="decimal-pad" onChangeText={setQuantity} />
               </View> : null}
+              {selected.stockType === 'WEIGHT' ? <View style={{ gap: spacing.sm }}>
+                <Text style={[typography.label, { color: colors.ink.secondary, textAlign: align }]}>{t('billing.weightUnit')}</Text>
+                <View style={{ flexDirection: direction, gap: spacing.sm }}>
+                  <Chip label={t('billing.kilograms')} selected={saleUnit === 'kg'} onPress={() => { setSaleUnit('kg'); setQuantity(1); setSalePrice(String(displaySalePrice(selected, 'kg', measurementUnit))); }} />
+                  <Chip label={t('billing.grams')} selected={saleUnit === 'g'} onPress={() => { setSaleUnit('g'); setQuantity(500); setSalePrice(String(displaySalePrice(selected, 'g', measurementUnit))); }} />
+                </View>
+                <TextField label={t('billing.weight')} value={String(quantity)} keyboardType="decimal-pad" onChangeText={setQuantity} style={{ marginTop: 4 }} />
+              </View> : null}
               {selected.stockType === 'AREA' ? <View style={{ gap: spacing.sm }}>
                 <Text style={[typography.label, { color: colors.ink.secondary, textAlign: align }]}>{t('billing.measurementUnit')}</Text>
                 <View style={{ flexDirection: direction, flexWrap: 'wrap', gap: spacing.xs }}>
@@ -289,7 +303,7 @@ export default function NewBill() {
                 <View style={{ flexDirection: direction, justifyContent: 'space-between' }}><Text style={[typography.body, { color: colors.ink.secondary }]}>{t('billing.calculatedArea')}</Text><Text style={[typography.bodyMedium, { color: colors.ink.primary }]}>{Number(width) > 0 && Number(height) > 0 ? `${Number((Number(width) * Number(height) * Number(quantity || 0)).toFixed(3))} ${t(`billing.unit.${measurementUnit}`)}²` : '—'}</Text></View>
               </View> : null}
               {selected.stockType === 'LENGTH' ? <TextField label={t('billing.meters')} value={String(quantity)} keyboardType="decimal-pad" onChangeText={setQuantity} /> : null}
-              {selected.stockType !== 'LENGTH' && selected.stockType !== 'LIQUID' ? <View style={{ flexDirection: direction, alignItems: 'center', justifyContent: 'center', gap: spacing.lg }}>
+              {selected.stockType !== 'LENGTH' && selected.stockType !== 'LIQUID' && selected.stockType !== 'WEIGHT' ? <View style={{ flexDirection: direction, alignItems: 'center', justifyContent: 'center', gap: spacing.lg }}>
                 <QuantityButton icon={Minus} onPress={() => setQuantity((value) => Math.max(1, value - 1))} colors={colors} radii={radii} />
                 <View style={{ minWidth: 72, alignItems: 'center' }}><Text style={[typography.h1, { color: colors.ink.primary }]}>{quantity}</Text><Text style={[typography.caption, { color: colors.ink.secondary }]}>{selected.stockType === 'AREA' ? t('billing.pieces') : saleUnit === 'loose' ? t('barcode.loose') : t('billing.quantity')}</Text></View>
                 <QuantityButton icon={Plus} onPress={() => setQuantity((value) => selected.stockType === 'AREA' ? Number(value) + 1 : Math.max(value, Math.min(saleUnit === 'loose' && selected.stockType === 'PACK' ? totalPackUnits(selected) : saleUnit === 'loose' ? selected.stockLooseUnits : availableUnits(selected), Number(value) + 1)))} colors={colors} radii={radii} />

@@ -4,7 +4,7 @@ import { productRepository } from '../db/repositories/productRepository';
 import { stockRepository } from '../db/repositories/stockRepository';
 import { expoDb } from '../db/client';
 import { useShopStore } from '../store/shopStore';
-import { convertToCm, calculateAreaCm2, getAreaConversionFactor, getLengthConversionFactor, convertToMl, getVolumeConversionFactor } from '../utils/unitConverter';
+import { convertToCm, calculateAreaCm2, getAreaConversionFactor, getLengthConversionFactor, convertToMl, getVolumeConversionFactor, convertToGrams, getWeightConversionFactor } from '../utils/unitConverter';
 import { normalizePackStock, splitPackUnits, totalPackUnits } from '../utils/packStock';
 
 // Mirrors Backend/controllers/productsController.js's createProduct exactly —
@@ -18,7 +18,8 @@ export function normalizeProductFields(raw) {
   const threshold = raw.lowStockThreshold == null ? null : Number(raw.lowStockThreshold);
   const thresholdFactor = stockType === 'AREA' ? getAreaConversionFactor(raw.unit)
     : stockType === 'LENGTH' ? getLengthConversionFactor(raw.unit)
-      : stockType === 'LIQUID' ? getVolumeConversionFactor(raw.unit) : 1;
+      : stockType === 'LIQUID' ? getVolumeConversionFactor(raw.unit)
+        : stockType === 'WEIGHT' ? getWeightConversionFactor(raw.unit) : 1;
   const data = {
     name: raw.name.trim(),
     barcode: raw.barcode,
@@ -62,6 +63,13 @@ export function normalizeProductFields(raw) {
     if (volumeFactor > 1) {
       data.purchasePrice = purchasePrice / volumeFactor;
       data.salePrice = salePrice / volumeFactor;
+    }
+  } else if (stockType === 'WEIGHT') {
+    const weightFactor = getWeightConversionFactor(raw.unit);
+    data.stockWeightGrams = convertToGrams(parseFloat(raw.quantity) || 0, raw.unit);
+    if (weightFactor > 1) {
+      data.purchasePrice = purchasePrice / weightFactor;
+      data.salePrice = salePrice / weightFactor;
     }
   } else {
     data.stockQuantity = parseFloat(raw.quantity) || 0;
@@ -205,6 +213,8 @@ function initialStockQuantityFor(product) {
       return totalPackUnits(product);
     case 'LIQUID':
       return product.stockVolumeMl || 0;
+    case 'WEIGHT':
+      return product.stockWeightGrams || 0;
     default:
       return product.stockQuantity || 0;
   }
@@ -220,6 +230,8 @@ function patchForStockType(product, signedQty) {
       return splitPackUnits(totalPackUnits(product) + signedQty * Math.max(1, Number(product.packSize) || 1), product.packSize);
     case 'LIQUID':
       return { stockVolumeMl: Math.max(0, (product.stockVolumeMl || 0) + signedQty) };
+    case 'WEIGHT':
+      return { stockWeightGrams: Math.max(0, (product.stockWeightGrams || 0) + signedQty) };
     default:
       return { stockQuantity: Math.max(0, (product.stockQuantity || 0) + signedQty) };
   }

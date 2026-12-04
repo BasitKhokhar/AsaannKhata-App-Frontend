@@ -13,8 +13,12 @@ import m0009 from './0009_dynamic_shop_entitlements.sql';
 import m0010 from './0010_staff_book.sql';
 import m0011 from './0011_staff_payroll.sql';
 import m0012 from './0012_shop_edit_sync.sql';
+import m0013 from './0013_weight_stock.sql';
+import m0014 from './0014_stock_mode_tutorial_images.sql';
+import m0015 from './0015_stock_mode_tutorial_image_order.sql';
+import m0016 from './0016_stock_mode_tutorial_remote_version.sql';
 
 export default {
   journal,
-  migrations: { m0000, m0001, m0002, m0003, m0004, m0005, m0006, m0007, m0008, m0009, m0010, m0011, m0012 },
+  migrations: { m0000, m0001, m0002, m0003, m0004, m0005, m0006, m0007, m0008, m0009, m0010, m0011, m0012, m0013, m0014, m0015, m0016 },
 };

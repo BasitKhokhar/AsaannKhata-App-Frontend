@@ -1,0 +1,218 @@
+diff --git a/prisma/schema.prisma b/prisma/schema.prisma
+index 1111111..2222222 100644
+--- a/prisma/schema.prisma
++++ b/prisma/schema.prisma
+@@ -18,6 +18,7 @@ enum StockType {
+   PACK
+   LIQUID
++  WEIGHT
+ }
+@@ -242,6 +243,9 @@ model Product {
+   // -------- Liquid mode (stored in millilitres) --------
+   stockVolumeMl Float @default(0)
+ 
++  // -------- Weight mode (stored in grams) --------
++  stockWeightGrams Float @default(0)
++
+   // -------- Pack mode (box of N units) --------
+@@ -349,6 +353,9 @@ model BillItem {
+   // -------- Liquid mode --------
+   volumeMl Float?
+ 
++  // -------- Weight mode --------
++  weightGrams Float?
++
+   // -------- Pricing --------
+diff --git a/utils/unitConverter.js b/utils/unitConverter.js
+index 1111111..2222222 100644
+--- a/utils/unitConverter.js
++++ b/utils/unitConverter.js
+@@ -37,6 +37,14 @@ function getVolumeConversionFactor(unit) {
+   return unit === 'liter' || unit === 'litre' ? 1000 : 1;
+ }
+ 
++function convertToGrams(value, unit) {
++  return unit === 'kg' || unit === 'kilogram' || unit === 'kilograms' ? value * 1000 : value;
++}
++
++function getWeightConversionFactor(unit) {
++  return unit === 'kg' || unit === 'kilogram' || unit === 'kilograms' ? 1000 : 1;
++}
++
+ module.exports = {
+@@ -47,5 +55,7 @@ module.exports = {
+   convertToMl,
+   getVolumeConversionFactor,
++  convertToGrams,
++  getWeightConversionFactor,
+ };
+diff --git a/utils/stockType.js b/utils/stockType.js
+index 1111111..2222222 100644
+--- a/utils/stockType.js
++++ b/utils/stockType.js
+@@ -16,6 +16,10 @@ const STOCK_TYPE_ALIASES = {
+     litre: 'LIQUID',
+     liter: 'LIQUID',
++    weight: 'WEIGHT',
++    weightbased: 'WEIGHT',
++    kg: 'WEIGHT',
++    kilogram: 'WEIGHT',
+ };
+diff --git a/services/billStockService.js b/services/billStockService.js
+index 1111111..2222222 100644
+--- a/services/billStockService.js
++++ b/services/billStockService.js
+@@ -46,6 +46,12 @@ async function applyBillItemStock(tx, product, item, direction) {
+             quantityForLog = volumeMl;
+             break;
+         }
++        case 'WEIGHT': {
++            const weightGrams = parseFloat(item.weightGrams) || 0;
++            updateData.stockWeightGrams = { [sign]: weightGrams };
++            quantityForLog = weightGrams;
++            break;
++        }
+         default: { // QUANTITY
+diff --git a/controllers/stockController.js b/controllers/stockController.js
+index 1111111..2222222 100644
+--- a/controllers/stockController.js
++++ b/controllers/stockController.js
+@@ -39,7 +39,8 @@ exports.addStockLog = async (req, res) => {
+                 const field = product.stockType === 'AREA' ? 'stockAreaCm2'
+                     : product.stockType === 'LENGTH' ? 'stockLengthCm'
+-                        : product.stockType === 'LIQUID' ? 'stockVolumeMl' : 'stockQuantity';
++                        : product.stockType === 'LIQUID' ? 'stockVolumeMl'
++                            : product.stockType === 'WEIGHT' ? 'stockWeightGrams' : 'stockQuantity';
+                 updateData = { [field]: { [type === 'IN' ? 'increment' : 'decrement']: parseFloat(quantity) } };
+diff --git a/controllers/productsController.js b/controllers/productsController.js
+index 1111111..2222222 100644
+--- a/controllers/productsController.js
++++ b/controllers/productsController.js
+@@ -1,3 +1,3 @@
+ const { barcodeFields, syncProductBarcodes } = require('../services/productBarcodes');
+ const prisma = require('../prisma/client');
+-const { convertToCm, calculateAreaCm2, getAreaConversionFactor, getLengthConversionFactor, convertToMl, getVolumeConversionFactor } = require('../utils/unitConverter');
++const { convertToCm, calculateAreaCm2, getAreaConversionFactor, getLengthConversionFactor, convertToMl, getVolumeConversionFactor, convertToGrams, getWeightConversionFactor } = require('../utils/unitConverter');
+@@ -96,6 +96,13 @@ exports.createProduct = async (req, res) => {
+                 }
++            } else if (normalizedType === 'WEIGHT') {
++                const weightFactor = getWeightConversionFactor(unit);
++                data.stockWeightGrams = convertToGrams(parseFloat(quantity) || 0, unit);
++                if (weightFactor > 1) {
++                    data.purchasePrice /= weightFactor;
++                    data.salePrice /= weightFactor;
++                    if (data.lowStockThreshold != null) data.lowStockThreshold *= weightFactor;
++                }
+             } else {
+                 data.stockQuantity = parseFloat(quantity) || 0;
+@@ -111,6 +118,8 @@ exports.createProduct = async (req, res) => {
+                     : normalizedType === 'LIQUID'
+                         ? convertToMl(parseFloat(quantity) || 0, unit)
++                    : normalizedType === 'WEIGHT'
++                        ? convertToGrams(parseFloat(quantity) || 0, unit)
+                     : parseFloat(quantity) || 0;
+@@ -326,6 +335,20 @@ exports.updateProduct = async (req, res) => {
+                     stockLogDirection = diff;
+                 }
++            } else if (currentType === 'WEIGHT') {
++                const weightFactor = getWeightConversionFactor(unit || 'g');
++                if (purchasePrice !== undefined) updateData.purchasePrice = parseFloat(purchasePrice) / weightFactor;
++                if (salePrice !== undefined) updateData.salePrice = parseFloat(salePrice) / weightFactor;
++                if (lowStockThreshold !== undefined) updateData.lowStockThreshold = lowStockThreshold === '' ? null : parseFloat(lowStockThreshold) * weightFactor;
++                if (quantity !== undefined) {
++                    const newWeightGrams = convertToGrams(parseFloat(quantity), unit || 'g');
++                    updateData.stockWeightGrams = newWeightGrams;
++                    const diff = newWeightGrams - existingProduct.stockWeightGrams;
++                    stockLogQty = Math.abs(diff);
++                    stockLogDirection = diff;
++                }
+             } else {
+                 if (quantity !== undefined) {
+diff --git a/services/syncService.js b/services/syncService.js
+index 1111111..2222222 100644
+--- a/services/syncService.js
++++ b/services/syncService.js
+@@ -256,6 +256,7 @@
+             if (p.stockLengthCm !== undefined) data.stockLengthCm = p.stockLengthCm;
+             if (p.stockVolumeMl !== undefined) data.stockVolumeMl = p.stockVolumeMl;
++            if (p.stockWeightGrams !== undefined) data.stockWeightGrams = p.stockWeightGrams;
+             if (p.stockPacks !== undefined) data.stockPacks = p.stockPacks;
+@@ -393,6 +394,7 @@
+                             lengthCm: item.lengthCm ?? null,
+                             volumeMl: item.volumeMl ?? null,
++                            weightGrams: item.weightGrams ?? null,
+                             pricePerUnit: parseFloat(item.pricePerUnit) || 0,
+@@ -405,6 +407,8 @@
+                                 ? (parseFloat(item.packQuantity) || 0) * (product.packSize || 1) + (parseFloat(item.looseQuantity) || 0)
+                                 : item.stockType === 'LIQUID'
+                                     ? parseFloat(item.volumeMl) || 0
++                                : item.stockType === 'WEIGHT'
++                                    ? parseFloat(item.weightGrams) || 0
+                                 : parseFloat(item.quantity) || 0;
+diff --git a/controllers/billingControllers.js b/controllers/billingControllers.js
+index 1111111..2222222 100644
+--- a/controllers/billingControllers.js
++++ b/controllers/billingControllers.js
+@@ -65,14 +65,15 @@
+                         lengthCm: parseFloat(item.lengthCm) || null,
+                         volumeMl: parseFloat(item.volumeMl) || null,
++                        weightGrams: parseFloat(item.weightGrams) || null,
+                         pricePerUnit: parseFloat(item.pricePerUnit) || 0,
+@@ -247,14 +248,15 @@
+                         lengthCm: parseFloat(item.lengthCm) || null,
+                         volumeMl: parseFloat(item.volumeMl) || null,
++                        weightGrams: parseFloat(item.weightGrams) || null,
+                         pricePerUnit: parseFloat(item.pricePerUnit) || 0,
+diff --git a/controllers/DashboardController.js b/controllers/DashboardController.js
+index 1111111..2222222 100644
+--- a/controllers/DashboardController.js
++++ b/controllers/DashboardController.js
+@@ -15,6 +15,8 @@ function stockUnitsFor(product) {
+             return product.stockVolumeMl || 0;
++        case 'WEIGHT':
++            return product.stockWeightGrams || 0;
+         default:
+@@ -29,6 +31,8 @@ function billItemUnitsFor(item) {
+             return item.volumeMl || 0;
++        case 'WEIGHT':
++            return item.weightGrams || 0;
+         default:
+diff --git a/services/analyticsService.js b/services/analyticsService.js
+index 1111111..2222222 100644
+--- a/services/analyticsService.js
++++ b/services/analyticsService.js
+@@ -19,6 +19,8 @@ function billItemProfit(item) {
+         factor = item.volumeMl || 0;
++    } else if (item.stockType === 'WEIGHT') {
++        factor = item.weightGrams || 0;
+     } else {
+@@ -93,8 +95,8 @@ async function getSalesByProduct({ shopId, startDate, endDate, limit = 10 }) {
+             byProduct[key].revenue += item.total || 0;
+             byProduct[key].profit += billItemProfit(item);
+-            byProduct[key].quantitySold += item.quantity || item.packQuantity || item.totalArea || item.lengthCm || item.volumeMl || 0;
++            byProduct[key].quantitySold += item.weightGrams || item.quantity || item.packQuantity || item.totalArea || item.lengthCm || item.volumeMl || 0;
+diff --git a/prisma/migrations/20261204000000_weight_stock/migration.sql b/prisma/migrations/20261204000000_weight_stock/migration.sql
+new file mode 100644
+index 0000000..3333333
+--- /dev/null
++++ b/prisma/migrations/20261204000000_weight_stock/migration.sql
+@@ -0,0 +1,7 @@
++-- Add weight stock to product, bill, and shop-type stock mode enums.
++ALTER TABLE `ShopType` MODIFY `defaultStockType` ENUM('QUANTITY', 'AREA', 'LENGTH', 'PACK', 'LIQUID', 'WEIGHT') NOT NULL DEFAULT 'QUANTITY';
++ALTER TABLE `Product` MODIFY `stockType` ENUM('QUANTITY', 'AREA', 'LENGTH', 'PACK', 'LIQUID', 'WEIGHT') NOT NULL DEFAULT 'QUANTITY';
++ALTER TABLE `BillItem` MODIFY `stockType` ENUM('QUANTITY', 'AREA', 'LENGTH', 'PACK', 'LIQUID', 'WEIGHT') NOT NULL;
++ALTER TABLE `Product` ADD COLUMN `stockWeightGrams` DOUBLE NOT NULL DEFAULT 0;
++ALTER TABLE `BillItem` ADD COLUMN `weightGrams` DOUBLE NULL;
++
+diff --git a/MIGRATIONS.md b/MIGRATIONS.md
+index 1111111..2222222 100644
+--- a/MIGRATIONS.md
++++ b/MIGRATIONS.md
+@@ -92,3 +92,7 @@
+ ## Liquid stock mode (2026-11-15)
+ 
+ Migration `20261115010000_liquid_stock` adds `LIQUID` to the stock enum, stores product volume in millilitres, and records sold volume on bill items. Deploy it and regenerate Prisma Client before releasing the matching mobile client.
++
++## Weight stock mode (2026-12-04)
++
++Migration `20261204000000_weight_stock` adds `WEIGHT` to the stock enums, stores product and bill-line quantities in grams, and leaves unit prices on a per-gram basis. Deploy it and regenerate Prisma Client before releasing the matching mobile client.

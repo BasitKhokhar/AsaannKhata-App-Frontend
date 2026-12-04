@@ -59,7 +59,7 @@ export const products = sqliteTable('products', {
   looseBarcode: text('loose_barcode'),
   imageLocalUri: text('image_local_uri'),
   imageRemoteUrl: text('image_remote_url'),
-  stockType: text('stock_type').notNull().default('QUANTITY'), // QUANTITY | AREA | LENGTH | PACK | LIQUID
+  stockType: text('stock_type').notNull().default('QUANTITY'), // QUANTITY | AREA | LENGTH | PACK | LIQUID | WEIGHT
 
   stockQuantity: real('stock_quantity').notNull().default(0),
 
@@ -72,6 +72,9 @@ export const products = sqliteTable('products', {
 
   // Liquid stock is normalized to millilitres. Prices are stored per mL.
   stockVolumeMl: real('stock_volume_ml').notNull().default(0),
+
+  // Weight stock is normalized to grams. Prices are stored per gram.
+  stockWeightGrams: real('stock_weight_grams').notNull().default(0),
 
   packSize: integer('pack_size'),
   stockPacks: real('stock_packs').notNull().default(0),
@@ -182,6 +185,7 @@ export const billItems = sqliteTable('bill_items', {
   totalArea: real('total_area'),
   lengthCm: real('length_cm'),
   volumeMl: real('volume_ml'),
+  weightGrams: real('weight_grams'),
   pricePerUnit: real('price_per_unit').notNull(),
   total: real('total').notNull(),
   createdAt: text('created_at').notNull(),
@@ -237,6 +241,17 @@ export const coinUsageLog = sqliteTable('coin_usage_log', {
   amount: real('amount').notNull(),
   syncStatus: text('sync_status').notNull().default('pending'),
   createdAt: text('created_at').notNull(),
+});
+
+// Device-local tutorial artwork is keyed by stock mode. CDN URLs and the
+// downloaded file URI are metadata only; image bytes live in the file system.
+export const stockModeTutorialImages = sqliteTable('stock_mode_tutorial_images', {
+  stockType: text('stock_type').primaryKey(),
+  remoteUrl: text('remote_url'),
+  localUri: text('local_uri'),
+  sortOrder: integer('sort_order').notNull().default(0),
+  remoteUpdatedAt: text('remote_updated_at'),
+  updatedAt: text('updated_at').notNull(),
 });
 
 export const staff = sqliteTable('staff', {

@@ -39,6 +39,7 @@ import { initAds, preloadInterstitialAd, preloadRewardedAd } from './src/service
 import { initAnalytics } from './src/services/analyticsService';
 import { initFcm, registerCurrentToken } from './src/services/fcmService';
 import { syncLocalLowStockNotifications } from './src/services/localLowStockNotifications';
+import { syncStockModeTutorialImages } from './src/services/stockModeTutorialImages';
 import { handleInitialNotifeeNotification, subscribeToNotifeeEvents } from './src/services/notifeeService';
 import { useNotificationPrefsStore } from './src/store/notificationPrefsStore';
 import { shopRepository } from './src/db/repositories/shopRepository';
@@ -132,9 +133,16 @@ export default function App() {
   // cloud-sync entitlement.
   useEffect(() => {
     if (!adminId) return undefined;
+    const syncTutorialImages = () => syncStockModeTutorialImages().catch((error) => {
+      if (__DEV__) console.warn('[stock-mode-tutorial-images] sync failed:', error?.message);
+    });
+    syncTutorialImages();
     registerCurrentToken().catch(() => {});
     const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') registerCurrentToken().catch(() => {});
+      if (state === 'active') {
+        registerCurrentToken().catch(() => {});
+        syncTutorialImages();
+      }
     });
     return () => subscription.remove();
   }, [adminId]);

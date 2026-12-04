@@ -24,6 +24,8 @@ function currentStockValue(product) {
       return product.stockPacks || 0;
     case 'LIQUID':
       return product.stockVolumeMl || 0;
+    case 'WEIGHT':
+      return product.stockWeightGrams || 0;
     default:
       return product.stockQuantity || 0;
   }
@@ -53,7 +55,7 @@ export default function StockAdjustment() {
 
   React.useEffect(() => {
     if (!product) return;
-    setUnit(product.stockType === 'AREA' ? 'ft2' : product.stockType === 'LENGTH' ? 'meter' : product.stockType === 'LIQUID' ? 'liter' : product.stockType === 'PACK' ? 'pack' : 'unit');
+    setUnit(product.stockType === 'AREA' ? 'ft2' : product.stockType === 'LENGTH' ? 'meter' : product.stockType === 'LIQUID' ? 'liter' : product.stockType === 'WEIGHT' ? 'kg' : product.stockType === 'PACK' ? 'pack' : 'unit');
   }, [product?.id]);
 
   const qtyNum = parseFloat(quantity) || 0;
@@ -161,6 +163,8 @@ function adjustmentUnits(stockType, t) {
       return [{ key: 'meter', label: t('billing.meters'), factor: 100 }, { key: 'feet', label: t('billing.unit.feet'), factor: 30.48 }, { key: 'cm', label: t('billing.unit.cm'), factor: 1 }];
     case 'LIQUID':
       return [{ key: 'liter', label: t('billing.liters'), factor: 1000 }, { key: 'ml', label: t('billing.milliliters'), factor: 1 }];
+    case 'WEIGHT':
+      return [{ key: 'kg', label: t('billing.kilograms'), factor: 1000 }, { key: 'g', label: t('billing.grams'), factor: 1 }];
     case 'PACK':
       return [{ key: 'pack', label: t('receipt.packs'), factor: 1 }];
     default:

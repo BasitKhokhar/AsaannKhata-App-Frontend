@@ -39,3 +39,11 @@ export function convertToMl(value, unit) {
 export function getVolumeConversionFactor(unit) {
   return unit === 'liter' || unit === 'litre' ? 1000 : 1;
 }
+
+export function convertToGrams(value, unit) {
+  return unit === 'kg' || unit === 'kilogram' || unit === 'kilograms' ? value * 1000 : value;
+}
+
+export function getWeightConversionFactor(unit) {
+  return unit === 'kg' || unit === 'kilogram' || unit === 'kilograms' ? 1000 : 1;
+}

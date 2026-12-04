@@ -32,6 +32,11 @@ export function lineFor(product, amount, unit = 'default', measurements = {}) {
     const pricePerUnit = priceOverride ?? product.salePrice;
     return { ...common, unit, volumeMl, pricePerUnit, total: round2(volumeMl * pricePerUnit) };
   }
+  if (product.stockType === 'WEIGHT') {
+    const weightGrams = unit === 'kg' ? quantity * 1000 : quantity;
+    const pricePerUnit = priceOverride ?? product.salePrice;
+    return { ...common, unit, weightGrams, pricePerUnit, total: round2(weightGrams * pricePerUnit) };
+  }
   const pricePerUnit = priceOverride ?? product.salePrice;
   return { ...common, unit: 'piece', pricePerUnit, total: round2(quantity * pricePerUnit) };
 }
@@ -43,6 +48,7 @@ export function assertCartStock(product, lines, added) {
     : product.stockType === 'LENGTH' ? sum('lengthCm') <= product.stockLengthCm
     : product.stockType === 'PACK' ? sum('packQuantity') * Math.max(1, Number(product.packSize) || 1) + sum('looseQuantity') <= totalPackUnits(product)
     : product.stockType === 'LIQUID' ? sum('volumeMl') <= product.stockVolumeMl
+    : product.stockType === 'WEIGHT' ? sum('weightGrams') <= product.stockWeightGrams
     : sum('quantity') <= product.stockQuantity;
   if (!enough) throw new Error('billing.quantityExceedsStock');
 }
