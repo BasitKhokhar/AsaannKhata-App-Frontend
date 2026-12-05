@@ -113,7 +113,7 @@ export function ManualSyncModal({ visible, onClose, shopIds, cloudEnabled }) {
         }
         useCoinsStore.getState().applyUnlockResult(unlock);
       }
-      let result = await runSync();
+      let result = await runSync({ force: true });
       if (result?.code === 'DEVICE_LIMIT_REACHED') {
         const replaceExisting = await showConfirm({
           title: t('dashboard.syncModal.deviceLimitTitle'),
@@ -123,7 +123,7 @@ export function ManualSyncModal({ visible, onClose, shopIds, cloudEnabled }) {
           isUrgent: true,
         });
         if (!replaceExisting) return;
-        result = await runSync({ replaceExistingDevices: true });
+        result = await runSync({ replaceExistingDevices: true, force: true });
       }
       if (!result?.ok || result?.skipped || result?.reason === 'SYNC_UNLOCK_REQUIRED') {
         showToast(result?.message || t('dashboard.syncModal.failed'), 'danger');
@@ -214,7 +214,7 @@ export function ManualSyncModal({ visible, onClose, shopIds, cloudEnabled }) {
                   {needsUnlock ? <View style={{ flexDirection: direction, justifyContent: 'space-between', alignItems: 'center' }}>
                     <Text style={[typography.bodyMedium, { color: colors.ink.primary, textAlign }]}>{t('dashboard.syncModal.syncCost')}</Text>
                     {usageSnapshotReady && !usageLoading
-                      ? <Text style={[typography.h3, { color: colors.ink.secondary }]}>{syncCoinCost}</Text>
+                      ? <Text style={[typography.h3, { color: colors.ink.secondary }]}>{t('subscription.earnCoins.coinsBadge').replace('{count}', syncCoinCost)}</Text>
                       : <Skeleton width={26} height={18} />}
                   </View> : null}
                   {usageSnapshotReady && !usageLoading && !canStart ? (

@@ -10,7 +10,7 @@ export const palette = {
 };
 
 export const DEFAULT_PRESET = 'emerald';
-export const NATIVE_SPLASH_BACKGROUND = '#064B42';
+export const NATIVE_SPLASH_BACKGROUND = '#F7F9FC';
 export const NATIVE_SPLASH_ACCENT = '#12A66E';
 
 export const themePresets = {

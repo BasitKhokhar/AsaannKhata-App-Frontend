@@ -15,7 +15,6 @@ import { KeyboardAwareScrollView, KeyboardAwareView } from '../../components/ui/
 import { useTheme } from '../../theme';
 import { useAuthStore } from '../../store/authStore';
 import { authApi } from '../../services/authApi';
-import * as secureSession from '../../services/secureSession';
 import { showToast } from '../../store/toastStore';
 import { useT, useIsUrdu } from '../../store/languageStore';
 
@@ -25,7 +24,7 @@ import { useT, useIsUrdu } from '../../store/languageStore';
 export default function Profile() {
   const navigation = useNavigation();
   const { colors, radii, typography, spacing } = useTheme();
-  const { name, email, adminId } = useAuthStore();
+  const { name, email } = useAuthStore();
   const t = useT();
   const isUrdu = useIsUrdu();
   const rowDirection = isUrdu ? 'row-reverse' : 'row';
@@ -37,9 +36,7 @@ export default function Profile() {
 
   const updatePassword = useMutation({
     mutationFn: () => authApi.updatePassword({ currentPassword, newPassword }),
-    onSuccess: async () => {
-      await secureSession.clearSession();
-      useAuthStore.getState().clearSession();
+    onSuccess: () => {
       setCurrentPassword('');
       setNewPassword('');
       setFormError(null);
@@ -92,9 +89,6 @@ export default function Profile() {
               </View>
               <Text style={[typography.h2, { color: colors.ink.primary, textAlign: 'center' }]}>{name || t('settings.profile.defaultName')}</Text>
               <Text style={[typography.body, { color: colors.ink.secondary, textAlign: 'center' }]}>{email || t('settings.profile.noEmail')}</Text>
-              {adminId ? (
-                <Text style={[typography.caption, { color: colors.ink.secondary }]}>{t('settings.profile.accountId').replace('{id}', adminId)}</Text>
-              ) : null}
             </Card>
 
             <View>

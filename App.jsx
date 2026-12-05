@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { AppState, Linking, Platform } from 'react-native';
+import { AppState, Linking, Platform, View } from 'react-native';
+import * as SystemUI from 'expo-system-ui';
 import * as Sharing from 'expo-sharing';
 import * as FileSystem from 'expo-file-system/legacy';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -257,15 +258,27 @@ export default function App() {
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
           <ThemeProvider>
-            <ThemedStatusBar />
-            <RootNavigator />
-            <Toast />
-            <ConfirmDialog />
+            <ThemedAppSurface>
+              <ThemedStatusBar />
+              <RootNavigator />
+              <Toast />
+              <ConfirmDialog />
+            </ThemedAppSurface>
           </ThemeProvider>
         </QueryClientProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
+}
+
+function ThemedAppSurface({ children }) {
+  const { colors } = useTheme();
+
+  useEffect(() => {
+    SystemUI.setBackgroundColorAsync(colors.surface.bg).catch(() => {});
+  }, [colors.surface.bg]);
+
+  return <View style={{ flex: 1, backgroundColor: colors.surface.bg }}>{children}</View>;
 }
 
 function ThemedStatusBar() {

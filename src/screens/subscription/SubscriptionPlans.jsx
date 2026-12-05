@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, Pressable, Linking, Platform, ActivityIndicator } from 'react-native';
+import { View, Text, ScrollView, Pressable, Linking, Platform, ActivityIndicator, Modal } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, Crown, AlertCircle, Settings2, RotateCcw } from 'lucide-react-native';
+import { Check, Crown, AlertCircle, Settings2, RotateCcw, CheckCircle2, Sparkles, X, CalendarDays } from 'lucide-react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Header } from '../../components/ui/Header';
 import { AnimatedScreen } from '../../components/motion/AnimatedScreen';
 import { Card } from '../../components/ui/Card';
@@ -134,6 +135,7 @@ export default function SubscriptionPlans() {
   const [selectedCodes, setSelectedCodes] = useState({});
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(null);
+  const [subscribedPlan, setSubscribedPlan] = useState(null);
   const [now, setNow] = useState(Date.now());
   const t = useT();
   const lang = useLanguageStore((s) => s.lang);
@@ -177,8 +179,8 @@ export default function SubscriptionPlans() {
       }
       await purchasePackage(pkg, adminId);
       storePurchaseCompleted = true;
-      await verifyRevenueCatEntitlement(queryClient, { expectedPlanCode: plan.code });
-      showToast(t('subscription.plans.subscriptionUpdated'), 'success');
+      const confirmedEntitlement = await verifyRevenueCatEntitlement(queryClient, { expectedPlanCode: plan.code });
+      setSubscribedPlan({ plan, entitlement: confirmedEntitlement });
     } catch (err) {
       if (err?.userCancelled) return;
       setMessage({ text: t(storePurchaseCompleted ? 'subscription.plans.verificationPending' : 'subscription.plans.purchaseFailed'),
@@ -362,5 +364,35 @@ export default function SubscriptionPlans() {
         <Text style={[typography.caption, { color: message.tone === 'danger' ? colors.semantic.danger : colors.semantic.warning, flex: 1, textAlign }]}>{message.text}</Text>
       </View> : null}
     </ScrollView>
-  </SafeAreaView></AnimatedScreen>;
+  </SafeAreaView>
+    <Modal visible={!!subscribedPlan} transparent animationType="fade" statusBarTranslucent onRequestClose={() => setSubscribedPlan(null)}>
+      <View style={{ flex: 1, justifyContent: 'center', padding: spacing.lg, backgroundColor: colors.surface.overlay }}>
+        <View style={{ width: '100%', maxWidth: 460, alignSelf: 'center', overflow: 'hidden', borderRadius: radii.xl, backgroundColor: colors.surface.raised, borderWidth: 1, borderColor: colors.surface.border }}>
+          <LinearGradient colors={[colors.brand.primaryDark, colors.brand.primary]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ padding: spacing.xl, alignItems: 'center' }}>
+            <Pressable accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={() => setSubscribedPlan(null)} hitSlop={10} style={{ position: 'absolute', top: spacing.md, right: spacing.md }}>
+              <X size={20} color={colors.ink.onBrand} />
+            </Pressable>
+            <View style={{ width: 76, height: 76, borderRadius: 38, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.ink.onBrand, marginBottom: spacing.md }}>
+              <CheckCircle2 size={48} color={colors.semantic.success} strokeWidth={2.2} />
+            </View>
+            <Sparkles size={20} color={colors.brand.accent} style={{ position: 'absolute', top: 28, left: 42 }} />
+            <Text style={[typography.h1, { color: colors.ink.onBrand, textAlign: 'center' }]}>{t('subscription.plans.subscriptionSuccessTitle')}</Text>
+            <Text style={[typography.body, { color: colors.ink.onBrand, opacity: 0.86, textAlign: 'center', marginTop: spacing.xs }]}>{t('subscription.plans.subscriptionSuccessMessage')}</Text>
+          </LinearGradient>
+          <View style={{ padding: spacing.lg, gap: spacing.md }}>
+            <View style={{ padding: spacing.md, borderRadius: radii.lg, backgroundColor: colors.brand.accentLight, borderWidth: 1, borderColor: colors.brand.accent }}>
+              <Text style={[typography.label, { color: colors.brand.accentDark, textAlign }]}>{t('subscription.plans.subscriptionSuccessActive')}</Text>
+              <Text style={[typography.h2, { color: colors.ink.primary, marginTop: spacing.xs, textAlign }]}>{subscribedPlan?.plan?.name}</Text>
+              {subscribedPlan?.plan?.billingCycle ? <Text style={[typography.body, { color: colors.ink.secondary, marginTop: 2, textAlign }]}>{t(`subscription.plans.cycle.${subscribedPlan.plan.billingCycle}`)}</Text> : null}
+            </View>
+            {subscribedPlan?.entitlement?.expiryDate ? <View style={{ flexDirection: rowDirection, alignItems: 'center', gap: spacing.sm }}>
+              <CalendarDays size={18} color={colors.brand.primary} />
+              <Text style={[typography.caption, { color: colors.ink.secondary, flex: 1, textAlign }]}>{t('subscription.plans.endsOn').replace('{date}', new Date(subscribedPlan.entitlement.expiryDate).toLocaleDateString())}</Text>
+            </View> : null}
+            <Button title={t('subscription.plans.subscriptionSuccessContinue')} onPress={() => setSubscribedPlan(null)} />
+          </View>
+        </View>
+      </View>
+    </Modal>
+  </AnimatedScreen>;
 }

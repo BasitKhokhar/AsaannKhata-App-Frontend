@@ -15,4 +15,8 @@ function set(key, value) {
   }
 }
 
-export const syncMetaRepository = { get, set };
+function remove(key) {
+  db.delete(syncMeta).where(eq(syncMeta.key, key)).run();
+}
+
+export const syncMetaRepository = { get, set, remove };

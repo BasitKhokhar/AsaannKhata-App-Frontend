@@ -20,7 +20,7 @@ function monthLabel(date, locale) {
   return date.toLocaleDateString(locale, { month: 'long', year: 'numeric' });
 }
 
-export function CalendarPicker({ value, onChange, minDate, maxDate, maximumDate = new Date(), rangeStart, rangeEnd }) {
+export function CalendarPicker({ value, onChange, minDate, maxDate, maximumDate, rangeStart, rangeEnd }) {
   const { colors, radii, typography, spacing } = useTheme();
   const isUrdu = useIsUrdu();
   const lang = useLanguageStore((state) => state.lang);

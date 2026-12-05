@@ -2,6 +2,10 @@ import { expoDb } from './client';
 import { clearLocalProductImages } from '../services/productImages';
 import { useCartStore } from '../store/cartStore';
 import { useSyncStore } from '../store/syncStore';
+import { useAuthStore } from '../store/authStore';
+import { syncMetaRepository } from './repositories/syncMetaRepository';
+
+const localDataClearedKey = (adminId) => `localDataCleared:${adminId}`;
 
 // Deliberately keep account/session state, cached shops, the stable device ID,
 // and entitlement cache. Clearing the device row would make the same install
@@ -37,6 +41,12 @@ export function clearAllLocalBusinessData() {
     }
   });
 
+  // Keep this marker outside the cleared business rows. Automatic foreground
+  // sync must not repopulate the device after logout/login; an explicit Sync
+  // Now clears the marker and is the user's opt-in restore action.
+  const adminId = useAuthStore.getState().adminId;
+  if (adminId != null) syncMetaRepository.set(localDataClearedKey(adminId), new Date().toISOString());
+
   useCartStore.getState().reset();
   useSyncStore.getState().resetAfterLocalDataClear();
 
@@ -48,4 +58,6 @@ export function clearAllLocalBusinessData() {
     if (__DEV__) console.warn('Could not clear cached product images:', error.message);
   }
 }
+
+export { localDataClearedKey };
 

@@ -15,6 +15,7 @@ import { hasSyncEntitlement, isFreeEntitlement } from '../utils/entitlements';
 import { useCoinsStore } from '../store/coinsStore';
 
 const sinceKey = (shopId) => `lastSyncSince:${shopId}`;
+const localDataClearedKey = (adminId) => `localDataCleared:${adminId}`;
 
 async function ensureDeviceRegistered(shopId, replaceExisting) {
   const device = deviceRepository.getOrCreate();
@@ -66,9 +67,13 @@ function syncFailure(error) {
   };
 }
 
-export async function runSync({ replaceExistingDevices = false } = {}) {
+export async function runSync({ replaceExistingDevices = false, force = false } = {}) {
   const { accessToken, adminId } = useAuthStore.getState();
   if (!accessToken || !adminId) return { ok: false, code: 'NOT_AUTHENTICATED', message: 'Sign in to sync' };
+  const clearedKey = localDataClearedKey(adminId);
+  if (!force && syncMetaRepository.get(clearedKey)) {
+    return { ok: true, skipped: true, reason: 'LOCAL_DATA_CLEARED' };
+  }
   const syncStore = useSyncStore.getState();
   if (syncStore.isSyncing) return { ok: false, code: 'SYNC_IN_PROGRESS', message: 'Cloud sync is already running' };
   syncStore.syncStarted();
@@ -131,6 +136,9 @@ export async function runSync({ replaceExistingDevices = false } = {}) {
       throw error;
     }
     deviceRepository.markSynced();
+    // Only an explicitly requested successful sync restores cloud data after
+    // a local-data clear. Failed syncs leave the marker in place.
+    if (force) syncMetaRepository.remove(clearedKey);
     const syncedAt = new Date().toISOString();
     syncStore.syncFinished(syncedAt);
     return { ok: true, syncedAt };

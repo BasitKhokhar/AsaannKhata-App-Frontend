@@ -100,13 +100,21 @@ export async function cachePulledProductImages(rows, shopId) {
     const currentFile = product.imageLocalUri ? new File(product.imageLocalUri) : null;
     if (currentFile?.exists && currentFile.size > 0 && currentFile.size <= MAX_PRODUCT_IMAGE_BYTES) continue;
 
-    const imageLocalUri = await cacheRemoteProductImage(row.image, row.id);
-    if (productRepository.setCachedImage(product.id, row.image, imageLocalUri)) {
-      if (product.imageLocalUri && product.imageLocalUri !== imageLocalUri) {
-        deleteLocalProductImage(product.imageLocalUri);
+    // Product photos are optional presentation data. A stale/deleted remote
+    // image (for example, an object-storage 404) must not stop the page from
+    // being applied or prevent the sync cursor from advancing. Keep the
+    // server URL so a later pull can retry if the object becomes available.
+    try {
+      const imageLocalUri = await cacheRemoteProductImage(row.image, row.id);
+      if (productRepository.setCachedImage(product.id, row.image, imageLocalUri)) {
+        if (product.imageLocalUri && product.imageLocalUri !== imageLocalUri) {
+          deleteLocalProductImage(product.imageLocalUri);
+        }
+      } else {
+        deleteLocalProductImage(imageLocalUri);
       }
-    } else {
-      deleteLocalProductImage(imageLocalUri);
+    } catch (error) {
+      if (__DEV__) console.warn(`[product-images] cache failed for product ${row.id}:`, error?.message);
     }
   }
 }

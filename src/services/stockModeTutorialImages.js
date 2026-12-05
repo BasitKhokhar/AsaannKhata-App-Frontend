@@ -31,8 +31,9 @@ function removeCachedFile(uri) {
 }
 
 async function downloadAndStore(entry, previous) {
-  const remoteUrl = typeof entry.imageUrl === 'string' ? entry.imageUrl.trim() : '';
-  if (!/^https:\/\//i.test(remoteUrl)) return;
+  const candidateUrl = entry.imageUrl ?? entry.url ?? entry.image;
+  const remoteUrl = typeof candidateUrl === 'string' ? candidateUrl.trim() : '';
+  if (!/^https:\/\//i.test(remoteUrl)) throw new Error('Tutorial image has no valid HTTPS URL');
 
   const remoteUpdatedAt = entry.updatedAt ? new Date(entry.updatedAt).toISOString() : remoteUrl;
   const previousFile = previous?.localUri ? new File(previous.localUri) : null;
@@ -43,13 +44,15 @@ async function downloadAndStore(entry, previous) {
   if (!response.ok) throw new Error(`Tutorial image request failed (${response.status})`);
   const contentType = response.headers.get('content-type')?.split(';')[0].trim().toLowerCase();
   const extensions = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/avif': 'avif' };
-  if (!extensions[contentType]) throw new Error('Tutorial image URL did not return a supported image');
+  const urlExtension = remoteUrl.split(/[?#]/)[0].match(/\.(jpe?g|png|webp|gif|avif)$/i)?.[1]?.toLowerCase();
+  const extension = extensions[contentType] || (['jpg', 'jpeg', 'png', 'webp', 'gif', 'avif'].includes(urlExtension) ? (urlExtension === 'jpeg' ? 'jpg' : urlExtension) : null);
+  if (!extension || (contentType && contentType.startsWith('text/'))) throw new Error('Tutorial image URL did not return a supported image');
   const contentLength = Number(response.headers.get('content-length'));
   if (Number.isFinite(contentLength) && contentLength > MAX_IMAGE_BYTES) throw new Error('Tutorial image exceeds the 12 MB limit');
   const bytes = new Uint8Array(await response.arrayBuffer());
   if (!bytes.length || bytes.length > MAX_IMAGE_BYTES) throw new Error('Tutorial image exceeds the 12 MB limit');
 
-  const destination = new File(tutorialImageDirectory, `${safeName(entry.stockType, `${remoteUrl}:${remoteUpdatedAt}`)}.${extensions[contentType]}`);
+  const destination = new File(tutorialImageDirectory, `${safeName(entry.stockType, `${remoteUrl}:${remoteUpdatedAt}`)}.${extension}`);
   destination.write(bytes);
   if (!destination.exists || destination.size <= 0) throw new Error('Could not persist stock mode tutorial image');
   stockModeTutorialImageRepository.save({
@@ -65,6 +68,7 @@ async function downloadAndStore(entry, previous) {
 async function syncStockModeTutorialImagesOnce() {
   const { data } = await apiClient.get('/tutorial-images/stock-modes');
   if (!Array.isArray(data?.images)) throw new Error('Invalid stock mode tutorial image response');
+  let hadDownloadFailure = false;
 
   for (const entry of data.images) {
     if (!entry || !VALID_STOCK_TYPES.has(entry.stockType)) continue;
@@ -83,12 +87,13 @@ async function syncStockModeTutorialImagesOnce() {
     try {
       await downloadAndStore(entry, previous);
     } catch (error) {
+      hadDownloadFailure = true;
       if (__DEV__) console.warn(`[stock-mode-tutorial-images] ${entry.stockType} failed:`, error?.message);
     }
   }
 
   await queryClient.invalidateQueries({ queryKey: ['stockModeTutorialImage'] });
-  lastSuccessfulSyncAt = Date.now();
+  if (!hadDownloadFailure) lastSuccessfulSyncAt = Date.now();
   return stockModeTutorialImageRepository.list();
 }
 

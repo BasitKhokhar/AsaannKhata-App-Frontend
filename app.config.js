@@ -76,14 +76,14 @@ module.exports = ({ config }) => ({
       [
         "expo-splash-screen",
         {
-          // Match the restored in-app splash's 96-point badge. The source PNG
-          // is a 1024px transparent canvas; imageWidth controls display size.
-          backgroundColor: "#064B42",
-          image: "./assets/splash-icon.png",
-          imageWidth: 96,
+          // Match the light in-app splash and keep the full brand mark visible
+          // at the same centered display size.
+          backgroundColor: "#F7F9FC",
+          image: "./assets/splash-icon-light.png",
+          imageWidth: 200,
           resizeMode: "contain",
           dark: {
-            backgroundColor: "#064B42",
+            backgroundColor: "#101820",
             image: "./assets/splash-icon.png",
           },
         },

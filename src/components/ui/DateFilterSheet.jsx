@@ -93,7 +93,6 @@ export function DateFilterSheet({ visible, onClose, onSelect, showAllTime = fals
         value={pickerType === 'start' ? startDate : endDate}
         onChange={updateDate}
         minimumDate={pickerType === 'end' ? startDate : undefined}
-        maximumDate={pickerType === 'start' ? endDate : new Date()}
         title={pickerType === 'start' ? t('dateFilter.startDate') : t('dateFilter.endDate')}
       />
     </Sheet>
