@@ -7,6 +7,7 @@ import { GlassMockCard } from '../../../components/motion/GlassMockCard';
 import { AmbientGlow } from '../../../components/motion/AmbientGlow';
 import { StaggerIn } from '../../../components/motion/StaggerIn';
 import { useTheme } from '../../../theme';
+import { useT } from '../../../store/languageStore';
 
 const WRAP_WIDTH = 260;
 
@@ -15,6 +16,7 @@ const WRAP_WIDTH = 260;
 // single static dashed arrow.
 export function SyncDevicesMockup() {
   const { colors, radii, typography, spacing } = useTheme();
+  const t = useT();
 
   return (
     <View style={{ width: WRAP_WIDTH, alignItems: 'center', justifyContent: 'center' }}>
@@ -45,7 +47,7 @@ export function SyncDevicesMockup() {
         }}
       >
         <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: colors.semantic.success }} />
-        <Text style={[typography.label, { color: colors.semantic.success, fontSize: 11 }]}>Synced across devices</Text>
+        <Text style={[typography.label, { color: colors.semantic.success, fontSize: 11 }]}>{t('onboarding.mock.sync')}</Text>
       </StaggerIn>
     </View>
   );

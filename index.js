@@ -29,13 +29,6 @@ if (sentryDsn) {
 registerNotifeeBackgroundEvents();
 
 setBackgroundMessageHandler(getMessaging(), async (remoteMessage) => {
-  console.log('[backend-notifications] FCM received in background/quit state', {
-    source: 'backend-fcm',
-    messageId: remoteMessage?.messageId,
-    title: remoteMessage?.notification?.title,
-    body: remoteMessage?.notification?.body,
-    data: remoteMessage?.data,
-  });
   // Notification payloads are already rendered by Android/iOS in background.
   // Data-only FCM payloads need Notifee to render a visible notification.
   if (!remoteMessage?.notification) await displayFcmNotification(remoteMessage);

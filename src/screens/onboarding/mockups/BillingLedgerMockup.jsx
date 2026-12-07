@@ -6,25 +6,28 @@ import { Shimmer } from '../../../components/motion/Shimmer';
 import { StaggerIn } from '../../../components/motion/StaggerIn';
 import { CountUpText } from '../../../components/motion/CountUpText';
 import { useTheme } from '../../../theme';
+import { useT, useIsUrdu } from '../../../store/languageStore';
 
 const CARD_WIDTH = 250;
 
 const ITEMS = [
-  { name: 'Rice 5kg', qty: 'x2', amount: 900 },
-  { name: 'Sugar 1kg', qty: 'x3', amount: 450 },
-  { name: 'Tea Pack', qty: 'x1', amount: 1050 },
+  { key: 'rice', qty: 'x2', amount: 900 },
+  { key: 'sugar', qty: 'x3', amount: 450 },
+  { key: 'tea', qty: 'x1', amount: 1050 },
 ];
 
 // Slide 3 — billing/khata: a real invoice card with itemized rows, a
 // count-up total, and a "khata" due badge instead of gray skeleton bars.
 export function BillingLedgerMockup() {
   const { colors, radii, typography, spacing } = useTheme();
+  const t = useT();
+  const isUrdu = useIsUrdu();
 
   return (
     <View style={{ width: CARD_WIDTH, alignItems: 'center', justifyContent: 'center' }}>
       <AmbientGlow color={colors.brand.accent} size={CARD_WIDTH - 10} />
       <GlassMockCard width={CARD_WIDTH} glowColor={colors.brand.accent}>
-        <StaggerIn delay={0} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+        <StaggerIn delay={0} style={{ flexDirection: isUrdu ? 'row-reverse' : 'row', alignItems: 'center', gap: spacing.sm }}>
           <View
             style={{
               width: 30,
@@ -38,20 +41,20 @@ export function BillingLedgerMockup() {
             <Text style={[typography.label, { color: colors.ink.inverse }]}>A</Text>
           </View>
           <View>
-            <Text style={[typography.bodyMedium, { color: colors.ink.primary, fontSize: 13 }]}>Ali Traders</Text>
-            <Text style={[typography.caption, { color: colors.ink.secondary, fontSize: 10 }]}>Customer</Text>
+            <Text style={[typography.bodyMedium, { color: colors.ink.primary, fontSize: 13, textAlign: isUrdu ? 'right' : 'left' }]}>Ali Traders</Text>
+            <Text style={[typography.caption, { color: colors.ink.secondary, fontSize: 10, textAlign: isUrdu ? 'right' : 'left' }]}>{t('onboarding.mock.billing.customer')}</Text>
           </View>
         </StaggerIn>
 
         <View style={{ marginTop: spacing.md, gap: spacing.xs }}>
           {ITEMS.map((item, i) => (
             <StaggerIn
-              key={item.name}
+              key={item.key}
               delay={120 + i * 90}
-              style={{ flexDirection: 'row', justifyContent: 'space-between' }}
+              style={{ flexDirection: isUrdu ? 'row-reverse' : 'row', justifyContent: 'space-between' }}
             >
               <Text style={[typography.caption, { color: colors.ink.secondary }]}>
-                {item.name} <Text style={{ color: colors.ink.secondary }}>{item.qty}</Text>
+                {t(`onboarding.mock.billing.${item.key}`)} <Text style={{ color: colors.ink.secondary }}>{item.qty}</Text>
               </Text>
               <Text style={[typography.numeric, { color: colors.ink.primary, fontSize: 12 }]}>Rs {item.amount}</Text>
             </StaggerIn>
@@ -66,12 +69,12 @@ export function BillingLedgerMockup() {
             borderTopWidth: 1,
             borderTopColor: colors.surface.border,
             borderStyle: 'dashed',
-            flexDirection: 'row',
+            flexDirection: isUrdu ? 'row-reverse' : 'row',
             justifyContent: 'space-between',
             alignItems: 'center',
           }}
         >
-          <Text style={[typography.label, { color: colors.ink.primary }]}>Total</Text>
+          <Text style={[typography.label, { color: colors.ink.primary }]}>{t('onboarding.mock.billing.total')}</Text>
           <CountUpText
             toValue={2400}
             prefix="Rs "
@@ -81,9 +84,9 @@ export function BillingLedgerMockup() {
 
         <StaggerIn
           delay={520}
-          style={{ marginTop: spacing.sm, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}
+          style={{ marginTop: spacing.sm, flexDirection: isUrdu ? 'row-reverse' : 'row', justifyContent: 'space-between', alignItems: 'center' }}
         >
-          <Text style={[typography.caption, { color: colors.semantic.success }]}>Paid Rs 1,000</Text>
+          <Text style={[typography.caption, { color: colors.semantic.success }]}>{t('onboarding.mock.billing.paid')} Rs 1,000</Text>
           <View
             style={{
               backgroundColor: colors.brand.accent + '26',
@@ -92,7 +95,7 @@ export function BillingLedgerMockup() {
               paddingVertical: 3,
             }}
           >
-            <Text style={[typography.label, { color: colors.brand.accentDark, fontSize: 10 }]}>KHATA · Rs 1,400 due</Text>
+            <Text style={[typography.label, { color: colors.brand.accentDark, fontSize: 10 }]}>{t('onboarding.mock.billing.due')} · Rs 1,400</Text>
           </View>
         </StaggerIn>
 

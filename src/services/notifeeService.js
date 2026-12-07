@@ -38,7 +38,6 @@ export async function displayFcmNotification(remoteMessage) {
     android: { channelId: BACKEND_CHANNEL_ID, pressAction: { id: 'default' }, smallIcon: 'ic_launcher' },
     ios: { foregroundPresentationOptions: { alert: true, badge: true, sound: true } },
   });
-  console.log('[backend-notifications] Notifee displayed FCM notification', { source: 'backend-fcm', notificationId: id, title, body, data });
   return id;
 }
 
@@ -63,7 +62,6 @@ export function createDailyTrigger(hour, minute) {
 export function subscribeToNotifeeEvents(onPress) {
   return notifee.onForegroundEvent(({ type, detail }) => {
     if (type === EventType.PRESS || type === EventType.ACTION_PRESS) {
-      console.log('[backend-notifications] Notifee notification pressed', { source: detail.notification?.data?.source || 'unknown', notificationId: detail.notification?.id, data: detail.notification?.data });
       onPress?.(detail.notification?.data || {});
     }
   });
@@ -72,12 +70,9 @@ export function subscribeToNotifeeEvents(onPress) {
 export async function handleInitialNotifeeNotification(onPress) {
   const initial = await notifee.getInitialNotification();
   if (!initial?.notification) return;
-  console.log('[backend-notifications] Notifee opened app from notification', { source: initial.notification.data?.source || 'unknown', notificationId: initial.notification.id, data: initial.notification.data });
   onPress?.(initial.notification.data || {});
 }
 
 export function registerNotifeeBackgroundEvents() {
-  notifee.onBackgroundEvent(async ({ type, detail }) => {
-    console.log('[backend-notifications] Notifee background event', { source: detail.notification?.data?.source || 'unknown', type, notificationId: detail.notification?.id, data: detail.notification?.data });
-  });
+  notifee.onBackgroundEvent(async () => {});
 }

@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-// Ephemeral cross-step state for the 3-step registration wizard — not
+// Ephemeral cross-step state for the 2-step registration wizard — not
 // persisted, cleared on submit/unmount (same category of state as cartStore).
 export const useRegisterStore = create((set) => ({
   name: '',
@@ -13,6 +13,7 @@ export const useRegisterStore = create((set) => ({
   shopAddress: '',
   shopPhone: '',
   shopTypeCode: '',
+  themePreset: null,
   logoAsset: null,
 
   planCode: 'FREE_TRIAL',
@@ -30,6 +31,7 @@ export const useRegisterStore = create((set) => ({
       shopAddress: '',
       shopPhone: '',
       shopTypeCode: '',
+      themePreset: null,
       logoAsset: null,
       planCode: 'FREE_TRIAL',
       agreedToTerms: false,

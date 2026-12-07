@@ -29,14 +29,12 @@ async function performSync({ shopId, enabled }) {
     if (!lowStockIds.has(productId)) {
       await notifee.cancelTriggerNotification(notificationId);
       delete shopSchedule[productId];
-      console.log('[local-notifications] cancelled', { shopId, productId, notificationId });
     }
   }
 
   if (enabled) {
     const granted = await requestNotifeePermission();
     if (!granted) {
-      console.warn('[local-notifications] permission-denied', { source: 'frontend-local', shopId });
       return { scheduled: 0, skipped: 'permission-denied' };
     }
     for (const product of lowStock) {
@@ -49,7 +47,6 @@ async function performSync({ shopId, enabled }) {
         ios: { foregroundPresentationOptions: { alert: true, badge: true, sound: true } },
       }, createDailyTrigger(DAILY_HOUR, DAILY_MINUTE));
       shopSchedule[product.id] = notificationId;
-      console.log('[local-notifications] scheduled', { source: 'frontend-local', kind: 'low-stock', shopId, productId: product.id, productName: product.name, notificationId, dailyAt: '09:00' });
     }
   }
 

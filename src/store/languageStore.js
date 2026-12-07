@@ -49,7 +49,9 @@ export const useLanguageStore = create(
   persist(
     (set, get) => ({
       lang: 'en', // 'en' | 'ur' | 'hi'
-      setLang: (code) => set({ lang: dictionaries[code] ? code : 'en' }),
+      hasChosenLanguage: false,
+      setLang: (code) => set({ lang: dictionaries[code] ? code : 'en', hasChosenLanguage: true }),
+      confirmLanguage: () => set({ hasChosenLanguage: true }),
       t: (key) => {
         const { lang } = get();
         return translate(dictionaries[lang], key);

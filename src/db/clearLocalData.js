@@ -55,7 +55,7 @@ export function clearAllLocalBusinessData() {
   try {
     clearLocalProductImages();
   } catch (error) {
-    if (__DEV__) console.warn('Could not clear cached product images:', error.message);
+    if (__DEV__) console.warn('Could not clear cached product images');
   }
 }
 

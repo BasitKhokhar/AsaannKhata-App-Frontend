@@ -11,8 +11,9 @@ import { logScreenView } from '../services/analyticsService';
 import { useTheme } from '../theme';
 
 const LAUNCH_SPLASH_MS = 2000;
-const FRAME = 196;
-const LOGO_SIZE = 184;
+// Match the image width configured for the native splash in app.config.js.
+const FRAME = 168;
+const LOGO_SIZE = 168;
 const PROGRESS_WIDTH = 116;
 
 function LaunchLogoSplash() {
@@ -23,7 +24,9 @@ function LaunchLogoSplash() {
   }, [progress]);
   return <View style={styles.splash}>
     <View style={styles.frame}>
-      <Image source={require('../../assets/splash-icon.png')} style={styles.logo} resizeMode="contain" accessibilityLabel="Asaan Dukaan" />
+      <View style={styles.logoClip}>
+        <Image source={require('../../assets/splash-icon-light.png')} style={styles.logo} resizeMode="contain" fadeDuration={0} accessibilityLabel="Asaan Dukaan" />
+      </View>
       <View style={styles.progressTrack}>
         <Animated.View style={[styles.progressFill, useProgressStyle(progress)]} />
       </View>
@@ -103,8 +106,9 @@ const styles = StyleSheet.create({
     borderRadius: 40,
     backgroundColor: '#FFFFFF',
   },
-  logo: { width: LOGO_SIZE, height: LOGO_SIZE, zIndex: 1 },
-  progressTrack: { position: 'absolute', bottom: -28, left: (FRAME - PROGRESS_WIDTH) / 2, width: PROGRESS_WIDTH, height: 3, borderRadius: 2, overflow: 'hidden', backgroundColor: 'rgba(18,166,110,0.16)' },
+  logoClip: { width: LOGO_SIZE, height: LOGO_SIZE, borderRadius: 40, overflow: 'hidden' },
+  logo: { width: '100%', height: '100%' },
+  progressTrack: { position: 'absolute', bottom: -28, left: (FRAME - PROGRESS_WIDTH) / 2, width: PROGRESS_WIDTH, height: 5, borderRadius: 3, overflow: 'hidden', backgroundColor: 'rgba(18,166,110,0.2)' },
   progressFill: { height: '100%', backgroundColor: '#12A66E' },
-  credit: { position: 'absolute', bottom: 30, fontSize: 12, letterSpacing: 0.4 },
+  credit: { position: 'absolute', bottom: 30, fontSize: 12, fontWeight: '700', letterSpacing: 0.4 },
 });

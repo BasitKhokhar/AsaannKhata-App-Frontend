@@ -21,9 +21,6 @@ apiClient.interceptors.request.use((config) => {
   if (activeShopId && !config.headers['X-Shop-Id']) {
     config.headers['X-Shop-Id'] = String(activeShopId);
   }
-  if (__DEV__) {
-    console.log('[API Request]', config.method?.toUpperCase(), config.url, config.params || '');
-  }
   return config;
 });
 
@@ -43,18 +40,11 @@ async function refreshAccessToken() {
 
 apiClient.interceptors.response.use(
   (response) => {
-    if (__DEV__) {
-      console.log('[API Response]', response.config.method?.toUpperCase(), response.config.url, response.status, response.data);
-    }
     return response;
   },
   async (error) => {
     const originalRequest = error.config;
     const status = error.response?.status;
-
-    if (__DEV__) {
-      console.log('[API Error]', originalRequest?.method?.toUpperCase(), originalRequest?.url, status || 'NETWORK_ERROR', error.response?.data || error.message);
-    }
 
     if (status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;

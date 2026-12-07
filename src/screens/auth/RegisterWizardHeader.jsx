@@ -6,7 +6,7 @@ import { IconButton } from '../../components/ui/IconButton';
 import { useTheme } from '../../theme';
 import { useT, useIsUrdu } from '../../store/languageStore';
 
-const STEP_LABEL_KEYS = ['auth.register.stepBusinessType', 'auth.register.stepFirstShop', 'auth.register.stepYourAccount'];
+const STEP_LABEL_KEYS = ['auth.register.stepBusinessType', 'auth.register.stepShopAndAccount'];
 
 export function RegisterWizardHeader({ step }) {
   const navigation = useNavigation();
@@ -31,7 +31,7 @@ export function RegisterWizardHeader({ step }) {
       </View>
 
       <View style={{ flexDirection: rowDirection, gap: spacing.xs, marginTop: spacing.lg }}>
-        {[0, 1, 2].map((i) => (
+        {[0, 1].map((i) => (
           <View
             key={i}
             style={{

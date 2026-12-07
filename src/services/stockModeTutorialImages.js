@@ -88,7 +88,7 @@ async function syncStockModeTutorialImagesOnce() {
       await downloadAndStore(entry, previous);
     } catch (error) {
       hadDownloadFailure = true;
-      if (__DEV__) console.warn(`[stock-mode-tutorial-images] ${entry.stockType} failed:`, error?.message);
+      if (__DEV__) console.warn('[stock-mode-tutorial-images] image sync failed');
     }
   }
 

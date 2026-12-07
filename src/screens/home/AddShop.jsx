@@ -12,7 +12,7 @@ import { KeyboardAwareScrollView, KeyboardAwareView } from '../../components/ui/
 import { useTheme } from '../../theme';
 import { useCreateShop, useShops, useUpdateShop } from '../../hooks/useShops';
 import { shopTypesApi } from '../../services/shopTypesApi';
-import { useT, useIsUrdu } from '../../store/languageStore';
+import { useT, useIsUrdu, useLanguageStore } from '../../store/languageStore';
 import { compressShopLogo, deleteShopLogo, persistShopLogo } from '../../services/shopLogoImages';
 
 export default function AddShop() {
@@ -21,6 +21,7 @@ export default function AddShop() {
   const { colors, radii, typography, spacing } = useTheme();
   const t = useT();
   const isUrdu = useIsUrdu();
+  const language = useLanguageStore((s) => s.lang);
   const rowDirection = isUrdu ? 'row-reverse' : 'row';
   const textAlign = isUrdu ? 'right' : 'left';
   const [name, setName] = useState('');
@@ -141,7 +142,7 @@ export default function AddShop() {
                     }}
                   >
                     <Text style={[typography.caption, { color: selected ? colors.brand.primary : colors.ink.secondary, fontWeight: selected ? '700' : '400' }]}>
-                      {type.label}
+                      {(isUrdu && type.labelUrdu) || (language === 'hi' && type.labelHindi) || type.label}
                     </Text>
                   </Pressable>
                 );

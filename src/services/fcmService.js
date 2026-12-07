@@ -30,12 +30,6 @@ async function requestPermission() {
   // prompt (declared in app.config.js's android.permissions); on older
   // Android and iOS it resolves per that platform's own rules.
   const status = await requestMessagingPermission(getMessaging());
-  console.log('[backend-notifications] FCM permission result', {
-    source: 'backend-fcm',
-    platform: Platform.OS,
-    status,
-    granted: status === AuthorizationStatus.AUTHORIZED || status === AuthorizationStatus.PROVISIONAL,
-  });
   return status === AuthorizationStatus.AUTHORIZED || status === AuthorizationStatus.PROVISIONAL;
 }
 
@@ -49,7 +43,6 @@ export async function registerCurrentToken() {
     const device = deviceRepository.getOrCreate();
     const fcmToken = await getToken(getMessaging());
     if (!fcmToken) {
-      console.warn('[backend-notifications] FCM token unavailable', { source: 'backend-fcm', platform: Platform.OS });
       return null;
     }
     await notificationsApi.registerToken({
@@ -58,15 +51,9 @@ export async function registerCurrentToken() {
       deviceName: getDeviceName(),
       platform: Platform.OS,
     });
-    console.log('[backend-notifications] FCM token registered', { source: 'backend-fcm', installationId: device.deviceId, deviceName: getDeviceName() });
     return fcmToken;
   })().catch((err) => {
-    console.warn('[backend-notifications] FCM token registration failed', {
-      message: err?.message,
-      status: err?.response?.status,
-      code: err?.response?.data?.code,
-      serverMessage: err?.response?.data?.message,
-    });
+    if (__DEV__) console.warn('[backend-notifications] FCM token registration failed');
     return null;
   }).finally(() => {
     registrationPromise = null;
@@ -85,7 +72,6 @@ export async function initFcm() {
   try {
     const granted = await requestPermission();
     if (!granted) {
-      console.warn('[backend-notifications] FCM notifications not authorized', { source: 'backend-fcm', platform: Platform.OS });
       return;
     }
 
@@ -93,12 +79,6 @@ export async function initFcm() {
     // before the first FCM message arrives, especially on Android 13+.
     await ensureNotifeeChannels();
     const notifeeGranted = await requestNotifeePermission();
-    console.log('[backend-notifications] Notifee permission result', {
-      source: 'backend-fcm',
-      platform: Platform.OS,
-      granted: notifeeGranted,
-    });
-
     await registerCurrentToken();
 
     unsubscribeTokenRefresh = onTokenRefresh(getMessaging(), async (fcmToken) => {
@@ -115,25 +95,11 @@ export async function initFcm() {
     // Notifee so notification/data-only messages have the same visible
     // behavior in every app state.
     unsubscribeForegroundMessage = onMessage(getMessaging(), async (remoteMessage) => {
-      const title = remoteMessage?.notification?.title;
-      const body = remoteMessage?.notification?.body;
-      console.log('[backend-notifications] FCM received in foreground', {
-        source: 'backend-fcm',
-        messageId: remoteMessage?.messageId,
-        title,
-        body,
-        data: remoteMessage?.data,
-      });
       await displayFcmNotification(remoteMessage);
     });
   } catch (err) {
     // Permission denied, Play Services unavailable, etc. — push is best-effort.
-    console.warn('[backend-notifications] FCM initialization failed', {
-      source: 'backend-fcm',
-      platform: Platform.OS,
-      message: err?.message,
-      code: err?.code,
-    });
+    if (__DEV__) console.warn('[backend-notifications] FCM initialization failed');
   }
 }
 

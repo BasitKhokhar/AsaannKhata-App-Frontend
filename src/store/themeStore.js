@@ -11,11 +11,12 @@ export const useThemeStore = create(
     (set) => ({
       mode: 'system',
       preset: DEFAULT_PRESET,
+      hasSelectedPreset: false,
       shopPresets: {},
       setMode: (mode) => set({ mode: ['system', 'light', 'dark'].includes(mode) ? mode : 'system' }),
       setPreset: (preset, scope) => set((state) => {
         if (!isThemePreset(preset)) return state;
-        if (!scope) return { preset };
+        if (!scope) return { preset, hasSelectedPreset: true };
         return { shopPresets: { ...state.shopPresets, [scope]: preset } };
       }),
       clearPreset: (scope) => set((state) => {

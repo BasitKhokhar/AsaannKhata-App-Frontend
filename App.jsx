@@ -134,8 +134,8 @@ export default function App() {
   // cloud-sync entitlement.
   useEffect(() => {
     if (!adminId) return undefined;
-    const syncTutorialImages = () => syncStockModeTutorialImages().catch((error) => {
-      if (__DEV__) console.warn('[stock-mode-tutorial-images] sync failed:', error?.message);
+    const syncTutorialImages = () => syncStockModeTutorialImages().catch(() => {
+      if (__DEV__) console.warn('[stock-mode-tutorial-images] sync failed');
     });
     syncTutorialImages();
     registerCurrentToken().catch(() => {});
@@ -154,7 +154,7 @@ export default function App() {
     const sync = () => {
       if (!cancelled) {
         syncLocalLowStockNotifications({ shopId: activeShopId, enabled: lowStockAlerts }).catch((error) => {
-          console.warn('[local-notifications] sync:error', { source: 'frontend-local', message: error?.message });
+          if (__DEV__) console.warn('[local-notifications] sync failed');
         });
       }
     };
@@ -179,19 +179,18 @@ export default function App() {
             : data.fileUri;
           await Linking.openURL(uri).catch(() => Sharing.shareAsync(data.fileUri, { mimeType: 'application/pdf', UTI: '.pdf', dialogTitle: data.fileName || 'Open report' }));
         };
-        openFile().catch((error) => console.warn('[report-download] failed to open downloaded PDF', { message: error?.message }));
+        openFile().catch(() => { if (__DEV__) console.warn('[report-download] failed to open PDF'); });
         return;
       }
       const url = data.url || data.link || data.externalUrl || data.deepLink;
       if (typeof url !== 'string' || !/^(https?:|[a-z][a-z\d+.-]*:)/i.test(url)) return;
-      console.log('[backend-notifications] opening notification URL', { source: data.source || 'unknown', url });
-      Linking.openURL(url).catch((error) => {
-        console.warn('[backend-notifications] failed to open notification URL', { url, message: error?.message });
+      Linking.openURL(url).catch(() => {
+        if (__DEV__) console.warn('[backend-notifications] failed to open notification URL');
       });
     };
     const unsubscribe = subscribeToNotifeeEvents(openNotificationTarget);
-    handleInitialNotifeeNotification(openNotificationTarget).catch((error) => {
-      console.warn('[backend-notifications] initial notification read failed', { message: error?.message });
+    handleInitialNotifeeNotification(openNotificationTarget).catch(() => {
+      if (__DEV__) console.warn('[backend-notifications] initial notification read failed');
     });
     return unsubscribe;
   }, []);

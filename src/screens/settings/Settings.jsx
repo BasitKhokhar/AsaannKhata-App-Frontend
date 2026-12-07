@@ -69,7 +69,7 @@ export default function Settings() {
       logoutRevenueCat().catch(() => {});
       clearSession();
     } catch (error) {
-      if (__DEV__) console.warn('Logout failed:', error.message);
+      if (__DEV__) console.warn('Logout failed');
       showToast(t('settings.logoutFailed'), 'danger');
       setIsLoggingOut(false);
     }

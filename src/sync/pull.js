@@ -114,7 +114,7 @@ export async function cachePulledProductImages(rows, shopId) {
         deleteLocalProductImage(imageLocalUri);
       }
     } catch (error) {
-      if (__DEV__) console.warn(`[product-images] cache failed for product ${row.id}:`, error?.message);
+      if (__DEV__) console.warn('[product-images] cache failed');
     }
   }
 }

@@ -9,13 +9,14 @@ import { entitlementRepository } from '../db/repositories/entitlementRepository'
 import { loginRevenueCat } from '../services/revenueCat';
 import { setAnalyticsUserId } from '../services/analyticsService';
 import { useCoinsStore } from '../store/coinsStore';
+import { useThemeStore } from '../store/themeStore';
 import { queryClient } from '../services/queryClient';
 import { isFreeEntitlement } from '../utils/entitlements';
 
 // Shared by both login and register success paths: persist the session,
 // cache shops/entitlement locally so the app has them offline, and hand off
 // to RevenueCat so app_user_id == backend adminId (see services/revenueCat.js).
-async function establishSession(data) {
+async function establishSession(data, initialThemePreset) {
   await useCoinsStore.persist.rehydrate();
   entitlementRepository.clear();
   useCoinsStore.getState().setOwner(data.adminId);
@@ -30,6 +31,11 @@ async function establishSession(data) {
     }
   } else {
     useShopStore.getState().setActiveShopId(null);
+  }
+
+  const registeredShop = data.shops?.[0] || data.shop;
+  if (initialThemePreset && registeredShop?.id) {
+    useThemeStore.getState().setPreset(initialThemePreset, `${data.adminId}:${registeredShop.id}`);
   }
 
   if (data.entitlement) {
@@ -54,7 +60,7 @@ async function establishSession(data) {
     // Non-fatal — RevenueCat may not be configured yet (placeholder keys).
     // The app must keep working fully offline-first regardless.
     // Dev-only log: avoid printing auth/purchase-related error details in production builds.
-    if (__DEV__) console.warn('RevenueCat logIn failed:', err.message);
+    if (__DEV__) console.warn('RevenueCat logIn failed');
   }
 }
 
@@ -67,9 +73,9 @@ export function useLoginMutation() {
 
 export function useRegisterMutation() {
   return useMutation({
-    mutationFn: (payload) => authApi.register(payload),
-    onSuccess: async (data) => {
-      await establishSession(data);
+    mutationFn: ({ themePreset, ...payload }) => authApi.register(payload),
+    onSuccess: async (data, variables) => {
+      await establishSession(data, variables.themePreset);
 
       // Compatibility fallback for an older backend response without the
       // newly activated Free entitlement.
@@ -80,7 +86,7 @@ export function useRegisterMutation() {
         if (isFreeEntitlement(entitlement)) useCoinsStore.getState().refresh().catch(() => {});
       } catch (err) {
         // Dev-only log: avoid printing account/entitlement error details in production builds.
-        if (__DEV__) console.warn('Failed to fetch entitlement after register:', err.message);
+        if (__DEV__) console.warn('Failed to fetch entitlement after register');
       }
     },
   });

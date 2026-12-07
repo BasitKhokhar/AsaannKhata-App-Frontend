@@ -7,14 +7,15 @@ import { Shimmer } from '../../../components/motion/Shimmer';
 import { StaggerIn } from '../../../components/motion/StaggerIn';
 import { CountUpText } from '../../../components/motion/CountUpText';
 import { useTheme } from '../../../theme';
+import { useT, useIsUrdu } from '../../../store/languageStore';
 
 const CARD_WIDTH = 252;
 
 const BUSINESS_TYPES = [
-  { label: 'General Store', highlight: true },
-  { label: 'Pharmacy' },
-  { label: 'Hardware' },
-  { label: 'Boutique' },
+  { key: 'general', highlight: true },
+  { key: 'pharmacy' },
+  { key: 'hardware' },
+  { key: 'boutique' },
 ];
 
 // Slide 1 — "any kind of shop, one app": a business-type switcher card so the
@@ -22,19 +23,21 @@ const BUSINESS_TYPES = [
 // it to establish this is a real working app, not a generic illustration.
 export function BusinessSwitcherMockup() {
   const { colors, radii, typography, spacing } = useTheme();
+  const t = useT();
+  const isUrdu = useIsUrdu();
 
   return (
     <View style={{ width: CARD_WIDTH, alignItems: 'center', justifyContent: 'center' }}>
       <AmbientGlow color={colors.brand.accent} size={CARD_WIDTH - 20} />
       <GlassMockCard width={CARD_WIDTH} glowColor={colors.brand.accent}>
         <Text style={[typography.label, { color: colors.ink.secondary, marginBottom: spacing.sm }]}>
-          CHOOSE YOUR BUSINESS
+          {t('onboarding.mock.business.heading')}
         </Text>
 
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs }}>
+        <View style={{ flexDirection: isUrdu ? 'row-reverse' : 'row', flexWrap: 'wrap', gap: spacing.xs }}>
           {BUSINESS_TYPES.map((biz, i) => (
-            <StaggerIn key={biz.label} delay={i * 90} style={{ width: '48%' }}>
-              <Pill label={biz.label} highlight={biz.highlight} />
+            <StaggerIn key={biz.key} delay={i * 90} style={{ width: '48%' }}>
+              <Pill label={t(`onboarding.mock.business.${biz.key}`)} highlight={biz.highlight} isUrdu={isUrdu} />
             </StaggerIn>
           ))}
         </View>
@@ -46,13 +49,13 @@ export function BusinessSwitcherMockup() {
             borderTopWidth: 1,
             borderTopColor: colors.surface.border,
             borderStyle: 'dashed',
-            flexDirection: 'row',
+            flexDirection: isUrdu ? 'row-reverse' : 'row',
             justifyContent: 'space-between',
             alignItems: 'flex-end',
           }}
         >
           <View>
-            <Text style={[typography.caption, { color: colors.ink.secondary }]}>Today's Sales</Text>
+            <Text style={[typography.caption, { color: colors.ink.secondary }]}>{t('onboarding.mock.business.sales')}</Text>
             <CountUpText
               toValue={12400}
               prefix="Rs "
@@ -77,7 +80,7 @@ export function BusinessSwitcherMockup() {
   );
 }
 
-function Pill({ label, highlight }) {
+function Pill({ label, highlight, isUrdu }) {
   const { colors, radii, typography, spacing } = useTheme();
   const bg = highlight ? colors.brand.accent : colors.brand.primary + '1A';
   // Highlighted pill's background is always the flat brand.accent gold
@@ -93,7 +96,7 @@ function Pill({ label, highlight }) {
       animate={{ scale: highlight ? [1, 1.04, 1] : 1 }}
       transition={{ type: 'timing', duration: 1800, loop: !!highlight }}
       style={{
-        flexDirection: 'row',
+        flexDirection: isUrdu ? 'row-reverse' : 'row',
         alignItems: 'center',
         gap: spacing.xs,
         backgroundColor: bg,

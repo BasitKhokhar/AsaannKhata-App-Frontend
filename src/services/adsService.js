@@ -19,7 +19,7 @@ import { isAdSupportedEntitlement } from '../utils/entitlements';
 // paid-plan gate, a Zustand-persisted store instead of a bare AsyncStorage
 // key for pacing counters).
 
-const INTERSTITIAL_COOLDOWN_MS = 2 * 60 * 1000; // two minutes between eligible interstitials
+const INTERSTITIAL_COOLDOWN_MS = 3 * 60 * 1000; // three minutes between eligible interstitials
 const INTERSTITIAL_WATCHDOG_MS = 15000; // fail open if the SDK never reports that the ad closed
 const INTERSTITIAL_RETRY_DELAY_MS = 5000;
 const MAX_INTERSTITIAL_LOAD_RETRIES = 2;
@@ -150,7 +150,7 @@ export function showInterstitialThenContinue(proceed) {
       try {
         proceed();
       } catch (err) {
-        console.error('[ads] continuation navigation failed', err);
+        if (__DEV__) console.error('[ads] continuation navigation failed');
       }
     };
     setTimeout(run, dismissalDelayMs);

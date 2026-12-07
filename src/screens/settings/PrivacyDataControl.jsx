@@ -48,7 +48,7 @@ export default function PrivacyDataControl() {
         showToast(`${t('settings.profile.dataSaved')} ${fileName}`, 'success');
       }
     } catch (error) {
-      if (__DEV__) console.warn('Data export failed:', error?.message);
+      if (__DEV__) console.warn('Data export failed');
       showToast(t('settings.profile.dataExportFailed'), 'danger');
     } finally {
       setIsExporting(false);

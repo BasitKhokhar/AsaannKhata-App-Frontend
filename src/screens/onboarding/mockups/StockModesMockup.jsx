@@ -6,6 +6,7 @@ import { AmbientGlow } from '../../../components/motion/AmbientGlow';
 import { Shimmer } from '../../../components/motion/Shimmer';
 import { StaggerIn } from '../../../components/motion/StaggerIn';
 import { useTheme } from '../../../theme';
+import { useT, useIsUrdu } from '../../../store/languageStore';
 
 const CARD_WIDTH = 260;
 
@@ -17,9 +18,9 @@ const CYCLE_MODES = [
 ];
 
 const FIXED_ROWS = [
-  { name: 'Ceramic Tile', unit: '42 sq.ft', tone: 'navy' },
-  { name: 'PVC Pipe', unit: '6 m', tone: 'gold' },
-  { name: 'Detergent', unit: '3 packs', tone: 'navy' },
+  { key: 'tile', unit: '42 sq.ft', tone: 'navy' },
+  { key: 'pipe', unit: '6 m', tone: 'gold' },
+  { key: 'detergent', unit: '3 packs', tone: 'navy' },
 ];
 
 // Slide 2 — qty/area/length/pack: one product's badge cycles through every
@@ -27,20 +28,22 @@ const FIXED_ROWS = [
 // different modes side by side, in a real-looking inventory list.
 export function StockModesMockup() {
   const { colors, typography, spacing } = useTheme();
+  const t = useT();
+  const isUrdu = useIsUrdu();
 
   return (
     <View style={{ width: CARD_WIDTH, alignItems: 'center', justifyContent: 'center' }}>
       <AmbientGlow color={colors.brand.primary} size={CARD_WIDTH - 10} />
       <GlassMockCard width={CARD_WIDTH} glowColor={colors.brand.primary}>
-        <Text style={[typography.label, { color: colors.ink.secondary, marginBottom: spacing.sm }]}>INVENTORY</Text>
+        <Text style={[typography.label, { color: colors.ink.secondary, marginBottom: spacing.sm, textAlign: isUrdu ? 'right' : 'left' }]}>{t('onboarding.mock.stock.heading')}</Text>
 
         <StaggerIn delay={0}>
-          <Row name="Basmati Rice" tone="gold" featured />
+          <Row name={t('onboarding.mock.stock.rice')} tone="gold" featured />
         </StaggerIn>
 
         {FIXED_ROWS.map((row, i) => (
-          <StaggerIn key={row.name} delay={(i + 1) * 90} style={{ marginTop: spacing.sm }}>
-            <Row name={row.name} unit={row.unit} tone={row.tone} />
+          <StaggerIn key={row.key} delay={(i + 1) * 90} style={{ marginTop: spacing.sm }}>
+            <Row name={t(`onboarding.mock.stock.${row.key}`)} unit={row.unit} tone={row.tone} />
           </StaggerIn>
         ))}
 
@@ -52,10 +55,11 @@ export function StockModesMockup() {
 
 function Row({ name, unit, tone, featured }) {
   const { colors, typography, spacing } = useTheme();
+  const isUrdu = useIsUrdu();
 
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+    <View style={{ flexDirection: isUrdu ? 'row-reverse' : 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+      <View style={{ flexDirection: isUrdu ? 'row-reverse' : 'row', alignItems: 'center', gap: spacing.sm }}>
         <View
           style={{
             width: 8,
@@ -64,7 +68,7 @@ function Row({ name, unit, tone, featured }) {
             backgroundColor: tone === 'gold' ? colors.brand.accent : colors.brand.primary,
           }}
         />
-        <Text style={[typography.bodyMedium, { color: colors.ink.primary, fontSize: 13 }]}>{name}</Text>
+        <Text style={[typography.bodyMedium, { color: colors.ink.primary, fontSize: 13, textAlign: isUrdu ? 'right' : 'left' }]}>{name}</Text>
       </View>
       {featured ? <CyclingUnitBadge /> : <StaticBadge unit={unit} tone={tone} />}
     </View>

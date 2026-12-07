@@ -12,7 +12,7 @@ import { KeyboardAwareScrollView } from './KeyboardAware';
 // that used to be hand-rolled per-screen (NewBill's product picker,
 // CustomerDetail's payment form) so every sheet in the app opens, closes,
 // and looks the same.
-export function Sheet({ visible, onClose, title, children, footer, scrollable = true, placement = 'bottom', keyboardAware = false, maxHeight = '88%' }) {
+export function Sheet({ visible, onClose, title, children, footer, scrollable = true, placement = 'bottom', keyboardAware = false, height, maxHeight = '88%' }) {
   const { colors, radii, typography, spacing, elevation } = useTheme();
   const insets = useSafeAreaInsets();
   const centered = placement === 'center';
@@ -43,7 +43,7 @@ export function Sheet({ visible, onClose, title, children, footer, scrollable = 
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           style={centered
             ? { width: '100%', maxWidth: 520, height: '80%', maxHeight: '80%', paddingHorizontal: spacing.lg }
-            : { position: 'absolute', left: 0, right: 0, bottom: 0, maxHeight }}
+            : { position: 'absolute', left: 0, right: 0, bottom: 0, height, maxHeight }}
         >
         <View
           style={[
@@ -51,7 +51,7 @@ export function Sheet({ visible, onClose, title, children, footer, scrollable = 
               backgroundColor: colors.surface.card,
               ...(centered
                 ? { flex: 1, borderRadius: radii.xl }
-                : { borderTopLeftRadius: radii.xl, borderTopRightRadius: radii.xl }),
+                : { ...(height ? { flex: 1 } : {}), borderTopLeftRadius: radii.xl, borderTopRightRadius: radii.xl }),
               overflow: 'hidden',
             },
             elevation.xl,
@@ -81,7 +81,7 @@ export function Sheet({ visible, onClose, title, children, footer, scrollable = 
               style={{
                 paddingHorizontal: spacing.lg,
                 paddingTop: spacing.sm,
-                paddingBottom: spacing.sm,
+                paddingBottom: spacing.md,
                 borderTopWidth: 1,
                 borderTopColor: colors.surface.border,
               }}
