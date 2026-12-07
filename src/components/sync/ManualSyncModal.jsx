@@ -36,8 +36,12 @@ export function ManualSyncModal({ visible, onClose, shopIds, cloudEnabled }) {
   const startingRef = useRef(false);
   const shopKey = useMemo(() => shopIds.map(String).sort().join('|'), [shopIds]);
   const unlockActive = !!syncUnlockExpiresAt && Date.parse(syncUnlockExpiresAt) > Date.now();
-  const needsUnlock = !cloudEnabled && !unlockActive;
-  const canStart = !needsUnlock || (usageSnapshotReady && !usageLoading && adCoins >= syncCoinCost);
+  // Free-plan manual sync is a paid action on every user tap. The backend's
+  // unlock window only authorizes the ensuing sync request; it must not hide
+  // the cost or make later manual taps free while that window is still open.
+  const needsUnlock = !cloudEnabled;
+  const hasEnoughCoins = usageSnapshotReady && adCoins >= syncCoinCost;
+  const canStart = !needsUnlock || (usageSnapshotReady && !usageLoading && hasEnoughCoins);
 
   useEffect(() => {
     if (!visible) {
@@ -96,8 +100,7 @@ export function ManualSyncModal({ visible, onClose, shopIds, cloudEnabled }) {
       const coinState = useCoinsStore.getState();
       if (!cloudEnabled) await coinState.refresh();
       const latestCoins = useCoinsStore.getState();
-      const latestUnlockActive = !!latestCoins.syncUnlockExpiresAt && Date.parse(latestCoins.syncUnlockExpiresAt) > Date.now();
-      const latestNeedsUnlock = !cloudEnabled && !latestUnlockActive;
+      const latestNeedsUnlock = !cloudEnabled;
       if (latestNeedsUnlock && latestCoins.adCoins < latestCoins.syncCoinCost) {
         await latestCoins.refresh().catch(() => { });
         showToast(t('subscription.earnCoins.toastNotEnoughCoins'), 'warning');
@@ -206,18 +209,18 @@ export function ManualSyncModal({ visible, onClose, shopIds, cloudEnabled }) {
                     <Text style={[typography.bodyMedium, { color: colors.ink.primary, textAlign }]}>{t('dashboard.syncModal.yourCoins')}</Text>
                     <View style={{ flexDirection: direction, alignItems: 'center', gap: spacing.xs }}>
                       <Coins size={17} color={colors.semantic.warning} />
-                      {usageSnapshotReady && !usageLoading
+                      {usageSnapshotReady
                         ? <Text style={[typography.h3, { color: colors.semantic.warning }]}>{adCoins}</Text>
                         : <Skeleton width={26} height={18} />}
                     </View>
                   </View>
                   {needsUnlock ? <View style={{ flexDirection: direction, justifyContent: 'space-between', alignItems: 'center' }}>
                     <Text style={[typography.bodyMedium, { color: colors.ink.primary, textAlign }]}>{t('dashboard.syncModal.syncCost')}</Text>
-                    {usageSnapshotReady && !usageLoading
+                    {usageSnapshotReady
                       ? <Text style={[typography.h3, { color: colors.ink.secondary }]}>{t('subscription.earnCoins.coinsBadge').replace('{count}', syncCoinCost)}</Text>
                       : <Skeleton width={26} height={18} />}
                   </View> : null}
-                  {usageSnapshotReady && !usageLoading && !canStart ? (
+                  {usageSnapshotReady && !usageLoading && !hasEnoughCoins ? (
                     <>
                       <Text style={[typography.caption, { color: colors.semantic.warning, textAlign }]}>{t('dashboard.syncModal.needCoins').replace('{count}', Math.max(0, syncCoinCost - adCoins))}</Text>
                       <Button
@@ -240,9 +243,10 @@ export function ManualSyncModal({ visible, onClose, shopIds, cloudEnabled }) {
             }}>
               <Button
                 title={loading ? t('settings.syncStatus.syncing') : t('settings.syncStatus.syncNow')}
-                icon={<CloudUpload size={18} color={colors.ink.onBrand} strokeWidth={1.8} />}
+                icon={loading
+                  ? <ActivityIndicator size="small" color={colors.ink.onBrand} />
+                  : <CloudUpload size={18} color={colors.ink.onBrand} strokeWidth={1.8} />}
                 onPress={handleSync}
-                loading={loading}
                 disabled={!canStart || watching || isSyncing || starting}
               />
               <Button title={t('common.cancel')} variant="ghost" onPress={onClose} disabled={loading || watching} />

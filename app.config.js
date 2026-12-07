@@ -30,6 +30,8 @@ module.exports = ({ config }) => ({
     icon: "./assets/icon.png",
     owner: "basit5000",
     userInterfaceStyle: "automatic",
+    // Native window background behind the React tree and system bar insets.
+    backgroundColor: "#F7F9FC",
     newArchEnabled: true,
     ios: {
       supportsTablet: true,
@@ -60,6 +62,7 @@ module.exports = ({ config }) => ({
       favicon: "./assets/favicon.png",
     },
     plugins: [
+      "expo-system-ui",
       withAndroidLargeScreenSupport,
       "expo-asset",
       "@react-native-community/datetimepicker",
@@ -76,15 +79,14 @@ module.exports = ({ config }) => ({
       [
         "expo-splash-screen",
         {
-          // Match the light in-app splash and keep the full brand mark visible
-          // at the same centered display size.
+          // Keep the native launch mark and background consistent in every mode.
           backgroundColor: "#F7F9FC",
           image: "./assets/splash-icon-light.png",
-          imageWidth: 200,
+          imageWidth: 168,
           resizeMode: "contain",
           dark: {
-            backgroundColor: "#101820",
-            image: "./assets/splash-icon.png",
+            backgroundColor: "#F7F9FC",
+            image: "./assets/splash-icon-light.png",
           },
         },
       ],

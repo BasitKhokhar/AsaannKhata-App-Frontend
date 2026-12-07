@@ -1,8 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import Animated, { useAnimatedProps, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useAuthStore } from '../store/authStore';
 import { useOnboardingStore } from '../store/onboardingStore';
 import { OnboardingStack } from './OnboardingStack';
@@ -12,37 +11,29 @@ import { logScreenView } from '../services/analyticsService';
 import { useTheme } from '../theme';
 
 const LAUNCH_SPLASH_MS = 2000;
-const FRAME = 228;
-const RADIUS = 36;
-const LOGO_SIZE = 200;
-const LENGTH = (FRAME - RADIUS * 2) * 4 + 2 * Math.PI * RADIUS;
-const AnimatedRect = Animated.createAnimatedComponent(Rect);
+const FRAME = 196;
+const LOGO_SIZE = 184;
+const PROGRESS_WIDTH = 116;
 
 function LaunchLogoSplash() {
   const { colors } = useTheme();
   const progress = useSharedValue(1);
-  const animatedProps = useAnimatedProps(() => ({ strokeDashoffset: LENGTH * progress.value }));
-  useEffect(() => { progress.value = withTiming(0, { duration: 1500 }); }, [progress]);
-  const logo = colors.mode === 'dark'
-    ? require('../../assets/splash-icon.png')
-    : require('../../assets/splash-icon-light.png');
-  return <View style={[styles.splash, { backgroundColor: colors.surface.bg }]}>
+  useEffect(() => {
+    progress.value = withTiming(0, { duration: 1800 });
+  }, [progress]);
+  return <View style={styles.splash}>
     <View style={styles.frame}>
-      <Image source={logo} style={styles.logo} resizeMode="contain" accessibilityLabel="Asaan Dukaan" />
-      <Svg pointerEvents="none" width={FRAME} height={FRAME} style={StyleSheet.absoluteFill} viewBox={`0 0 ${FRAME} ${FRAME}`}>
-        <Defs>
-          <LinearGradient id="launch-splash-border" x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0" stopColor={colors.brand.primary} />
-            <Stop offset="0.55" stopColor={colors.brand.accent} />
-            <Stop offset="1" stopColor={colors.brand.primary} />
-          </LinearGradient>
-        </Defs>
-        <Rect x="2" y="2" width={FRAME - 4} height={FRAME - 4} rx={RADIUS} fill="none" stroke={colors.brand.primary} strokeOpacity="0.12" strokeWidth="7" />
-        <Rect x="2" y="2" width={FRAME - 4} height={FRAME - 4} rx={RADIUS} fill="none" stroke={colors.brand.primary} strokeOpacity="0.28" strokeWidth="1.5" />
-        <AnimatedRect x="2" y="2" width={FRAME - 4} height={FRAME - 4} rx={RADIUS} fill="none" stroke="url(#launch-splash-border)" strokeWidth="3" strokeLinecap="round" strokeDasharray={`${LENGTH} ${LENGTH}`} animatedProps={animatedProps} />
-      </Svg>
+      <Image source={require('../../assets/splash-icon.png')} style={styles.logo} resizeMode="contain" accessibilityLabel="Asaan Dukaan" />
+      <View style={styles.progressTrack}>
+        <Animated.View style={[styles.progressFill, useProgressStyle(progress)]} />
+      </View>
     </View>
+    <Text style={[styles.credit, { color: colors.ink.secondary }]}>Powered by Basit Dev</Text>
   </View>;
+}
+
+function useProgressStyle(progress) {
+  return useAnimatedStyle(() => ({ width: `${(1 - progress.value) * 100}%` }));
 }
 
 // Swaps entire navigator trees based on state resolved before first paint
@@ -72,6 +63,13 @@ export function RootNavigator() {
     content = <AuthStack />;
   }
 
+  // Mount the splash as the sole screen for its full duration. Android native
+  // navigation surfaces can be composited above a sibling absolute View,
+  // which otherwise lets the first app screen show through the splash.
+  if (showLaunchSplash) {
+    return <LaunchLogoSplash />;
+  }
+
   return (
     <>
       <NavigationContainer
@@ -91,13 +89,22 @@ export function RootNavigator() {
       >
         {content}
       </NavigationContainer>
-      {showLaunchSplash ? <LaunchLogoSplash /> : null}
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  splash: { ...StyleSheet.absoluteFillObject, zIndex: 1000, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
-  frame: { width: FRAME, height: FRAME, alignItems: 'center', justifyContent: 'center' },
-  logo: { width: LOGO_SIZE, height: LOGO_SIZE },
+  splash: { flex: 1, width: '100%', backgroundColor: '#F7F9FC', alignItems: 'center', justifyContent: 'center' },
+  frame: {
+    width: FRAME,
+    height: FRAME,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 40,
+    backgroundColor: '#FFFFFF',
+  },
+  logo: { width: LOGO_SIZE, height: LOGO_SIZE, zIndex: 1 },
+  progressTrack: { position: 'absolute', bottom: -28, left: (FRAME - PROGRESS_WIDTH) / 2, width: PROGRESS_WIDTH, height: 3, borderRadius: 2, overflow: 'hidden', backgroundColor: 'rgba(18,166,110,0.16)' },
+  progressFill: { height: '100%', backgroundColor: '#12A66E' },
+  credit: { position: 'absolute', bottom: 30, fontSize: 12, letterSpacing: 0.4 },
 });

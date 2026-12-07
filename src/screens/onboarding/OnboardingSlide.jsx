@@ -92,6 +92,7 @@ export function OnboardingSlide({ index, illustration, title, description, isLas
           <Button
             title={isLast ? t('onboarding.getStarted') : t('onboarding.next')}
             variant={isLast ? 'accent' : 'primary'}
+            foregroundColor={isLast ? '#FFFFFF' : undefined}
             onPress={handleNext}
             style={{
               flex: 1,

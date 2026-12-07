@@ -7,7 +7,7 @@ import { NATIVE_SPLASH_BACKGROUND } from '../../theme/colors';
 
 const AUTO_ADVANCE_MS = 1450;
 const BORDER_DURATION_MS = 1200;
-const FRAME_SIZE = 154;
+const FRAME_SIZE = 80;
 const FRAME_RADIUS = 24;
 const FRAME_LENGTH = (FRAME_SIZE - FRAME_RADIUS * 2) * 4 + 2 * Math.PI * FRAME_RADIUS;
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
@@ -54,7 +54,7 @@ export default function Splash() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: NATIVE_SPLASH_BACKGROUND, alignItems: 'center', justifyContent: 'center' },
   logoFrame: { width: FRAME_SIZE, height: FRAME_SIZE, alignItems: 'center', justifyContent: 'center' },
-  logo: { width: 96, height: 96 },
+  logo: { width: 80, height: 80 },
   border: { position: 'absolute', left: 0, top: 0 },
   credit: { position: 'absolute', bottom: 30, color: 'rgba(255,255,255,0.72)', fontSize: 12, letterSpacing: 0.5 },
 });

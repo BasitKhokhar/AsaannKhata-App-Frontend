@@ -648,6 +648,7 @@ export const en = {
   'catalog.addProduct.category': 'Category',
   'catalog.addProduct.stockMode': 'Stock mode',
   'catalog.addProduct.learnHowToUse': 'Learn how to use',
+  'catalog.addProduct.learn': 'Learn',
   'catalog.addProduct.stockTutorialImagePending': 'A guide image for this stock mode will appear here when it is available offline.',
   'catalog.addProduct.watchFullTutorial': 'Watch full tutorial',
   'catalog.addProduct.modeQty': 'Qty',

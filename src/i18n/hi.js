@@ -636,6 +636,7 @@ export const hi = {
   'catalog.addProduct.category': 'à¤¶à¥à¤°à¥‡à¤£à¥€',
   'catalog.addProduct.stockMode': 'à¤¸à¥à¤Ÿà¥‰à¤• à¤®à¥‹à¤¡',
   'catalog.addProduct.learnHowToUse': 'à¤‡à¤¸à¥‡ à¤•à¥ˆà¤¸à¥‡ à¤‡à¤¸à¥à¤¤à¥‡à¤®à¤¾à¤² à¤•à¤°à¥‡à¤‚',
+  'catalog.addProduct.learn': 'सीखें',
   'catalog.addProduct.stockTutorialImagePending': 'à¤‡à¤¸ à¤¸à¥à¤Ÿà¥‰à¤• à¤®à¥‹à¤¡ à¤•à¥€ à¤—à¤¾à¤‡à¤¡ à¤‡à¤®à¥‡à¤œ à¤‘à¤«à¤²à¤¾à¤‡à¤¨ à¤‰à¤ªà¤²à¤¬à¥à¤§ à¤¹à¥‹à¤¨à¥‡ à¤ªà¤° à¤¯à¤¹à¤¾à¤ à¤¦à¤¿à¤–à¥‡à¤—à¥€à¥¤',
   'catalog.addProduct.watchFullTutorial': 'à¤ªà¥‚à¤°à¤¾ à¤Ÿà¥à¤¯à¥‚à¤Ÿà¥‹à¤°à¤¿à¤¯à¤² à¤¦à¥‡à¤–à¥‡à¤‚',
   'catalog.addProduct.modeQty': 'à¤®à¤¾à¤¤à¥à¤°à¤¾',

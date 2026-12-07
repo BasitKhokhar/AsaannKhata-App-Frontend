@@ -6,7 +6,7 @@ import { View, Text, ScrollView, Pressable, Image, Modal, useWindowDimensions } 
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import * as ImagePicker from 'expo-image-picker';
-import { Camera, Pencil, PlayCircle, X } from 'lucide-react-native';
+import { Calculator as CalculatorIcon, Camera, Pencil, PlayCircle, X } from 'lucide-react-native';
 import { AnimatedScreen } from '../../components/motion/AnimatedScreen';
 import { Header } from '../../components/ui/Header';
 import { Chip } from '../../components/ui/Chip';
@@ -345,36 +345,62 @@ export default function AddProduct() {
           ) : null}
 
           <View>
-            <View style={{ flexDirection: rowDirection, justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.sm }}>
-              <Text style={[typography.label, { color: colors.ink.secondary, textAlign }]}>{t('catalog.addProduct.stockMode')}</Text>
-              <Pressable
-                onPress={() => {
-                  setStockTutorialVisible(true);
-                }}
-                accessibilityRole="button"
-                style={({ pressed }) => [
-                  {
-                    flexDirection: isUrdu ? 'row-reverse' : 'row',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: spacing.xs,
-                    minHeight: 34,
-                    paddingHorizontal: spacing.sm,
-                    paddingVertical: 2,
-                    borderRadius: radii.md,
-                    borderWidth: 1.2,
-                    borderColor: colors.brand.primary,
-                    backgroundColor: pressed ? colors.brand.primary : colors.brand.accentLight,
-                    transform: [{ scale: pressed ? 0.98 : 1 }],
-                  },
-                  elevation.xs,
-                ]}
-              >
-                {({ pressed }) => <>
-                  <PlayCircle size={16} color={pressed ? colors.ink.onBrand : colors.brand.primary} strokeWidth={2} />
-                  <Text style={[typography.caption, { color: pressed ? colors.ink.onBrand : colors.brand.primary }]}>{t('catalog.addProduct.learnHowToUse')}</Text>
-                </>}
-              </Pressable>
+            <View style={{ flexDirection: rowDirection, justifyContent: 'space-between', alignItems: 'center', gap: spacing.xs, marginBottom: spacing.sm }}>
+              <Text numberOfLines={1} style={[typography.label, { color: colors.ink.secondary, textAlign, flexShrink: 1 }]}>{t('catalog.addProduct.stockMode')}</Text>
+              <View style={{ flexDirection: rowDirection, alignItems: 'center', gap: spacing.xs }}>
+                <Pressable
+                  onPress={() => navigation.navigate('Calculator')}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('nav.calculator')}
+                  style={({ pressed }) => [
+                    {
+                      flexDirection: isUrdu ? 'row-reverse' : 'row',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: spacing.xs,
+                      minHeight: 34,
+                      paddingHorizontal: spacing.sm,
+                      borderRadius: radii.md,
+                      borderWidth: 1.2,
+                      borderColor: colors.brand.primary,
+                      backgroundColor: pressed ? colors.brand.primary : colors.brand.accentLight,
+                      transform: [{ scale: pressed ? 0.98 : 1 }],
+                    },
+                    elevation.xs,
+                  ]}
+                >
+                  {({ pressed }) => <>
+                    <CalculatorIcon size={15} color={pressed ? colors.ink.onBrand : colors.brand.primary} strokeWidth={2} />
+                    <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[typography.caption, { color: pressed ? colors.ink.onBrand : colors.brand.primary, fontSize: 11 }]}>{t('nav.calculator')}</Text>
+                  </>}
+                </Pressable>
+                <Pressable
+                  onPress={() => setStockTutorialVisible(true)}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('catalog.addProduct.learnHowToUse')}
+                  style={({ pressed }) => [
+                    {
+                      flexDirection: isUrdu ? 'row-reverse' : 'row',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: spacing.xs,
+                      minHeight: 34,
+                      paddingHorizontal: spacing.sm,
+                      borderRadius: radii.md,
+                      borderWidth: 1.2,
+                      borderColor: colors.brand.primary,
+                      backgroundColor: pressed ? colors.brand.primary : colors.brand.accentLight,
+                      transform: [{ scale: pressed ? 0.98 : 1 }],
+                    },
+                    elevation.xs,
+                  ]}
+                >
+                  {({ pressed }) => <>
+                    <PlayCircle size={15} color={pressed ? colors.ink.onBrand : colors.brand.primary} strokeWidth={2} />
+                    <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[typography.caption, { color: pressed ? colors.ink.onBrand : colors.brand.primary, fontSize: 11 }]}>{t('catalog.addProduct.learn')}</Text>
+                  </>}
+                </Pressable>
+              </View>
             </View>
             <View style={{ flexDirection: rowDirection, flexWrap: 'wrap', gap: spacing.xs }}>
               {MODES.map((m) => (
