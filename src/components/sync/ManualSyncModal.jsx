@@ -36,9 +36,10 @@ export function ManualSyncModal({ visible, onClose, shopIds, cloudEnabled }) {
   const startingRef = useRef(false);
   const shopKey = useMemo(() => shopIds.map(String).sort().join('|'), [shopIds]);
   const unlockActive = !!syncUnlockExpiresAt && Date.parse(syncUnlockExpiresAt) > Date.now();
-  // A free-plan sync reuses the backend's active unlock window. Once it
-  // expires, the next manual sync needs a fresh coin unlock.
-  const needsUnlock = !cloudEnabled && !unlockActive;
+  // Every Free-plan manual sync must request a fresh server unlock. The
+  // backend unlock timestamp is authorization for one sync flow, not a
+  // durable client-side permission.
+  const needsUnlock = !cloudEnabled;
   const hasEnoughCoins = usageSnapshotReady && adCoins >= syncCoinCost;
   const canStart = !needsUnlock || (usageSnapshotReady && !usageLoading && hasEnoughCoins);
 
@@ -93,20 +94,12 @@ export function ManualSyncModal({ visible, onClose, shopIds, cloudEnabled }) {
     setStarting(true);
     let completed = false;
     try {
-      // Reuse a still-active server unlock. Otherwise refresh the authoritative
-      // balance before requesting a new unlock so stale persisted coins cannot
-      // authorize a spend.
-      let latestCoins = useCoinsStore.getState();
-      let latestUnlockActive = !!latestCoins.syncUnlockExpiresAt && Date.parse(latestCoins.syncUnlockExpiresAt) > Date.now();
-      let latestNeedsUnlock = !cloudEnabled && !latestUnlockActive;
-      if (latestNeedsUnlock) {
-        // Use the cached snapshot if this refresh fails. The unlock endpoint
-        // atomically checks and spends the authoritative server balance.
-        await latestCoins.refresh().catch(() => { });
-        latestCoins = useCoinsStore.getState();
-        latestUnlockActive = !!latestCoins.syncUnlockExpiresAt && Date.parse(latestCoins.syncUnlockExpiresAt) > Date.now();
-        latestNeedsUnlock = !cloudEnabled && !latestUnlockActive;
-      }
+      // Always re-read the account snapshot before spending. Persisted coin
+      // values must never be trusted for an irreversible unlock.
+      const coinState = useCoinsStore.getState();
+      if (!cloudEnabled) await coinState.refresh();
+      const latestCoins = useCoinsStore.getState();
+      const latestNeedsUnlock = !cloudEnabled;
       if (latestNeedsUnlock && latestCoins.adCoins < latestCoins.syncCoinCost) {
         await latestCoins.refresh().catch(() => { });
         showToast(t('subscription.earnCoins.toastNotEnoughCoins'), 'warning');
