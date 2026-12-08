@@ -2,11 +2,11 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { AppState, Linking, Platform, View } from 'react-native';
+import { AppState, I18nManager, Linking, Platform, View } from 'react-native';
 import * as SystemUI from 'expo-system-ui';
 import * as Sharing from 'expo-sharing';
 import * as FileSystem from 'expo-file-system/legacy';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from './src/services/queryClient';
 import { useFonts } from 'expo-font';
@@ -95,6 +95,11 @@ export default function App() {
         useLanguageStore.persist.rehydrate(),
         useOnboardingStore.persist.rehydrate(),
       ].map((promise) => promise.catch(() => undefined)));
+
+      // React Native applies a changed global layout direction after the app
+      // restarts. Keep the persisted Arabic choice aligned with native RTL.
+      I18nManager.allowRTL(true);
+      I18nManager.forceRTL(useLanguageStore.getState().lang === 'ar');
 
       const session = await sessionPromise;
       if (!session) return;
@@ -272,12 +277,28 @@ export default function App() {
 
 function ThemedAppSurface({ children }) {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
 
   useEffect(() => {
     SystemUI.setBackgroundColorAsync(colors.surface.bg).catch(() => {});
   }, [colors.surface.bg]);
 
-  return <View style={{ flex: 1, backgroundColor: colors.surface.bg }}>{children}</View>;
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.surface.bg }}>
+      <View
+        pointerEvents="none"
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          height: insets.top,
+          backgroundColor: colors.surface.bg,
+        }}
+      />
+      {children}
+    </View>
+  );
 }
 
 function ThemedStatusBar() {

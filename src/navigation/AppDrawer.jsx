@@ -1,4 +1,5 @@
 import React from 'react';
+import { I18nManager } from 'react-native';
 import { createDrawerNavigator } from '@react-navigation/drawer';
 import { HomeStack } from './stacks/HomeStack';
 import { CatalogStack } from './stacks/CatalogStack';
@@ -28,7 +29,13 @@ export function AppDrawer() {
         headerShown: false,
         drawerType: 'front',
         overlayColor: 'rgba(0,0,0,0.4)',
-        drawerStyle: { width: 306, borderTopRightRadius: 28, borderBottomRightRadius: 28 },
+        drawerStyle: {
+          width: 306,
+          borderTopLeftRadius: I18nManager.isRTL ? 28 : 0,
+          borderBottomLeftRadius: I18nManager.isRTL ? 28 : 0,
+          borderTopRightRadius: I18nManager.isRTL ? 0 : 28,
+          borderBottomRightRadius: I18nManager.isRTL ? 0 : 28,
+        },
         sceneStyle: { backgroundColor: 'transparent' },
       }}
       drawerContent={(props) => <SidebarContent {...props} />}

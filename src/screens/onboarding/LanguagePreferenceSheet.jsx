@@ -7,6 +7,7 @@ import { useTheme } from '../../theme';
 import { useLanguageStore, useT } from '../../store/languageStore';
 
 const languages = [
+  { code: 'ar', label: 'Arabic', nativeLabel: 'العربية' },
   { code: 'en', label: 'English', nativeLabel: 'English' },
   { code: 'ur', label: 'Urdu', nativeLabel: 'اردو' },
   { code: 'hi', label: 'Hindi', nativeLabel: 'हिन्दी' },

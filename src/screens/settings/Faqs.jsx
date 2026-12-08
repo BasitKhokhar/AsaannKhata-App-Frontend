@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ScrollView, Text, Pressable, View } from 'react-native';
 import { ChevronDown, MessageCircle } from 'lucide-react-native';
+import Animated, { Easing, FadeInDown, FadeOutUp, LinearTransition, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useQuery } from '@tanstack/react-query';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AnimatedScreen } from '../../components/motion/AnimatedScreen';
@@ -15,10 +16,36 @@ function FaqRow({ question, answer }) {
   const { colors, radii, typography, spacing } = useTheme();
   const [open, setOpen] = useState(false);
   const isUrdu = useIsUrdu();
-  return <Pressable onPress={() => setOpen((value) => !value)} style={{ padding: spacing.md, borderRadius: radii.md }}>
-    <View style={{ flexDirection: isUrdu ? 'row-reverse' : 'row', alignItems: 'center', gap: spacing.sm }}><Text style={[typography.bodyMedium, { color: colors.ink.primary, flex: 1, textAlign: isUrdu ? 'right' : 'left' }]}>{question}</Text><ChevronDown size={18} color={colors.ink.secondary} style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }} /></View>
-    {open ? <Text style={[typography.body, { color: colors.ink.secondary, marginTop: spacing.sm, textAlign: isUrdu ? 'right' : 'left' }]}>{answer}</Text> : null}
-  </Pressable>;
+  const chevronRotation = useSharedValue(0);
+  const chevronStyle = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${chevronRotation.value}deg` }],
+  }));
+
+  useEffect(() => {
+    chevronRotation.value = withTiming(open ? 180 : 0, {
+      duration: 220,
+      easing: Easing.out(Easing.cubic),
+    });
+  }, [open, chevronRotation]);
+
+  return <Animated.View layout={LinearTransition.duration(260).easing(Easing.out(Easing.cubic))}>
+    <Pressable
+      onPress={() => setOpen((value) => !value)}
+      accessibilityRole="button"
+      accessibilityState={{ expanded: open }}
+      style={{ padding: spacing.md, borderRadius: radii.md }}
+    >
+      <View style={{ flexDirection: isUrdu ? 'row-reverse' : 'row', alignItems: 'center', gap: spacing.sm }}>
+        <Text style={[typography.bodyMedium, { color: colors.ink.primary, flex: 1, textAlign: isUrdu ? 'right' : 'left' }]}>{question}</Text>
+        <Animated.View style={chevronStyle}>
+          <ChevronDown size={18} color={colors.ink.secondary} />
+        </Animated.View>
+      </View>
+      {open ? <Animated.View entering={FadeInDown.duration(220).easing(Easing.out(Easing.cubic))} exiting={FadeOutUp.duration(160).easing(Easing.out(Easing.cubic))}>
+        <Text style={[typography.body, { color: colors.ink.secondary, marginTop: spacing.sm, textAlign: isUrdu ? 'right' : 'left' }]}>{answer}</Text>
+      </Animated.View> : null}
+    </Pressable>
+  </Animated.View>;
 }
 
 export default function Faqs() {

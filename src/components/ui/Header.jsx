@@ -1,8 +1,8 @@
 import React, { useEffect, useRef } from 'react';
-import { View, Text } from 'react-native';
+import { I18nManager, View, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
-import { ArrowLeft } from 'lucide-react-native';
+import { ArrowLeft, ArrowRight } from 'lucide-react-native';
 import { useTheme } from '../../theme';
 import { useT, useIsUrdu } from '../../store/languageStore';
 import { IconButton } from './IconButton';
@@ -15,6 +15,7 @@ export function Header({ title, subtitle, onBack, showBack = true, right, transp
   const navigation = useNavigation();
   const t = useT();
   const isUrdu = useIsUrdu();
+  const BackIcon = isUrdu || I18nManager.isRTL ? ArrowRight : ArrowLeft;
   const onBackRef = useRef(onBack);
   const navigationAllowedRef = useRef(false);
   onBackRef.current = onBack;
@@ -65,7 +66,7 @@ export function Header({ title, subtitle, onBack, showBack = true, right, transp
         }}
       >
         {showBack ? (
-          <IconButton icon={ArrowLeft} onPress={handleBack} color={foregroundColor} accessibilityLabel={t('common.back')} style={{ marginLeft: -spacing.sm }} />
+          <IconButton icon={BackIcon} onPress={handleBack} color={foregroundColor} accessibilityLabel={t('common.back')} style={{ marginStart: -spacing.sm }} />
         ) : null}
         <View style={{ flex: 1 }}>
           <Text style={[typography.h3, { color: foregroundColor || colors.ink.primary, textAlign: isUrdu ? 'right' : 'left' }]} numberOfLines={1}>

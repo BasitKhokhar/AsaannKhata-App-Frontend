@@ -36,10 +36,9 @@ export function ManualSyncModal({ visible, onClose, shopIds, cloudEnabled }) {
   const startingRef = useRef(false);
   const shopKey = useMemo(() => shopIds.map(String).sort().join('|'), [shopIds]);
   const unlockActive = !!syncUnlockExpiresAt && Date.parse(syncUnlockExpiresAt) > Date.now();
-  // Free-plan manual sync is a paid action on every user tap. The backend's
-  // unlock window only authorizes the ensuing sync request; it must not hide
-  // the cost or make later manual taps free while that window is still open.
-  const needsUnlock = !cloudEnabled;
+  // A free-plan sync reuses the backend's active unlock window. Once it
+  // expires, the next manual sync needs a fresh coin unlock.
+  const needsUnlock = !cloudEnabled && !unlockActive;
   const hasEnoughCoins = usageSnapshotReady && adCoins >= syncCoinCost;
   const canStart = !needsUnlock || (usageSnapshotReady && !usageLoading && hasEnoughCoins);
 
@@ -94,13 +93,20 @@ export function ManualSyncModal({ visible, onClose, shopIds, cloudEnabled }) {
     setStarting(true);
     let completed = false;
     try {
-      // Always re-read the account snapshot before spending. The modal can
-      // remain open while another screen earns/spends coins, and persisted
-      // values must never be trusted for an irreversible unlock.
-      const coinState = useCoinsStore.getState();
-      if (!cloudEnabled) await coinState.refresh();
-      const latestCoins = useCoinsStore.getState();
-      const latestNeedsUnlock = !cloudEnabled;
+      // Reuse a still-active server unlock. Otherwise refresh the authoritative
+      // balance before requesting a new unlock so stale persisted coins cannot
+      // authorize a spend.
+      let latestCoins = useCoinsStore.getState();
+      let latestUnlockActive = !!latestCoins.syncUnlockExpiresAt && Date.parse(latestCoins.syncUnlockExpiresAt) > Date.now();
+      let latestNeedsUnlock = !cloudEnabled && !latestUnlockActive;
+      if (latestNeedsUnlock) {
+        // Use the cached snapshot if this refresh fails. The unlock endpoint
+        // atomically checks and spends the authoritative server balance.
+        await latestCoins.refresh().catch(() => { });
+        latestCoins = useCoinsStore.getState();
+        latestUnlockActive = !!latestCoins.syncUnlockExpiresAt && Date.parse(latestCoins.syncUnlockExpiresAt) > Date.now();
+        latestNeedsUnlock = !cloudEnabled && !latestUnlockActive;
+      }
       if (latestNeedsUnlock && latestCoins.adCoins < latestCoins.syncCoinCost) {
         await latestCoins.refresh().catch(() => { });
         showToast(t('subscription.earnCoins.toastNotEnoughCoins'), 'warning');
@@ -142,7 +148,14 @@ export function ManualSyncModal({ visible, onClose, shopIds, cloudEnabled }) {
         await useCoinsStore.getState().refresh().catch(() => { });
         showToast(t('subscription.earnCoins.toastNotEnoughCoins'), 'warning');
       }
-      else showToast(t('dashboard.syncModal.failed'), 'danger');
+      else {
+        // Free-plan sync has an additional balance refresh and unlock request
+        // before the regular sync starts. Surface backend errors from those
+        // calls instead of reporting every rejection as a network problem.
+        const serverMessage = error?.response?.data?.message || error?.response?.data?.error;
+        const errorMessage = serverMessage || (error?.message !== 'Network Error' ? error?.message : null);
+        showToast(errorMessage || t('dashboard.syncModal.failed'), 'danger');
+      }
     } finally {
       if (!cloudEnabled) await useCoinsStore.getState().refresh().catch(() => { });
       startingRef.current = false;
@@ -214,7 +227,7 @@ export function ManualSyncModal({ visible, onClose, shopIds, cloudEnabled }) {
                         : <Skeleton width={26} height={18} />}
                     </View>
                   </View>
-                  {needsUnlock ? <View style={{ flexDirection: direction, justifyContent: 'space-between', alignItems: 'center' }}>
+                  {!cloudEnabled ? <View style={{ flexDirection: direction, justifyContent: 'space-between', alignItems: 'center' }}>
                     <Text style={[typography.bodyMedium, { color: colors.ink.primary, textAlign }]}>{t('dashboard.syncModal.syncCost')}</Text>
                     {usageSnapshotReady
                       ? <Text style={[typography.h3, { color: colors.ink.secondary }]}>{t('subscription.earnCoins.coinsBadge').replace('{count}', syncCoinCost)}</Text>

@@ -11,7 +11,7 @@ import { Button } from '../../components/ui/Button';
 import { KeyboardAwareScrollView, KeyboardAwareView } from '../../components/ui/KeyboardAware';
 import { useTheme } from '../../theme';
 import { useRegisterStore } from '../../store/registerStore';
-import { shopTypesApi } from '../../services/shopTypesApi';
+import { getShopTypeEnglishLabel, shopTypesApi } from '../../services/shopTypesApi';
 import { useT, useIsUrdu, useLanguageStore } from '../../store/languageStore';
 import { Sheet } from '../../components/ui/Sheet';
 import { themePresets, suggestedPresetForShopType, DEFAULT_PRESET } from '../../theme/colors';
@@ -109,7 +109,7 @@ export default function RegisterStep1() {
                       <View style={{ width: 32, height: 32, borderRadius: radii.md, backgroundColor: tint + '1A', alignItems: 'center', justifyContent: 'center' }}><Icon size={18} color={tint} strokeWidth={1.8} /></View>
                       {selected ? <Check size={17} color={colors.brand.primary} /> : null}
                     </View>
-                    <Text numberOfLines={2} style={[typography.label, { color: colors.ink.primary, textAlign: isUrdu ? 'right' : 'left' }]}>{(isUrdu && type.labelUrdu) || (language === 'hi' && type.labelHindi) || type.label}</Text>
+                    <Text numberOfLines={2} style={[typography.label, { color: colors.ink.primary, textAlign: isUrdu ? 'right' : 'left' }]}>{getShopTypeEnglishLabel(type)}</Text>
                     <Text numberOfLines={1} style={[typography.caption, { color: colors.ink.secondary, textAlign: isUrdu ? 'right' : 'left', lineHeight: 16 }]}>{language === 'en' ? type.description || '' : ''}</Text>
                   </Pressable>
                 );
@@ -141,7 +141,7 @@ export default function RegisterStep1() {
             <View style={{ gap: spacing.xs }}>
               <Text style={[typography.h3, { color: colors.ink.primary, textAlign: isUrdu ? 'right' : 'left' }]}>{t('auth.theme.heading')}</Text>
               <Text style={[typography.body, { color: colors.ink.secondary, textAlign: isUrdu ? 'right' : 'left', lineHeight: 22 }]}>
-                {t('auth.theme.description').replace('{shop}', (isUrdu && themeSheetType?.labelUrdu) || themeSheetType?.label || '')}
+                {t('auth.theme.description').replace('{shop}', themeSheetType ? getShopTypeEnglishLabel(themeSheetType) : '')}
               </Text>
             </View>
             <View style={{ padding: spacing.md, borderRadius: radii.lg, backgroundColor: colors.brand.primary + '10', borderWidth: 1, borderColor: colors.brand.primary + '55', gap: spacing.xs }}>

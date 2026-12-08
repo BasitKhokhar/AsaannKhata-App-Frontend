@@ -28,7 +28,7 @@ export const typeScale = {
 };
 
 export function typeScaleForLanguage(lang) {
-  if (lang === 'ur') {
+  if (lang === 'ur' || lang === 'ar') {
     return Object.fromEntries(Object.entries(typeScale).map(([key, style]) => [key, { ...style, fontFamily: key.startsWith('h') || key === 'display' || key === 'numericLarge' ? 'NotoNaskhArabic_700Bold' : 'NotoNaskhArabic_400Regular' }]));
   }
   if (lang === 'hi') {
