@@ -18,6 +18,10 @@ const sentryDsn =
   process.env.SNETRY_DSN ||
   "";
 
+const sentryPlugin = process.env.SENTRY_ORG && process.env.SENTRY_PROJECT
+  ? ["@sentry/react-native", { organization: process.env.SENTRY_ORG, project: process.env.SENTRY_PROJECT }]
+  : "@sentry/react-native";
+
 module.exports = ({ config }) => ({
   ...config,
   expo: {
@@ -75,7 +79,7 @@ module.exports = ({ config }) => ({
       // it only needs the native Firebase app instance this plugin sets up
       // plus the googleServicesFile above.
       "@react-native-firebase/app",
-      "@sentry/react-native",
+      sentryPlugin,
       [
         "expo-splash-screen",
         {

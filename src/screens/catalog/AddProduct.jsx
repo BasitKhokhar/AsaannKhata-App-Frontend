@@ -2,7 +2,7 @@ import { BarcodeScanner } from '../../components/barcode/BarcodeScanner';
 import { randomUUID } from 'expo-crypto';
 import React, { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { View, Text, ScrollView, Pressable, Image, Modal, useWindowDimensions } from 'react-native';
+import { View, Text, ScrollView, Pressable, Image, Modal, Platform, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import * as ImagePicker from 'expo-image-picker';
@@ -127,13 +127,19 @@ export default function AddProduct() {
   }, []);
 
   async function handlePickImage() {
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permission.granted) {
-      setError(t('catalog.addProduct.errorPhotoPermission'));
-      return;
-    }
     try {
-      const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 1 });
+      // Android's system photo picker does not need media-library permission.
+      // Avoid launching an unnecessary permission activity before the picker.
+      if (Platform.OS !== 'android') {
+        const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+        if (!permission.granted) {
+          setError(t('catalog.addProduct.errorPhotoPermission'));
+          return;
+        }
+      }
+      // Keep selection in Android's system photo picker. The native crop
+      // activity is not needed because product image processing happens below.
+      const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
       if (!result.canceled) {
         const compressedUri = await compressProductImage(result.assets[0].uri);
         setImage(compressedUri);

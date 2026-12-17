@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import * as Sentry from '@sentry/react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -48,11 +49,23 @@ import { loginRevenueCat } from './src/services/revenueCat';
 import { refreshEntitlement } from './src/hooks/useEntitlement';
 import { Toast } from './src/components/ui/Toast';
 import { ConfirmDialog } from './src/components/ui/ConfirmDialog';
+import { AppErrorFallback } from './src/components/errors/AppErrorFallback';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 SplashScreen.setOptions({ duration: 280, fade: true });
 
 export default function App() {
+  return (
+    <Sentry.ErrorBoundary
+      fallback={({ resetError }) => <AppErrorFallback onRetry={resetError} />}
+      showDialog={false}
+    >
+      <AppRoot />
+    </Sentry.ErrorBoundary>
+  );
+}
+
+function AppRoot() {
   const [fontsLoaded] = useFonts({
     Outfit_500Medium,
     Outfit_600SemiBold,

@@ -32,7 +32,7 @@ AsaanKhata is a portrait mobile bookkeeping/POS app for small shops. It supports
 
 `index.js` -> `App.jsx` -> `RootNavigator`.
 
-`App.jsx` does not render the application tree until fonts, SQLite migrations, secure-session hydration, and first-frame Zustand preferences (theme, active shop, language, and onboarding) all finish. Keeping the native splash mounted through preference restoration prevents the default palette or language from flashing before the user's persisted selection. Migration failure is fatal. Once ready, provider nesting is:
+`App.jsx` does not render the application tree until fonts, SQLite migrations, secure-session hydration, and first-frame Zustand preferences (theme, active shop, language, and onboarding) all finish. Keeping the native splash mounted through preference restoration prevents the default palette or language from flashing before the user's persisted selection. `Sentry.ErrorBoundary` wraps the root app component and displays a retry fallback for JavaScript render/lifecycle errors it can catch; it cannot recover from native process crashes, which terminate the app. Once ready, provider nesting is:
 
 1. `GestureHandlerRootView`
 2. `SafeAreaProvider`
@@ -139,6 +139,7 @@ Stock types are `QUANTITY`, `AREA`, `LENGTH`, `PACK`, `LIQUID`, and `WEIGHT`.
 - WEIGHT stock and bill lines are normalized to grams; product and sale forms accept kilograms or grams while prices are stored per gram.
 - Product creation also writes an initial `IN` stock transaction when initial stock is positive.
 - Selecting a product opens a shop-scoped detail screen. `AddProduct` is the shared create/edit form: `EditProduct` routes to it with a product ID, preloads the existing values, and updates metadata, category, prices, image and low-stock threshold locally. Inventory fields are visible but locked while editing the existing stock type; selecting a different stock type enables that new type's fields and saves its normalized stock configuration, while ordinary stock quantity changes remain in the dedicated Stock Adjustment flow so they retain an audit row.
+- Product image selection uses Expo ImagePicker's system picker without its optional native crop activity; product images are compressed and persisted locally before the product write. Android uses the system photo picker without requesting media-library permission.
 - Product creation stores a default sale price for catalog/POS prefill. The billing product sheet exposes a final sale price override for each transaction (for local-market bargaining) without changing the product default; the overridden unit price is carried on the cart line and completed bill item.
 - Product photos are resized/compressed to JPEGs no larger than 50 KiB and stored under app document storage; SQLite keeps separate local-file and remote-URL fields. Sync uploads local photos to the backend bucket before pushing product rows, and downloads/compresses remote photos before advancing the pull cursor so restored products retain offline images.
 - Add Product's stock-mode selector has a per-mode “Learn how to use” modal. Migrations 0014–0016 add `stock_mode_tutorial_images`, keyed by the six stock types with a stable display order and server revision; SQLite stores CDN URL and local file URI metadata while image bytes stay in app document storage. After admin login/session restore and when the app returns active, `syncStockModeTutorialImages` calls `GET /tutorial-images/stock-modes`, downloads changed HTTPS images into app documents, and upserts the local cache; failed requests leave the last usable cache in place. The modal prefers the cached local URI and links to `SettingsStack > TutorialWebPage`. The backend-managed URL contract is documented in the backend migration notes.
@@ -246,7 +247,7 @@ Home popup campaigns are also online-only. After Home is active for 1.2 seconds,
 - unrestricted orientation/resizability for Android large screens, automatic system UI style, icons, and Android keyboard resize mode
 - a branded native splash with a centered transparent AsaanDukaan monogram/wordmark; light mode matches the screen background (`#F7F9FC`) and uses the dark-ink logo variant, while dark mode uses the white logo on `#101820`
 - SQLite, SecureStore, fonts, image picker, sharing/file system
-- Firebase app, Sentry, Google Mobile Ads
+- Firebase app, Sentry (the Expo config plugin receives the Sentry org/project when configured; `SENTRY_AUTH_TOKEN` stays in the build environment for source-map upload), Google Mobile Ads
 - Android `allowBackup: false`
 - The app icon uses `assets/icon.png`; native and React launch splashes use `assets/splash-icon-light.png` over `#F7F9FC` in every theme at 168 points. The React splash adds a white tile, thicker short progress bar, and bold “Powered by Basit Dev” footer. Keep referenced splash assets present in build uploads. Android edge-to-edge uses the SDK default without the removed `edgeToEdgeEnabled` setting. `expo-system-ui` and an inset-height root backdrop keep the native root background and status-bar area aligned to the active theme; `expo-status-bar` controls icon brightness.
 - Explicit Android `INTERNET` and `POST_NOTIFICATIONS` permissions
@@ -272,6 +273,8 @@ Environment variable names currently used:
 - `REVENUECAT_ANDROID_SDK_KEY` and `REVENUECAT_IOS_SDK_KEY`
 
 Never place environment values or `google-services.json` contents in logs or documentation.
+
+Sentry initializes in `index.js` when a DSN is present in the selected build environment. `Sentry.wrap(App)` installs the React Native SDK integration; the root `Sentry.ErrorBoundary` handles React tree errors with a retry fallback. Neither an error boundary nor JavaScript can render a screen for a native fatal crash. Sentry's native SDK records supported native crashes and sends the pending report after a later app launch. Release source maps and Android R8 mappings require the Sentry auth token and org/project to be available to the build.
 
 ## Database migrations
 

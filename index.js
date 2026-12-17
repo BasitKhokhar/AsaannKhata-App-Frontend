@@ -17,6 +17,10 @@ if (sentryDsn) {
     dsn: sentryDsn,
     enabled: true,
     debug: false,
+    enableNative: true,
+    enableNativeCrashHandling: true,
+    environment: __DEV__ ? 'development' : 'production',
+    sendDefaultPii: false,
   });
 }
 
