@@ -1,28 +1,12 @@
+// Initialize crash reporting before evaluating the app and native service
+// modules so import-time failures are covered too.
+import './src/services/sentry';
 import { registerRootComponent } from 'expo';
-import Constants from 'expo-constants';
 import * as Sentry from '@sentry/react-native';
 import { getMessaging, setBackgroundMessageHandler } from '@react-native-firebase/messaging';
 import { displayFcmNotification, registerNotifeeBackgroundEvents } from './src/services/notifeeService';
 
 import App from './App';
-
-const sentryDsn =
-  Constants.expoConfig?.extra?.sentryDsn ||
-  process.env.SENTRY_DSN_URL ||
-  process.env.SENTRY_DSN ||
-  process.env.EXPO_PUBLIC_SENTRY_DSN;
-
-if (sentryDsn) {
-  Sentry.init({
-    dsn: sentryDsn,
-    enabled: true,
-    debug: false,
-    enableNative: true,
-    enableNativeCrashHandling: true,
-    environment: __DEV__ ? 'development' : 'production',
-    sendDefaultPii: false,
-  });
-}
 
 // Must be registered before registerRootComponent/App even mounts — this is
 // what fires when a push arrives while the app is backgrounded or fully

@@ -1,10 +1,9 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 export function AppErrorFallback({ onRetry }) {
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <View style={styles.safeArea}>
       <View style={styles.content}>
         <View style={styles.icon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <Text style={styles.iconText}>!</Text>
@@ -21,7 +20,7 @@ export function AppErrorFallback({ onRetry }) {
           <Text style={styles.buttonText}>Try again</Text>
         </Pressable>
       </View>
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -29,6 +28,8 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: '#F7F9FC',
+    paddingTop: 40,
+    paddingBottom: 28,
   },
   content: {
     flex: 1,

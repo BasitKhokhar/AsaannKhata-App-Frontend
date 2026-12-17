@@ -17,7 +17,7 @@ AsaanKhata is a portrait mobile bookkeeping/POS app for small shops. It supports
 ## Stack and runtime shape
 
 - Expo `~57.0.12`, React Native `0.86.3`, React `19.2.3`; JavaScript/JSX (no TypeScript).
-- Entry: `index.js` initializes Sentry, registers the background FCM handler, and registers `App`.
+- Entry: `index.js` imports `src/services/sentry.js` first to initialize Sentry before the app/service module graph, registers the background FCM handler, and registers `App`.
 - Root: `App.jsx` loads fonts, runs Drizzle migrations, restores SecureStore auth, holds the native splash until ready, initializes ads/analytics/FCM, mounts providers and global toast/confirm UI, and enables sync triggers.
 - Navigation: React Navigation 7 with native stacks and a drawer. This project does **not** use Expo Router.
 - Local database: Expo SQLite + Drizzle ORM. Database name: `asaankhata.db`.
@@ -274,7 +274,7 @@ Environment variable names currently used:
 
 Never place environment values or `google-services.json` contents in logs or documentation.
 
-Sentry initializes in `index.js` when a DSN is present in the selected build environment. `Sentry.wrap(App)` installs the React Native SDK integration; the root `Sentry.ErrorBoundary` handles React tree errors with a retry fallback. Neither an error boundary nor JavaScript can render a screen for a native fatal crash. Sentry's native SDK records supported native crashes and sends the pending report after a later app launch. Release source maps and Android R8 mappings require the Sentry auth token and org/project to be available to the build.
+Sentry initializes in `src/services/sentry.js` when a DSN is present in the selected build environment, before other app modules load. `Sentry.wrap(App)` installs the React Native SDK integration; the root `Sentry.ErrorBoundary` handles React tree errors with a retry fallback. Neither an error boundary nor JavaScript can render a screen for a native fatal crash. Sentry's native SDK records supported native crashes and sends the pending report after a later app launch. Release source maps and Android R8 mappings require the Sentry auth token and org/project to be available to the build.
 
 ## Database migrations
 
