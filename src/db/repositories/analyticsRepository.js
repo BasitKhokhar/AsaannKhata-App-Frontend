@@ -212,8 +212,22 @@ export function computeLocalDashboardStats(shopId, range) {
 
   const lowStockAlerts = allProducts
     .filter(isLowStock)
+    .sort((a, b) => lowStockRatio(a) - lowStockRatio(b))
     .slice(0, 5)
-    .map((p) => ({ id: p.id, name: p.name, stock: p.stockType === 'AREA' ? p.stockAreaCm2 : p.stockType === 'LENGTH' ? p.stockLengthCm : p.stockType === 'PACK' ? (p.stockPacks || 0) * (p.packSize || 1) + (p.stockLooseUnits || 0) : p.stockType === 'LIQUID' ? p.stockVolumeMl : p.stockType === 'WEIGHT' ? p.stockWeightGrams : p.stockQuantity }));
+    .map((p) => ({
+      id: p.id,
+      name: p.name,
+      stockType: p.stockType,
+      stockQuantity: p.stockQuantity,
+      stockAreaCm2: p.stockAreaCm2,
+      stockLengthCm: p.stockLengthCm,
+      stockPacks: p.stockPacks,
+      stockLooseUnits: p.stockLooseUnits,
+      packSize: p.packSize,
+      stockVolumeMl: p.stockVolumeMl,
+      stockWeightGrams: p.stockWeightGrams,
+      lowStockThreshold: p.lowStockThreshold,
+    }));
 
   const recentInvoices = db
     .select()
@@ -240,4 +254,15 @@ export function computeLocalDashboardStats(shopId, range) {
     recentInvoices,
     isLocalEstimate: true,
   };
+}
+
+function lowStockRatio(product) {
+  const stock = product.stockType === 'AREA' ? product.stockAreaCm2
+    : product.stockType === 'LENGTH' ? product.stockLengthCm
+      : product.stockType === 'PACK' ? (product.stockPacks || 0) * (product.packSize || 1) + (product.stockLooseUnits || 0)
+        : product.stockType === 'LIQUID' ? product.stockVolumeMl
+          : product.stockType === 'WEIGHT' ? product.stockWeightGrams
+            : product.stockQuantity;
+  const threshold = Number(product.lowStockThreshold) || 0;
+  return threshold > 0 ? (Number(stock) || 0) / threshold : (Number(stock) || 0) === 0 ? -1 : Infinity;
 }

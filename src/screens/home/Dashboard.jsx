@@ -2,12 +2,13 @@ import React, { useCallback, useState } from 'react';
 import { View, Text, Pressable, ScrollView, RefreshControl, Modal } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation, useFocusEffect, DrawerActions } from '@react-navigation/native';
-import { Menu, Globe2, Boxes, Coins, AlertTriangle, Wallet, BadgeDollarSign, PlayCircle, Check, Calculator as CalculatorIcon, RefreshCw, Users, ReceiptText, PackagePlus, BarChart3 } from 'lucide-react-native';
+import { Menu, Globe2, Boxes, Coins, AlertTriangle, Wallet, BadgeDollarSign, PlayCircle, Check, Calculator as CalculatorIcon, RefreshCw, Users, ReceiptText, PackagePlus, BarChart3, FileText } from 'lucide-react-native';
 import { AnimatedScreen } from '../../components/motion/AnimatedScreen';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { SectionHeader } from '../../components/ui/SectionHeader';
+import { ListRow } from '../../components/ui/ListRow';
 import { AdBanner } from '../../components/ui/AdBanner';
 import { BottomNav, getBottomNavContentInset } from '../../components/ui/BottomNav';
 import { ManualSyncModal } from '../../components/sync/ManualSyncModal';
@@ -18,9 +19,11 @@ import { useProductCounts } from '../../hooks/useProducts';
 import { useEntitlement } from '../../hooks/useEntitlement';
 import { useShopStore } from '../../store/shopStore';
 import { useCoinsStore } from '../../store/coinsStore';
-import { useNotificationPrefsStore } from '../../store/notificationPrefsStore';
 import { useLanguageStore, useT, useIsUrdu } from '../../store/languageStore';
 import { formatCurrency } from '../../utils/money';
+import { formatStockLabel, isOutOfStock } from '../../utils/stock';
+import { formatInvoiceId } from '../../utils/invoiceId';
+import { formatRelativeTime } from '../../utils/dates';
 import { hasSyncEntitlement, isAdSupportedEntitlement } from '../../utils/entitlements';
 
 export default function Dashboard() {
@@ -42,7 +45,6 @@ export default function Dashboard() {
   const { data: entitlement } = useEntitlement();
   const adSupported = isAdSupportedEntitlement(entitlement);
   const syncEnabled = hasSyncEntitlement(entitlement);
-  const lowStockAlertsEnabled = useNotificationPrefsStore((s) => s.lowStockAlerts);
   const [syncOpen, setSyncOpen] = useState(false);
   const [languageOpen, setLanguageOpen] = useState(false);
   const billsUsedToday = useCoinsStore((s) => s.billsUsedToday);
@@ -57,6 +59,8 @@ export default function Dashboard() {
 
   const summary = stats?.summary || {};
   const lowStockCount = Number(summary.lowStockCount ?? productCounts?.lowStock ?? 0);
+  const lowStockProducts = stats?.lowStockAlerts || [];
+  const recentInvoices = stats?.recentInvoices || [];
   const metrics = [
     { key: 'sales', label: t('dashboard.salesToday'), value: formatCurrency(summary.totalSales), icon: BadgeDollarSign, color: colors.brand.primary },
     { key: 'dues', label: t('dashboard.pendingDues'), value: formatCurrency(Number(summary.pendingDues || 0)), icon: Wallet, color: colors.semantic.warning },
@@ -83,8 +87,14 @@ export default function Dashboard() {
         <View style={{ flexDirection: rowDirection, flexWrap: 'wrap', gap: spacing.sm }}>{metrics.map((metric) => <Card key={metric.key} style={{ width: '48.5%', minHeight: 112, padding: spacing.md, justifyContent: 'space-between' }} level="xs"><View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: metric.color + '16', alignItems: 'center', justifyContent: 'center' }}><metric.icon size={16} color={metric.color} /></View><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72} style={[typography.h3, { color: colors.ink.primary, fontSize: 15, textAlign }]}>{metric.value}</Text><Text numberOfLines={2} style={[typography.caption, { color: colors.ink.secondary, fontSize: 9, lineHeight: 12, textTransform: 'uppercase', textAlign }]}>{metric.label}</Text></Card>)}</View>
         <View style={{ flexDirection: rowDirection, gap: spacing.sm }}><UtilityAction icon={CalculatorIcon} label={t('nav.calculator')} onPress={() => navigation.navigate('Calculator')} colors={colors} typography={typography} radii={radii} spacing={spacing} flex={!syncEnabled} />{syncEnabled ? <UtilityAction icon={RefreshCw} label={t('dashboard.sync')} onPress={() => setSyncOpen(true)} colors={colors} typography={typography} radii={radii} spacing={spacing} /> : null}</View>
         <Card style={{ gap: spacing.sm }}><SectionHeader title={t('dashboard.quickActions')} style={{ flexDirection: rowDirection }} /><View style={{ flexDirection: rowDirection, flexWrap: 'wrap', justifyContent: 'space-between', gap: spacing.sm }}><QuickAction icon={PackagePlus} label={t('dashboard.quickAddItem')} onPress={() => navigation.navigate('CatalogStack', { screen: 'AddProduct' })} colors={colors} typography={typography} radii={radii} spacing={spacing} /><QuickAction icon={Users} label={t('dashboard.quickCustomers')} onPress={() => navigation.navigate('BillingStack', { screen: 'CreditCustomers' })} colors={colors} typography={typography} radii={radii} spacing={spacing} /><QuickAction icon={Users} label={t('dashboard.quickStaff')} onPress={() => navigation.navigate('SettingsStack', { screen: 'StaffManagement' })} colors={colors} typography={typography} radii={radii} spacing={spacing} /><QuickAction icon={Wallet} label={t('nav.expenses')} onPress={() => navigation.navigate('Expenses')} colors={colors} typography={typography} radii={radii} spacing={spacing} /><QuickAction icon={BarChart3} label={t('nav.reports')} onPress={() => navigation.navigate('SalesReport')} colors={colors} typography={typography} radii={radii} spacing={spacing} /><QuickAction icon={ReceiptText} label={t('dashboard.quickNewSale')} onPress={() => navigation.navigate('BillingStack', { screen: 'NewBill' })} colors={colors} typography={typography} radii={radii} spacing={spacing} /></View></Card>
-
-        {lowStockAlertsEnabled && lowStockCount > 0 ? <Card onPress={() => navigation.navigate('StockStack')} style={{ flexDirection: rowDirection, alignItems: 'center', justifyContent: 'space-between' }}><View style={{ flexDirection: rowDirection, alignItems: 'center', gap: spacing.sm }}><AlertTriangle size={18} color={colors.semantic.danger} /><Text style={[typography.bodyMedium, { color: colors.ink.primary }]}>{t('dashboard.lowStockCount')}</Text></View><Badge label={String(lowStockCount)} tone="danger" /></Card> : null}
+        <Card style={{ gap: spacing.xs }}>
+          <SectionHeader title={t('dashboard.topLowStocked')} actionLabel={t('nav.stock')} onAction={() => navigation.navigate('StockStack')} style={{ flexDirection: rowDirection }} />
+          {lowStockProducts.length ? lowStockProducts.map((product, index) => <ListRow key={product.id} onPress={() => navigation.navigate('StockStack')} style={{ flexDirection: rowDirection, borderBottomWidth: index === lowStockProducts.length - 1 ? 0 : 1, borderBottomColor: colors.surface.border, borderRadius: 0, paddingHorizontal: 0 }} leading={<View style={{ width: 38, height: 38, borderRadius: radii.md, backgroundColor: colors.semantic.dangerBg, alignItems: 'center', justifyContent: 'center' }}><AlertTriangle size={17} color={colors.semantic.danger} /></View>} title={product.name} subtitle={formatStockLabel(product)} trailing={<Badge label={isOutOfStock(product) ? t('dashboard.out') : t('dashboard.lowStockCount')} tone="danger" />} />) : <View style={{ alignItems: 'center', paddingVertical: spacing.md, gap: spacing.xs }}><Boxes size={23} color={colors.ink.secondary} /><Text style={[typography.bodyMedium, { color: colors.ink.secondary, textAlign: 'center' }]}>{t('dashboard.nothingLowStock')}</Text></View>}
+        </Card>
+        <Card style={{ gap: spacing.xs }}>
+          <SectionHeader title={t('dashboard.recentInvoices')} actionLabel={t('nav.records')} onAction={() => navigation.navigate('Records')} style={{ flexDirection: rowDirection }} />
+          {recentInvoices.length ? recentInvoices.map((bill, index) => <ListRow key={bill.id} onPress={() => navigation.navigate('Records', { screen: 'RecordDetail', params: { billId: bill.id } })} style={{ flexDirection: rowDirection, borderBottomWidth: index === recentInvoices.length - 1 ? 0 : 1, borderBottomColor: colors.surface.border, borderRadius: 0, paddingHorizontal: 0 }} leading={<View style={{ width: 38, height: 38, borderRadius: radii.md, backgroundColor: colors.brand.accentLight, alignItems: 'center', justifyContent: 'center' }}><FileText size={18} color={colors.brand.primary} /></View>} title={bill.customer || formatInvoiceId(bill)} subtitle={`${formatInvoiceId(bill)} · ${formatRelativeTime(bill.date)}`} trailing={<View style={{ alignItems: isUrdu ? 'flex-start' : 'flex-end', gap: spacing.xs }}><Text style={[typography.bodyMedium, { color: colors.ink.primary }]}>{formatCurrency(bill.amount)}</Text><Badge label={bill.status === 'PAID' ? t('dashboard.paid') : t('dashboard.pending')} tone={bill.status === 'PAID' ? 'success' : 'warning'} /></View>} />) : <View style={{ alignItems: 'center', paddingVertical: spacing.md, gap: spacing.xs }}><ReceiptText size={23} color={colors.ink.secondary} /><Text style={[typography.bodyMedium, { color: colors.ink.secondary, textAlign: 'center' }]}>{t('dashboard.noInvoicesYet')}</Text></View>}
+        </Card>
       </ScrollView>
     </View>
     <BottomNav active="home" /><ManualSyncModal visible={syncOpen} onClose={() => setSyncOpen(false)} shopIds={shops.length ? shops.map((shop) => shop.id) : [activeShopId]} cloudEnabled={!!entitlement?.cloudEnabled} />
