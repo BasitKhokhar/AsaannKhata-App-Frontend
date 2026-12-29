@@ -21,6 +21,7 @@ import ThemeSettings from '../../screens/settings/ThemeSettings';
 import LegalPrivacy from '../../screens/settings/LegalPrivacy';
 import StaffDetail from '../../screens/settings/StaffDetail';
 import TutorialWebPage from '../../screens/settings/TutorialWebPage';
+import CampaignWebPage from '../../screens/settings/CampaignWebPage';
 
 const Stack = createNativeStackNavigator();
 
@@ -41,6 +42,7 @@ export function SettingsStack() {
       <Stack.Screen name="ContactSupport" component={ContactSupport} />
       <Stack.Screen name="LegalWebPage" component={LegalWebPage} />
       <Stack.Screen name="TutorialWebPage" component={TutorialWebPage} />
+      <Stack.Screen name="CampaignWebPage" component={CampaignWebPage} />
       <Stack.Screen name="About" component={About} />
       <Stack.Screen name="StaffManagement" component={StaffManagement} />
       <Stack.Screen name="StaffDetail" component={StaffDetail} />

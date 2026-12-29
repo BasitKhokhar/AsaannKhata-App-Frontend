@@ -15,14 +15,20 @@ function ensureDirectory(directory) {
   }
 }
 
-async function compressToLimit(sourceUri) {
-  const original = await ImageManipulator.manipulate(sourceUri).renderAsync();
-  if (!original.width || !original.height) throw new Error('Invalid product image dimensions');
+async function compressToLimit(sourceUri, sourceDimensions) {
+  let sourceWidth = Number(sourceDimensions?.width);
+  let sourceHeight = Number(sourceDimensions?.height);
+  if (!(sourceWidth > 0) || !(sourceHeight > 0)) {
+    const original = await ImageManipulator.manipulate(sourceUri).renderAsync();
+    sourceWidth = original.width;
+    sourceHeight = original.height;
+  }
+  if (!(sourceWidth > 0) || !(sourceHeight > 0)) throw new Error('Invalid product image dimensions');
 
   for (const maxDimension of MAX_DIMENSIONS) {
-    const scale = Math.min(1, maxDimension / Math.max(original.width, original.height));
-    const width = Math.max(1, Math.round(original.width * scale));
-    const height = Math.max(1, Math.round(original.height * scale));
+    const scale = Math.min(1, maxDimension / Math.max(sourceWidth, sourceHeight));
+    const width = Math.max(1, Math.round(sourceWidth * scale));
+    const height = Math.max(1, Math.round(sourceHeight * scale));
     const rendered = await ImageManipulator.manipulate(sourceUri)
       .resize({ width, height })
       .renderAsync();
@@ -56,8 +62,16 @@ async function copyCompressedImage(sourceUri, destination) {
   }
 }
 
-export function compressProductImage(sourceUri) {
-  return compressToLimit(sourceUri);
+export function compressProductImage(sourceUri, sourceDimensions) {
+  return compressToLimit(sourceUri, sourceDimensions);
+}
+
+export function deleteTemporaryProductImage(uri) {
+  if (!uri) return;
+  const cachePrefix = `${Paths.cache.uri.replace(/\/$/, '')}/`;
+  if (!uri.startsWith(cachePrefix)) return;
+  const file = new File(uri);
+  if (file.exists) file.delete();
 }
 
 export async function persistCompressedProductImage(sourceUri) {

@@ -14,13 +14,13 @@ export const NATIVE_SPLASH_BACKGROUND = '#F7F9FC';
 export const NATIVE_SPLASH_ACCENT = '#12A66E';
 
 export const themePresets = {
-  emerald: { label: 'Emerald', primary: '#087F5B', deep: '#075B43', accent: '#20A879', soft: '#EAF6F0' },
-  ocean: { label: 'Ocean', primary: '#0066CC', deep: '#004C99', accent: '#2F80ED', soft: '#EAF3FF' },
-  indigo: { label: 'Indigo', primary: '#5146A5', deep: '#373078', accent: '#7869D4', soft: '#F0EEFA' },
-  amber: { label: 'Amber', primary: '#A85D00', deep: '#7A4300', accent: '#D58A1F', soft: '#FFF4E3' },
-  rose: { label: 'Rose', primary: '#A33D62', deep: '#702944', accent: '#C85B7C', soft: '#FBEFF3' },
-  slate: { label: 'Slate', primary: '#40566B', deep: '#26394D', accent: '#66849C', soft: '#EDF2F6' },
-  classic: { label: 'Classic', primary: '#26364F', deep: '#152235', accent: '#B18A3B', soft: '#F5F1E8' },
+  emerald: { label: 'Emerald', primary: '#087F68', deep: '#075B4B', accent: '#2ABF9A', soft: '#E7F6F1' },
+  ocean: { label: 'Ocean', primary: '#1769AA', deep: '#104A7A', accent: '#45A3E8', soft: '#EAF4FC' },
+  indigo: { label: 'Indigo', primary: '#5B55B5', deep: '#39347D', accent: '#9088F0', soft: '#F0EFFE' },
+  amber: { label: 'Amber', primary: '#A85C16', deep: '#713C10', accent: '#E39A3B', soft: '#FFF3E5' },
+  rose: { label: 'Rose', primary: '#A54368', deep: '#71304A', accent: '#D97398', soft: '#FCEEF3' },
+  slate: { label: 'Slate', primary: '#496477', deep: '#2D4352', accent: '#7FA7B8', soft: '#EDF3F5' },
+  classic: { label: 'Classic', primary: '#33445C', deep: '#202D40', accent: '#C39A52', soft: '#F5F1E8' },
 };
 
 export function isThemePreset(key) {
@@ -52,15 +52,15 @@ export function createTheme(presetKey = DEFAULT_PRESET, mode = 'light') {
       accentLight: dark ? preset.primary : preset.soft,
     },
     surface: {
-      bg: dark ? '#101820' : '#F7F9FC',
-      card: dark ? '#18232D' : '#F1F4F8',
-      raised: dark ? '#202D38' : '#FFFFFF',
-      border: dark ? '#30404D' : '#E1E7EF',
+      bg: dark ? '#101719' : '#F5F7F6',
+      card: dark ? '#182221' : '#EEF2F0',
+      raised: dark ? '#202D2B' : '#FFFFFF',
+      border: dark ? '#34423F' : '#DEE7E2',
       overlay: dark ? 'rgba(0,0,0,0.72)' : 'rgba(15,23,42,0.44)',
     },
     ink: {
-      primary: dark ? '#F3F6FA' : '#17212B',
-      secondary: dark ? '#AAB6C2' : '#5F6B78',
+      primary: dark ? '#F2F6F4' : '#17231F',
+      secondary: dark ? '#A8B7B1' : '#5C6B64',
       inverse: '#FFFFFF', onBrand: '#FFFFFF',
     },
     semantic: {

@@ -103,14 +103,13 @@ export default function RegisterStep1() {
                     accessibilityRole="radio"
                     accessibilityState={{ checked: selected }}
                     onPress={() => { setFields({ shopTypeCode: type.code, themePreset: null }); setDraftPreset(suggestedPresetForShopType(type.code)); setThemeSheetType(type); setError(null); }}
-                    style={{ flex: 1, minWidth: 0, minHeight: 116, alignItems: 'flex-start', justifyContent: 'flex-start', gap: spacing.xs, borderWidth: selected ? 2 : 1, borderColor: selected ? colors.brand.primary : colors.surface.border, backgroundColor: selected ? colors.brand.primary + '08' : colors.surface.raised, borderRadius: radii.lg, padding: spacing.sm }}
+                    style={{ flex: 1, minWidth: 0, minHeight: 94, alignItems: 'center', justifyContent: 'center', gap: spacing.sm, borderWidth: selected ? 2 : 1, borderColor: selected ? colors.brand.primary : colors.surface.border, backgroundColor: selected ? colors.brand.primary + '0C' : colors.surface.raised, borderRadius: radii.lg, paddingHorizontal: spacing.xs, paddingVertical: spacing.sm }}
                   >
-                    <View style={{ flexDirection: isUrdu ? 'row-reverse' : 'row', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
-                      <View style={{ width: 32, height: 32, borderRadius: radii.md, backgroundColor: tint + '1A', alignItems: 'center', justifyContent: 'center' }}><Icon size={18} color={tint} strokeWidth={1.8} /></View>
-                      {selected ? <Check size={17} color={colors.brand.primary} /> : null}
+                    <View style={{ width: 38, height: 38, borderRadius: radii.md, backgroundColor: tint + '1A', alignItems: 'center', justifyContent: 'center' }}>
+                      <Icon size={20} color={tint} strokeWidth={1.9} />
+                      {selected ? <View style={{ position: 'absolute', top: -5, right: -5, width: 17, height: 17, borderRadius: 9, backgroundColor: colors.brand.primary, alignItems: 'center', justifyContent: 'center' }}><Check size={11} color={colors.ink.onBrand} strokeWidth={3} /></View> : null}
                     </View>
-                    <Text numberOfLines={2} style={[typography.label, { color: colors.ink.primary, textAlign: isUrdu ? 'right' : 'left' }]}>{getShopTypeEnglishLabel(type)}</Text>
-                    <Text numberOfLines={1} style={[typography.caption, { color: colors.ink.secondary, textAlign: isUrdu ? 'right' : 'left', lineHeight: 16 }]}>{language === 'en' ? type.description || '' : ''}</Text>
+                    <Text numberOfLines={2} style={[typography.label, { color: selected ? colors.brand.primary : colors.ink.primary, textAlign: 'center' }]}>{getShopTypeEnglishLabel(type)}</Text>
                   </Pressable>
                 );
               })}
@@ -138,11 +137,16 @@ export default function RegisterStep1() {
           footer={<Button title={t('auth.theme.apply')} onPress={applyTheme} loading={applyingTheme} />}
         >
           <View style={{ gap: spacing.md }}>
-            <View style={{ gap: spacing.xs }}>
-              <Text style={[typography.h3, { color: colors.ink.primary, textAlign: isUrdu ? 'right' : 'left' }]}>{t('auth.theme.heading')}</Text>
-              <Text style={[typography.body, { color: colors.ink.secondary, textAlign: isUrdu ? 'right' : 'left', lineHeight: 22 }]}>
-                {t('auth.theme.description').replace('{shop}', themeSheetType ? getShopTypeEnglishLabel(themeSheetType) : '')}
-              </Text>
+            <View style={{ padding: spacing.md, borderRadius: radii.lg, backgroundColor: colors.brand.primary + '0A', borderWidth: 1, borderColor: colors.brand.primary + '35', gap: spacing.xs }}>
+              <View style={{ flexDirection: isUrdu ? 'row-reverse' : 'row', alignItems: 'center', gap: spacing.sm }}>
+                {themeSheetType ? (() => { const TypeIcon = iconForType(themeSheetType.code); return <View style={{ width: 40, height: 40, borderRadius: radii.md, backgroundColor: colors.brand.primary + '18', alignItems: 'center', justifyContent: 'center' }}><TypeIcon size={21} color={colors.brand.primary} /></View>; })() : null}
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={[typography.caption, { color: colors.brand.primary, textAlign: isUrdu ? 'right' : 'left' }]}>{t('auth.register2.shopType')}</Text>
+                  <Text style={[typography.h3, { color: colors.ink.primary, textAlign: isUrdu ? 'right' : 'left' }]}>{themeSheetType ? getShopTypeEnglishLabel(themeSheetType) : ''}</Text>
+                </View>
+              </View>
+              {themeSheetType?.description ? <Text style={[typography.body, { color: colors.ink.secondary, textAlign: isUrdu ? 'right' : 'left', lineHeight: 22 }]}>{language === 'en' ? themeSheetType.description : themeSheetType.descriptionUrdu || themeSheetType.descriptionHindi || themeSheetType.description}</Text> : null}
+              <Text style={[typography.caption, { color: colors.ink.secondary, textAlign: isUrdu ? 'right' : 'left' }]}>{t('auth.theme.description').replace('{shop}', themeSheetType ? getShopTypeEnglishLabel(themeSheetType) : '')}</Text>
             </View>
             <View style={{ padding: spacing.md, borderRadius: radii.lg, backgroundColor: colors.brand.primary + '10', borderWidth: 1, borderColor: colors.brand.primary + '55', gap: spacing.xs }}>
               <View style={{ flexDirection: isUrdu ? 'row-reverse' : 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm }}>
@@ -157,10 +161,14 @@ export default function RegisterStep1() {
               {Object.entries(themePresets).map(([key, option]) => {
                 const selected = draftPreset === key;
                 return (
-                  <Pressable key={key} onPress={() => setDraftPreset(key)} accessibilityRole="radio" accessibilityState={{ checked: selected }} style={{ width: '31%', minWidth: 88, flexGrow: 1, alignItems: 'center', gap: spacing.xs, paddingVertical: spacing.sm, paddingHorizontal: spacing.xs, borderRadius: radii.md, borderWidth: selected ? 2 : 1, borderColor: selected ? colors.brand.primary : colors.surface.border, backgroundColor: selected ? colors.brand.primary + '0C' : colors.surface.raised }}>
-                    <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: option.primary, alignItems: 'center', justifyContent: 'center' }}>{selected ? <Check size={17} color={colors.ink.onBrand} /> : null}</View>
-                    <Text numberOfLines={1} style={[typography.caption, { color: colors.ink.primary, fontWeight: selected ? '700' : '500' }]}>{t(`settings.themePreset.${key}`)}</Text>
-                    {key === recommendedPreset ? <Text style={[typography.caption, { color: colors.brand.primary, fontSize: 10 }]}>{t('auth.theme.forYou')}</Text> : null}
+                  <Pressable key={key} onPress={() => setDraftPreset(key)} accessibilityRole="radio" accessibilityState={{ checked: selected }} style={{ width: '31%', minWidth: 88, flexGrow: 1, alignItems: 'stretch', gap: spacing.xs, padding: spacing.sm, borderRadius: radii.lg, borderWidth: selected ? 2 : 1, borderColor: selected ? option.primary : colors.surface.border, backgroundColor: selected ? option.soft : colors.surface.raised }}>
+                    <View style={{ height: 42, borderRadius: radii.md, overflow: 'hidden', flexDirection: 'row', backgroundColor: option.soft, borderWidth: 1, borderColor: option.primary + '25' }}>
+                      <View style={{ flex: 1.35, backgroundColor: option.primary, justifyContent: 'flex-end', padding: 5 }}><View style={{ width: '75%', height: 4, borderRadius: 2, backgroundColor: '#FFFFFFCC' }} /></View>
+                      <View style={{ flex: 1, padding: 5, justifyContent: 'space-between' }}><View style={{ width: '80%', height: 4, borderRadius: 2, backgroundColor: option.deep + '55' }} /><View style={{ flexDirection: 'row', gap: 3 }}><View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: option.accent }} /><View style={{ flex: 1, height: 5, alignSelf: 'center', borderRadius: 3, backgroundColor: option.primary + '35' }} /></View></View>
+                      {selected ? <View style={{ position: 'absolute', top: 4, right: 4, width: 18, height: 18, borderRadius: 9, backgroundColor: option.deep, alignItems: 'center', justifyContent: 'center' }}><Check size={12} color="#FFFFFF" strokeWidth={3} /></View> : null}
+                    </View>
+                    <Text numberOfLines={1} style={[typography.caption, { color: selected ? option.deep : colors.ink.primary, fontWeight: selected ? '700' : '500', textAlign: 'center' }]}>{t(`settings.themePreset.${key}`)}</Text>
+                    {key === recommendedPreset ? <Text style={[typography.caption, { color: option.deep, fontSize: 10, textAlign: 'center' }]}>{t('auth.theme.forYou')}</Text> : null}
                   </Pressable>
                 );
               })}

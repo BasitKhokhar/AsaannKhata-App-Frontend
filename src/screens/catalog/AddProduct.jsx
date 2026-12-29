@@ -1,8 +1,8 @@
 import { BarcodeScanner } from '../../components/barcode/BarcodeScanner';
 import { randomUUID } from 'expo-crypto';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { View, Text, ScrollView, Pressable, Image, Modal, Platform, useWindowDimensions } from 'react-native';
+import { View, Text, ScrollView, Pressable, Image, Modal, Platform, ActivityIndicator, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import * as ImagePicker from 'expo-image-picker';
@@ -22,6 +22,7 @@ import { syncStockModeTutorialImages } from '../../services/stockModeTutorialIma
 import { stockModeTutorialImageRepository } from '../../db/repositories/stockModeTutorialImageRepository';
 import {
   compressProductImage,
+  deleteTemporaryProductImage,
   deleteLocalProductImage,
   persistCompressedProductImage,
 } from '../../services/productImages';
@@ -56,6 +57,8 @@ export default function AddProduct() {
   const [name, setName] = useState('');
   const [image, setImage] = useState(null);
   const [selectedImageUri, setSelectedImageUri] = useState(null);
+  const [processingImage, setProcessingImage] = useState(false);
+  const processingImageRef = useRef(false);
   const [categoryId, setCategoryId] = useState(null);
   const [stockType, setStockType] = useState('QUANTITY');
   const typeChanged = isEditing && existingProduct && stockType !== existingProduct.stockType;
@@ -127,6 +130,9 @@ export default function AddProduct() {
   }, []);
 
   async function handlePickImage() {
+    if (processingImageRef.current || saving) return;
+    processingImageRef.current = true;
+    setProcessingImage(true);
     try {
       // Android's system photo picker does not need media-library permission.
       // Avoid launching an unnecessary permission activity before the picker.
@@ -141,7 +147,11 @@ export default function AddProduct() {
       // activity is not needed because product image processing happens below.
       const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
       if (!result.canceled) {
-        const compressedUri = await compressProductImage(result.assets[0].uri);
+        const asset = result.assets[0];
+        const compressedUri = await compressProductImage(asset.uri, { width: asset.width, height: asset.height });
+        if (selectedImageUri && selectedImageUri !== compressedUri) {
+          deleteTemporaryProductImage(selectedImageUri);
+        }
         setImage(compressedUri);
         setSelectedImageUri(compressedUri);
         setError(null);
@@ -152,11 +162,14 @@ export default function AddProduct() {
           ? t('catalog.addProduct.errorImageTooLarge')
           : t('catalog.addProduct.errorImageProcessing')
       );
+    } finally {
+      processingImageRef.current = false;
+      setProcessingImage(false);
     }
   }
 
   async function handleSave() {
-    if (saving) return;
+    if (saving || processingImageRef.current) return;
     if (!name.trim() || purchasePrice.trim() === '' || salePrice.trim() === '') {
       setError(t('catalog.addProduct.errorNameAndPrices'));
       return;
@@ -189,6 +202,7 @@ export default function AddProduct() {
         : isEditing ? existingProduct?.imageRemoteUrl || null : null;
       const options = {
         onSuccess: () => {
+          deleteTemporaryProductImage(selectedImageUri);
           if (existingProduct?.imageLocalUri && existingProduct.imageLocalUri !== imageLocalUri) {
             deleteLocalProductImage(existingProduct.imageLocalUri);
           }
@@ -274,7 +288,11 @@ export default function AddProduct() {
           <KeyboardAwareScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xl }}>
           <Pressable
             onPress={handlePickImage}
-            style={{ alignItems: 'center', marginBottom: spacing.sm }}
+            disabled={processingImage || saving}
+            accessibilityRole="button"
+            accessibilityLabel={processingImage ? t('common.loading') : image ? t('catalog.addProduct.changePhoto') : t('catalog.addProduct.addPhotoOptional')}
+            accessibilityState={{ busy: processingImage, disabled: processingImage || saving }}
+            style={{ alignItems: 'center', marginBottom: spacing.sm, opacity: saving ? 0.65 : 1 }}
           >
             <View style={{ width: 88, height: 88 }}>
               <View
@@ -295,9 +313,16 @@ export default function AddProduct() {
               >
                 {image ? (
                   <Image source={{ uri: image }} style={{ width: 88, height: 88 }} resizeMode="cover" />
+                ) : processingImage ? (
+                  <ActivityIndicator size="small" color={colors.brand.primary} />
                 ) : (
                   <Camera size={26} color={colors.ink.secondary} strokeWidth={1.6} />
                 )}
+                {processingImage && image ? (
+                  <View style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(15, 23, 42, 0.42)' }}>
+                    <ActivityIndicator size="small" color="#FFFFFF" />
+                  </View>
+                ) : null}
               </View>
               <View
                 style={{
@@ -314,11 +339,11 @@ export default function AddProduct() {
                   borderColor: colors.surface.bg,
                 }}
               >
-                <Pencil size={13} color={colors.ink.onBrand} strokeWidth={2} />
+                {processingImage ? <ActivityIndicator size="small" color={colors.ink.onBrand} /> : <Pencil size={13} color={colors.ink.onBrand} strokeWidth={2} />}
               </View>
             </View>
             <Text style={[typography.caption, { color: colors.ink.secondary, marginTop: spacing.xs }]}>
-              {image ? t('catalog.addProduct.changePhoto') : t('catalog.addProduct.addPhotoOptional')}
+              {processingImage ? t('common.loading') : image ? t('catalog.addProduct.changePhoto') : t('catalog.addProduct.addPhotoOptional')}
             </Text>
           </Pressable>
 
@@ -542,7 +567,7 @@ export default function AddProduct() {
           </KeyboardAwareScrollView>
 
           <View style={{ padding: spacing.lg }}>
-            <Button title={isEditing ? t('catalog.editProduct.save') : t('catalog.addProduct.saveProduct')} onPress={handleSave} loading={saving} />
+            <Button title={isEditing ? t('catalog.editProduct.save') : t('catalog.addProduct.saveProduct')} onPress={handleSave} loading={saving} disabled={processingImage} />
           </View>
         </KeyboardAwareView>
       </SafeAreaView>
