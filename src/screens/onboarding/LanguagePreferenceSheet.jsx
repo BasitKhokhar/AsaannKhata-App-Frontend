@@ -10,6 +10,7 @@ const languages = [
   { code: 'ar', label: 'Arabic', nativeLabel: 'العربية' },
   { code: 'en', label: 'English', nativeLabel: 'English' },
   { code: 'ur', label: 'Urdu', nativeLabel: 'اردو' },
+  { code: 'ro', label: 'Roman Urdu', nativeLabel: 'Roman Urdu' },
   { code: 'hi', label: 'Hindi', nativeLabel: 'हिन्दी' },
 ];
 

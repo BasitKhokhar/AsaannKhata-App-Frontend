@@ -1,10 +1,10 @@
-import React, { useMemo, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+﻿import React, { useMemo, useState } from 'react';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Plus, ReceiptText, Store, Zap, Users, Truck, MoreHorizontal, Trash2, Pencil } from 'lucide-react-native';
 import { Header } from '../../components/ui/Header';
 import { AnimatedScreen } from '../../components/motion/AnimatedScreen';
-import { DataTable } from '../../components/ui/DataTable';
+import { AdBanner } from '../../components/ui/AdBanner';
 import { Chip } from '../../components/ui/Chip';
 import { Sheet } from '../../components/ui/Sheet';
 import { TextField } from '../../components/ui/TextField';
@@ -50,13 +50,6 @@ export default function Expenses() {
     return rows.filter((row) => dateIsInRange(row.occurredAt, dateRange));
   }, [rows, dateRange]);
   const total = visible.reduce((sum, row) => sum + (Number(row.amount) || 0), 0);
-
-  const columns = [
-    { key: 'expense', label: t('expenses.tableExpense'), width: 190, render: (row) => { const meta = categories.find((item) => item.key === row.category) || categories.at(-1); const Icon = meta.icon; return <View style={{ flexDirection: isUrdu ? 'row-reverse' : 'row', alignItems: 'center', gap: spacing.sm }}><Icon size={16} color={colors.brand.primary} /><View style={{ flex: 1 }}><Text numberOfLines={1} style={[typography.bodyMedium, { color: colors.ink.primary, textAlign: isUrdu ? 'right' : 'left' }]}>{t(`expenses.category.${meta.key}`)}</Text>{row.note ? <Text numberOfLines={1} style={[typography.caption, { color: colors.ink.secondary, textAlign: isUrdu ? 'right' : 'left' }]}>{row.note}</Text> : null}</View></View>; } },
-    { key: 'date', label: t('expenses.tableDate'), width: 88, align: 'center', render: (row) => new Date(row.occurredAt).toLocaleDateString() },
-    { key: 'amount', label: t('expenses.amount'), width: 105, align: 'center', render: (row) => <Text style={{ color: colors.semantic.danger, textAlign: 'center' }}>{formatCurrency(row.amount)}</Text> },
-    { key: 'actions', label: t('records.actions'), width: 68, align: 'center', render: (row) => <IconButton icon={Pencil} size={16} color={colors.brand.primary} onPress={() => edit(row)} accessibilityLabel={t('common.edit')} style={{ width: 32, height: 32, borderWidth: 1, borderColor: colors.surface.border, backgroundColor: colors.surface.raised }} /> },
-  ];
 
   function edit(row) {
     const date = new Date(row.occurredAt);
@@ -107,8 +100,18 @@ export default function Expenses() {
           </View>
           <View style={{ marginTop: spacing.sm, flexDirection: isUrdu ? 'row-reverse' : 'row', alignItems: 'baseline', gap: spacing.sm }}><Text style={[typography.caption, { color: colors.ink.secondary }]}>{t('expenses.total')}</Text><Text style={[typography.bodyMedium, { color: colors.ink.primary }]}>{formatCurrency(total)}</Text><Text style={[typography.caption, { color: colors.ink.secondary }]}>{visible.length} {visible.length === 1 ? t('expenses.entry') : t('expenses.entries')}</Text></View>
         </View>
-        <View style={{ flex: 1, marginHorizontal: spacing.lg }}><DataTable columns={columns} data={isLoading ? [] : visible} keyExtractor={(item) => item.id} estimatedItemSize={62} onRowPress={edit} renderEmpty={isLoading ? null : <EmptyState icon={<ReceiptText size={32} color={colors.brand.primary} />} title={t('expenses.empty')} description={t('expenses.emptyDescription')} actionLabel={t('expenses.add')} onAction={() => setDraft(defaultDraft())} />} contentContainerStyle={{ flexGrow: 1, paddingTop: spacing.xl, paddingBottom: spacing.lg }} /></View>
-      </SafeAreaView>
+        <ScrollView style={{ flex: 1, marginHorizontal: spacing.lg }} contentContainerStyle={{ paddingTop: spacing.sm, paddingBottom: spacing.md, gap: spacing.sm }} showsVerticalScrollIndicator={false}>
+          {isLoading ? null : visible.length === 0 ? <EmptyState icon={<ReceiptText size={32} color={colors.brand.primary} />} title={t('expenses.empty')} description={t('expenses.emptyDescription')} actionLabel={t('expenses.add')} onAction={() => setDraft(defaultDraft())} /> : visible.map((row) => {
+            const meta = categories.find((item) => item.key === row.category) || categories[categories.length - 1];
+            const Icon = meta.icon;
+            return <Pressable key={row.id} accessibilityRole="button" onPress={() => edit(row)} style={({ pressed }) => ({ minHeight: 76, padding: spacing.md, borderRadius: radii.md, borderWidth: 1, borderColor: colors.surface.border, backgroundColor: colors.surface.card, flexDirection: isUrdu ? 'row-reverse' : 'row', alignItems: 'center', gap: spacing.md, opacity: pressed ? 0.75 : 1 })}>
+              <View style={{ width: 42, height: 42, borderRadius: radii.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface.raised }}><Icon size={20} color={colors.brand.primary} /></View>
+              <View style={{ flex: 1 }}><Text numberOfLines={1} style={[typography.bodyMedium, { color: colors.ink.primary, textAlign: isUrdu ? 'right' : 'left' }]}>{t(`expenses.category.${meta.key}`)}</Text>{row.note ? <Text numberOfLines={1} style={[typography.caption, { color: colors.ink.secondary, textAlign: isUrdu ? 'right' : 'left', marginTop: 2 }]}>{row.note}</Text> : null}<Text style={[typography.caption, { color: colors.ink.secondary, marginTop: 3, textAlign: isUrdu ? 'right' : 'left' }]}>{new Date(row.occurredAt).toLocaleDateString()}</Text></View>
+              <View style={{ alignItems: isUrdu ? 'flex-start' : 'flex-end', gap: spacing.xs }}><Text style={[typography.bodyMedium, { color: colors.semantic.danger }]}>{formatCurrency(row.amount)}</Text><Pencil size={15} color={colors.ink.secondary} /></View>
+            </Pressable>;
+          })}
+        </ScrollView>
+        <AdBanner style={{ marginHorizontal: spacing.md, marginBottom: spacing.xs }} />      </SafeAreaView>
       <Sheet
         visible={!!draft}
         onClose={() => setDraft(null)}
@@ -147,3 +150,4 @@ export default function Expenses() {
     </AnimatedScreen>
   );
 }
+

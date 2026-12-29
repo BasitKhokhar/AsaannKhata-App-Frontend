@@ -50,24 +50,41 @@ export default function HomeCarousel({ navigation, refreshKey = 0 }) {
   const slideHeight = slideWidth * 0.375;
 
   const load = useCallback(async () => {
+    if (__DEV__) console.info('[engagement] home-carousel load started', { focused, refreshKey });
     try {
       const cached = await AsyncStorage.getItem(CACHE_KEY);
       const previous = cached ? JSON.parse(cached) : [];
-      if (Array.isArray(previous)) setItems(previous);
-    } catch { /* Keep the dashboard usable when the local cache is malformed. */ }
+      if (Array.isArray(previous)) {
+        if (__DEV__) console.info('[engagement] home-carousel cache', { itemCount: previous.length });
+        setItems(previous);
+      }
+    } catch (error) { if (__DEV__) console.warn('[engagement] home-carousel cache read failed', error.message); }
     try {
       const network = await NetInfo.fetch();
+      if (__DEV__) console.info('[engagement] home-carousel connectivity', { connected: network.isConnected, reachable: network.isInternetReachable });
       if (!network.isConnected || network.isInternetReachable === false) return;
-      const fresh = (await getHomeCarousel()).map(normalize).filter(Boolean).slice(0, 5);
+      const responseItems = await getHomeCarousel();
+      const fresh = responseItems.map((item) => {
+        const normalized = normalize(item);
+        if (__DEV__ && !normalized) console.warn('[engagement] home-carousel item skipped', { id: item?.id, active: item?.active, hasImageUrl: Boolean(item?.imageUrl), secureImageUrl: Boolean(httpsUrl(item?.imageUrl)) });
+        return normalized;
+      }).filter(Boolean).slice(0, 5);
+      if (__DEV__) console.info('[engagement] home-carousel items ready', { apiCount: responseItems.length, displayCount: fresh.length });
       const resolved = await cacheImages(fresh);
       await AsyncStorage.setItem(CACHE_KEY, JSON.stringify(resolved));
       setItems(resolved);
       setImageFallback({});
       setIndex(0);
-    } catch { /* Keep cached campaigns visible when the request fails. */ }
-  }, []);
+    } catch (error) { if (__DEV__) console.warn('[engagement] home-carousel refresh failed; keeping cached items', { message: error.message, status: error.response?.status }); }
+  }, [focused, refreshKey]);
 
   useEffect(() => { if (focused) load(); }, [focused, load, refreshKey]);
+  useEffect(() => {
+    if (!focused) return undefined;
+    return NetInfo.addEventListener((state) => {
+      if (state.isConnected && state.isInternetReachable !== false) load();
+    });
+  }, [focused, load]);
   useEffect(() => {
     if (!focused || items.length < 2) return undefined;
     const timer = setInterval(() => setIndex((current) => {
@@ -98,7 +115,7 @@ export default function HomeCarousel({ navigation, refreshKey = 0 }) {
       renderItem={({ item }) => {
         const canOpen = Boolean(item.buttonLabel && item.actionUrl);
         return <Pressable disabled={!canOpen} onPress={() => open(item)} accessibilityRole={canOpen ? 'button' : undefined} accessibilityLabel={canOpen ? item.buttonLabel : item.title || 'Home promotion'} style={{ width: slideWidth, height: slideHeight, borderRadius: radii.lg, overflow: 'hidden', backgroundColor: colors.surface.raised, elevation: 2 }}>
-          <Image source={{ uri: imageFallback[item.id] ? item.imageUrl : item.imageUri }} resizeMode="cover" style={{ width: '100%', height: '100%' }} onError={() => setImageFallback((current) => ({ ...current, [item.id]: true }))} />
+          <Image source={{ uri: imageFallback[item.id] ? item.imageUrl : item.imageUri }} resizeMode="cover" style={{ width: '100%', height: '100%' }} onLoad={() => { if (__DEV__) console.info('[engagement] carousel image loaded', { id: item.id, cached: !imageFallback[item.id] }); }} onError={(event) => { if (__DEV__) console.warn('[engagement] carousel image failed', { id: item.id, cached: !imageFallback[item.id], message: event.nativeEvent?.error }); setImageFallback((current) => ({ ...current, [item.id]: true })); }} />
           {canOpen && <View style={{ position: 'absolute', right: spacing.sm, bottom: spacing.sm, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: radii.pill, backgroundColor: 'rgba(0,0,0,0.58)', flexDirection: 'row', alignItems: 'center', gap: 4 }}><Text style={[typography.label, { color: '#fff', fontSize: 11 }]}>{item.buttonLabel}</Text><ArrowUpRight size={13} color="#fff" /></View>}
         </Pressable>;
       }} />

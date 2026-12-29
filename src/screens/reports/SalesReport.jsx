@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+﻿import React, { useMemo, useState } from 'react';
 import { ActivityIndicator, RefreshControl, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { BarChart, LineChart } from 'react-native-gifted-charts';
 import * as Print from 'expo-print';
@@ -18,6 +18,7 @@ import { dateRangeForPreset, dateRangeLabel } from '../../utils/dateRanges';
 import { showToast } from '../../store/toastStore';
 import { saveReportPdf } from '../../utils/reportDownload';
 import { buildSalesReportHtml } from '../../utils/pdfReports';
+import * as adsService from '../../services/adsService';
 
 export default function SalesReport() {
   const { colors, typography, spacing, radii } = useTheme(); const t = useT(); const isUrdu = useIsUrdu();
@@ -54,6 +55,7 @@ export default function SalesReport() {
       const { uri } = await Print.printToFileAsync({ html, width: 612, height: 792 });
       await saveReportPdf({ uri, fileName: `asaankhata-sales-${new Date().toISOString().slice(0, 10)}-${Date.now()}.pdf`, title: t('reports.sales.downloadComplete'), body: t('reports.sales.tapToOpen') });
       showToast(t('reports.sales.downloadComplete'), 'success');
+      adsService.showInterstitialThenContinue(() => {});
     } catch (error) { showToast(error?.message || t('reports.sales.exportFailed'), 'danger'); }
     finally { setExporting(false); }
   }
@@ -78,15 +80,20 @@ export default function SalesReport() {
           <Text numberOfLines={1} style={[typography.numericLarge, { color: colors.brand.primary, textAlign: align, marginTop: spacing.xs }]}>{formatCurrency(report?.totalSales)}</Text>
           <Text style={[typography.caption, { color: colors.ink.secondary, textAlign: align, marginTop: 2 }]}>{t('reports.sales.totalSales')}</Text>
         </View>
-        {trend.length ? <ChartViewport><BarChart
+        {trend.length ? <ChartViewport><LineChart
+          areaChart
+          curved
+          startFillColor={colors.brand.primary}
+          endFillColor={colors.surface.card}
+          startOpacity={0.24}
+          endOpacity={0.02}
+          color={colors.brand.primary}
+          thickness={3}
+          hideDataPoints={false}
+          dataPointsColor={colors.brand.primary}
           width={chartWidth}
           data={salesData}
-          barWidth={barWidth}
           spacing={barSpacing}
-          roundedTop
-          barsOnTop
-          frontColor={colors.brand.primary}
-          barBorderRadius={5}
           maxValue={chartMaxValue}
           stepValue={chartStepValue}
           noOfSections={3}
@@ -109,3 +116,4 @@ export default function SalesReport() {
 
 function EmptyChart({ text, colors, typography }) { return <View style={{ height: 150, alignItems: 'center', justifyContent: 'center' }}><Text style={[typography.caption, { color: colors.ink.secondary }]}>{text}</Text></View>; }
 function ChartViewport({ children }) { return <View style={{ width: '100%', overflow: 'hidden' }}><ScrollView horizontal showsHorizontalScrollIndicator contentContainerStyle={{ paddingBottom: 4 }} nestedScrollEnabled>{children}</ScrollView></View>; }
+

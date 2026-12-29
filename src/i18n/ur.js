@@ -220,7 +220,7 @@ export const ur = {
   'dashboard.profitToday': 'Ø¢Ø¬ Ú©Ø§ Ù…Ù†Ø§ÙØ¹',
   'dashboard.totalStockValue': 'Ú©Ù„ Ø§Ø³Ù¹Ø§Ú© Ú©ÛŒ Ù…Ø§Ù„ÛŒØª',
   'dashboard.dailyUsage': 'Ø±ÙˆØ²Ø§Ù†Û Ø§Ø³ØªØ¹Ù…Ø§Ù„',
-  'dashboard.earnCoins': 'Ø³Ú©Û’ Ú©Ù…Ø§Ø¦ÛŒÚº',
+  'dashboard.earnCoins': 'مزید بلوں اور سنک کے لیے سکے کمائیں',
   'dashboard.sync': 'Ø³Ù†Ú©',
   'dashboard.syncModal.title': 'ÚˆÛŒÙ¹Ø§ Ú©Ù„Ø§Ø¤Úˆ Ù¾Ø± Ø³Ù†Ú© Ú©Ø±ÛŒÚº',
   'dashboard.syncModal.description': 'ØªÙ…Ø§Ù… Ø¯Ú©Ø§Ù†ÙˆÚº Ú©Û’ Ø²ÛŒØ± Ø§Ù„ØªÙˆØ§Ø¡ Ù…Ù‚Ø§Ù…ÛŒ Ø±ÛŒÚ©Ø§Ø±Úˆ Ø§Ù¾ Ù„ÙˆÚˆ Ú©Ø±ÛŒÚº Ø§ÙˆØ± ØªØ§Ø²Û ØªØ±ÛŒÙ† ÚˆÛŒÙ¹Ø§ ÚˆØ§Ø¤Ù† Ù„ÙˆÚˆ Ú©Ø±ÛŒÚºÛ”',

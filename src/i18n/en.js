@@ -221,7 +221,7 @@ export const en = {
   'dashboard.profitToday': 'Profit today',
   'dashboard.totalStockValue': 'Total stock value',
   'dashboard.dailyUsage': 'Daily usage',
-  'dashboard.earnCoins': 'Earn coins',
+  'dashboard.earnCoins': 'Earn coins for more bills & sync',
   'dashboard.sync': 'Sync',
   'dashboard.syncModal.title': 'Sync data to cloud',
   'dashboard.syncModal.description': 'Upload pending local records and download the latest data for all your shops.',

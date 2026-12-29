@@ -7,13 +7,14 @@ import { en } from '../i18n/en';
 import { ur } from '../i18n/ur';
 import { hi } from '../i18n/hi';
 import { ar } from '../i18n/ar';
+import { urRoman } from '../i18n/ro_urdu';
 
 // Lightweight custom i18n — no i18next, this app's own flat key->string
 // dictionaries (src/i18n/en|ur|hi|ar.js) plus a Zustand store, mirroring
 // themeStore's persist pattern exactly. `en` is the source of truth; any key
 // missing from the active language falls back to English, then to the raw
 // key itself, so a screen never renders `undefined`.
-const dictionaries = { en, ur, hi, ar };
+const dictionaries = { en, ur, hi, ar, ro: urRoman };
 
 // Some existing Urdu/Hindi literals were committed after a UTF-8 -> Latin-1
 // conversion. Repair those values at the i18n boundary so older installs and
@@ -50,11 +51,11 @@ function translate(dictionary, key) {
 export const useLanguageStore = create(
   persist(
     (set, get) => ({
-      lang: 'en', // 'en' | 'ur' | 'hi' | 'ar'
+      lang: 'en', // 'en' | 'ur' | 'hi' | 'ar' | 'ro'
       hasChosenLanguage: false,
       setLang: (code) => {
         const nextLang = dictionaries[code] ? code : 'en';
-        const shouldUseRTL = nextLang === 'ar';
+        const shouldUseRTL = nextLang === 'ar' || nextLang === 'ur';
         I18nManager.allowRTL(true);
         I18nManager.forceRTL(shouldUseRTL);
         set({ lang: nextLang, hasChosenLanguage: true });
