@@ -111,7 +111,8 @@ export default function Expenses() {
             </Pressable>;
           })}
         </ScrollView>
-        <AdBanner style={{ marginHorizontal: spacing.md, marginBottom: spacing.xs }} />      </SafeAreaView>
+        <AdBanner style={{ marginHorizontal: spacing.md, marginBottom: spacing.xs }} />
+      </SafeAreaView>
       <Sheet
         visible={!!draft}
         onClose={() => setDraft(null)}

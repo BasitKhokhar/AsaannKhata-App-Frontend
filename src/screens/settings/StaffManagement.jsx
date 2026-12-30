@@ -11,6 +11,7 @@ import { StepperInput } from '../../components/ui/StepperInput';
 import { useTheme } from '../../theme';
 import { useT } from '../../store/languageStore';
 import { useStaff, useStaffActions } from '../../hooks/useStaff';
+import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { showConfirm } from '../../store/confirmStore';
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -25,11 +26,11 @@ export default function StaffManagement({ route }) {
   const { colors, typography, spacing, radii } = useTheme(); const t = useT(); const navigation = useNavigation();
   const [date, setDate] = useState(new Date()); const day = dateKey(date); const month = monthKey(date);
   const { data } = useStaff(month); const actions = useStaffActions(month); const staff = data?.staff || []; const attendanceRows = data?.attendance || [];
-  const [query, setQuery] = useState(''); const [formOpen, setFormOpen] = useState(false); const [editing, setEditing] = useState(null); const [form, setForm] = useState(emptyForm());
+  const [query, setQuery] = useState(''); const debouncedQuery = useDebouncedValue(query); const [formOpen, setFormOpen] = useState(false); const [editing, setEditing] = useState(null); const [form, setForm] = useState(emptyForm());
   const [person, setPerson] = useState(null); const [attendance, setAttendance] = useState({ status: 'PRESENT', overtimeMinutes: '0', lateFine: '0', note: '' }); const [extraType, setExtraType] = useState(null);
   const recordFor = (p) => attendanceRows.find((row) => row.staffId === p.id && row.attendanceDate === day);
   const present = staff.filter((p) => recordFor(p)?.status === 'PRESENT').length; const absent = staff.filter((p) => recordFor(p)?.status === 'ABSENT').length;
-  const visibleStaff = useMemo(() => { const q = query.trim().toLowerCase(); return q ? staff.filter((p) => p.name.toLowerCase().includes(q) || String(p.phone || '').includes(q)) : staff; }, [query, staff]);
+  const visibleStaff = useMemo(() => { const q = debouncedQuery.trim().toLowerCase(); return q ? staff.filter((p) => p.name.toLowerCase().includes(q) || String(p.phone || '').includes(q)) : staff; }, [debouncedQuery, staff]);
   const openForm = (p = null) => { setEditing(p); let offDays = []; try { offDays = JSON.parse(p?.weeklyOffDays || '[]').map(Number); } catch {} setForm(p ? { ...p, weeklyOffDays: offDays, overtimeMultiplier: String(p.overtimeMultiplier || 1), salaryAmount: String(p.salaryAmount), workingHours: String(p.workingHours) } : emptyForm()); setFormOpen(true); };
   const save = () => { if (!form.name.trim() || Number(form.salaryAmount) <= 0) return Alert.alert(t('settings.staff.invalid')); const payload = { ...form, name: form.name.trim(), salaryAmount: Number(form.salaryAmount), workingHours: Number(form.workingHours) || 8, overtimeMultiplier: Number(form.overtimeMultiplier) || 1 }; editing ? actions.update(editing.id, payload) : actions.create(payload); setFormOpen(false); };
   useEffect(() => { const requested = staff.find((p) => p.id === route?.params?.editStaffId); if (requested && !formOpen) openForm(requested); }, [route?.params?.editStaffId, staff.length]);

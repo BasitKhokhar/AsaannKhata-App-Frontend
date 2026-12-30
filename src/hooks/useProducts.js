@@ -1,9 +1,10 @@
-import { useEffect, useState, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useQuery, useQueryClient, useInfiniteQuery } from '@tanstack/react-query';
 import { productRepository } from '../db/repositories/productRepository';
 import { stockRepository } from '../db/repositories/stockRepository';
 import { expoDb } from '../db/client';
 import { useShopStore } from '../store/shopStore';
+import { useDebouncedValue } from './useDebouncedValue';
 import { convertToCm, calculateAreaCm2, getAreaConversionFactor, getLengthConversionFactor, convertToMl, getVolumeConversionFactor, convertToGrams, getWeightConversionFactor } from '../utils/unitConverter';
 import { normalizePackStock, splitPackUnits, totalPackUnits } from '../utils/packStock';
 
@@ -80,6 +81,7 @@ export function normalizeProductFields(raw) {
 
 export function useProducts({ search, categoryId } = {}) {
   const activeShopId = useShopStore((s) => s.activeShopId);
+  const debouncedSearch = useDebouncedValue(search || '');
   const query = useQuery({
     queryKey: ['products', activeShopId],
     queryFn: () => productRepository.listByShop(activeShopId),
@@ -89,14 +91,14 @@ export function useProducts({ search, categoryId } = {}) {
   const filtered = useMemo(() => {
     let rows = query.data || [];
     if (categoryId) rows = rows.filter((p) => p.categoryId === categoryId);
-    if (search) {
-      const q = search.toLowerCase();
+    if (debouncedSearch) {
+      const q = debouncedSearch.toLowerCase();
       rows = rows.filter((p) => p.name.toLowerCase().includes(q));
     }
     return rows;
-  }, [query.data, search, categoryId]);
+  }, [query.data, debouncedSearch, categoryId]);
 
-  return { ...query, data: filtered };
+  return { ...query, data: filtered, searching: (search || '') !== debouncedSearch };
 }
 
 export function useProduct(productId) {
@@ -241,8 +243,7 @@ function patchForStockType(product, signedQty) {
 // hook entirely and use the unique barcode index synchronously.
 export function useProductPages({ search = '', categoryId, lowStock = false, outOfStock = false } = {}) {
   const shopId = useShopStore((s) => s.activeShopId);
-  const [debounced, setDebounced] = useState(search);
-  useEffect(() => { const timer = setTimeout(() => setDebounced(search), 150); return () => clearTimeout(timer); }, [search]);
+  const debounced = useDebouncedValue(search);
   const query = useInfiniteQuery({
     queryKey: ['products', shopId, 'pages', debounced, categoryId, lowStock, outOfStock],
     initialPageParam: null,

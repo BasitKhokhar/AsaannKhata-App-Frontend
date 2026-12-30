@@ -15,6 +15,7 @@ import { getShopTypeEnglishLabel, shopTypesApi } from '../../services/shopTypesA
 import { useT, useIsUrdu, useLanguageStore } from '../../store/languageStore';
 import { Sheet } from '../../components/ui/Sheet';
 import { themePresets, suggestedPresetForShopType, DEFAULT_PRESET } from '../../theme/colors';
+import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 
 const iconForType = (code) => {
   if (/GROCERY|GENERAL/.test(code)) return ShoppingBasket;
@@ -45,13 +46,14 @@ export default function RegisterStep1() {
   const shopTypeCode = useRegisterStore((s) => s.shopTypeCode);
   const setFields = useRegisterStore((s) => s.setFields);
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebouncedValue(search);
   const [error, setError] = useState(null);
   const [themeSheetType, setThemeSheetType] = useState(null);
   const [draftPreset, setDraftPreset] = useState(DEFAULT_PRESET);
   const [applyingTheme, setApplyingTheme] = useState(false);
   const { data, isLoading, isError, refetch } = useQuery({ queryKey: ['shopTypes'], queryFn: shopTypesApi.list });
   const types = Array.isArray(data) ? data : data?.shopTypes || [];
-  const visible = useMemo(() => types.filter((type) => `${type.label} ${type.labelUrdu || ''} ${type.labelHindi || ''} ${type.code}`.toLowerCase().includes(search.trim().toLowerCase())), [types, search]);
+  const visible = useMemo(() => types.filter((type) => `${type.label} ${type.labelUrdu || ''} ${type.labelHindi || ''} ${type.code}`.toLowerCase().includes(debouncedSearch.trim().toLowerCase())), [types, debouncedSearch]);
   const visibleRows = useMemo(() => {
     const rows = [];
     for (let index = 0; index < visible.length; index += 3) rows.push(visible.slice(index, index + 3));

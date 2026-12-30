@@ -12,6 +12,7 @@ import { Header } from '../../components/ui/Header';
 import { ListRow } from '../../components/ui/ListRow';
 import { useTheme } from '../../theme';
 import { useCustomers, useCreateCustomer, useUpdateCustomer } from '../../hooks/useCustomers';
+import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { joinCustomerName, splitCustomerName } from '../../utils/customerName';
 import { showToast } from '../../store/toastStore';
 import { useT, useIsUrdu } from '../../store/languageStore';
@@ -24,6 +25,7 @@ export default function CreditCustomers() {
   const [formOpen, setFormOpen] = useState(false);
   const [editingCustomer, setEditingCustomer] = useState(null);
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebouncedValue(search);
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [phone, setPhone] = useState('');
@@ -33,10 +35,10 @@ export default function CreditCustomers() {
   const textAlign = isUrdu ? 'right' : 'left';
 
   const visible = useMemo(() => {
-    const query = search.trim().toLocaleLowerCase();
+    const query = debouncedSearch.trim().toLocaleLowerCase();
     if (!query) return customers;
     return customers.filter((customer) => `${customer.name} ${customer.phone || ''}`.toLocaleLowerCase().includes(query));
-  }, [customers, search]);
+  }, [customers, debouncedSearch]);
 
   function resetForm() {
     setFirstName('');

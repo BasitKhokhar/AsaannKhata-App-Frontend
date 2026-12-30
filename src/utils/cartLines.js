@@ -18,9 +18,10 @@ export function lineFor(product, amount, unit = 'default', measurements = {}) {
     return { ...common, unit: measurementUnit, width, height, unitArea, totalArea, pricePerUnit, total: round2(totalArea * pricePerUnit) };
   }
   if (product.stockType === 'LENGTH') {
-    const lengthCm = quantity * 100;
+    const measurementUnit = measurements.unit || 'meter';
+    const lengthCm = quantity * lengthToCm(measurementUnit);
     const pricePerUnit = priceOverride ?? product.salePrice;
-    return { ...common, unit: 'meter', lengthCm, pricePerUnit, total: round2(lengthCm * pricePerUnit) };
+    return { ...common, unit: measurementUnit, lengthCm, pricePerUnit, total: round2(lengthCm * pricePerUnit) };
   }
   if (product.stockType === 'PACK') {
     const loose = unit === 'loose';
@@ -39,6 +40,13 @@ export function lineFor(product, amount, unit = 'default', measurements = {}) {
   }
   const pricePerUnit = priceOverride ?? product.salePrice;
   return { ...common, unit: 'piece', pricePerUnit, total: round2(quantity * pricePerUnit) };
+}
+
+function lengthToCm(unit) {
+  if (unit === 'feet') return 30.48;
+  if (unit === 'inch') return 2.54;
+  if (unit === 'meter') return 100;
+  return 1;
 }
 
 export function assertCartStock(product, lines, added) {

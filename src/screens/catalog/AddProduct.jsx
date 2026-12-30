@@ -143,9 +143,14 @@ export default function AddProduct() {
           return;
         }
       }
-      // Keep selection in Android's system photo picker. The native crop
-      // activity is not needed because product image processing happens below.
-      const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
+      // Let the user adjust the selected image before it is compressed and
+      // copied into app storage. Keep a square crop for the catalog thumbnails.
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 1,
+      });
       if (!result.canceled) {
         const asset = result.assets[0];
         const compressedUri = await compressProductImage(asset.uri, { width: asset.width, height: asset.height });

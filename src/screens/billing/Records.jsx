@@ -9,6 +9,7 @@ import { Badge } from '../../components/ui/Badge';
 import { TextField } from '../../components/ui/TextField';
 import { useTheme } from '../../theme';
 import { useBills } from '../../hooks/useBills';
+import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { useShops } from '../../hooks/useShops';
 import { useShopStore } from '../../store/shopStore';
 import { formatCurrency } from '../../utils/money';
@@ -37,6 +38,7 @@ export default function Records() {
   const activeShopId = useShopStore((state) => state.activeShopId);
   const activeShop = shops.find((shop) => String(shop.id) === String(activeShopId));
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebouncedValue(search);
   const [status, setStatus] = useState('all');
   const [dateRange, setDateRange] = useState(() => dateRangeForPreset('allTime'));
   const [dateRangeId, setDateRangeId] = useState('allTime');
@@ -44,13 +46,13 @@ export default function Records() {
   const [exporting, setExporting] = useState(false);
 
   const visible = useMemo(() => {
-    const query = search.trim().toLocaleLowerCase();
+    const query = debouncedSearch.trim().toLocaleLowerCase();
     return bills.filter((bill) => {
       if (status !== 'all' && bill.status !== status) return false;
       if (!dateIsInRange(bill.createdAt, dateRange)) return false;
       return !query || `${bill.customerName} ${bill.customerPhone || ''} ${formatInvoiceId(bill)}`.toLocaleLowerCase().includes(query);
     });
-  }, [bills, search, status, dateRange]);
+  }, [bills, debouncedSearch, status, dateRange]);
 
   async function exportReport() {
     if (exporting) return;

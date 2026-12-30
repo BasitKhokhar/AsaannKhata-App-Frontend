@@ -16,6 +16,7 @@ import { useTheme } from '../../theme';
 import { useCartStore } from '../../store/cartStore';
 import { useCustomers } from '../../hooks/useCustomers';
 import { useCreateBill } from '../../hooks/useBills';
+import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { formatCurrency } from '../../utils/money';
 import { joinCustomerName, splitCustomerName } from '../../utils/customerName';
 import { useT, useIsUrdu } from '../../store/languageStore';
@@ -81,6 +82,7 @@ export default function Payment() {
   const [firstName, setFirstName] = useState(initialCustomerName.firstName);
   const [lastName, setLastName] = useState(initialCustomerName.lastName);
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebouncedValue(search);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const checkoutScrollRef = useRef(null);
@@ -106,7 +108,7 @@ export default function Payment() {
     .flatMap((customer) => customer.name.trim().split(/\s+/))
     .filter(Boolean)))
     .sort((a, b) => a.localeCompare(b)), [customers]);
-  const visibleNames = nameSuggestions.filter((name) => name.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));
+  const visibleNames = useMemo(() => nameSuggestions.filter((name) => name.toLocaleLowerCase().includes(debouncedSearch.trim().toLocaleLowerCase())), [nameSuggestions, debouncedSearch]);
 
   function updateQuantity(index, line, delta) {
     const quantity = Math.max(1, lineQuantity(line) + delta);
