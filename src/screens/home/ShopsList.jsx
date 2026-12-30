@@ -8,6 +8,7 @@ import { Pencil } from 'lucide-react-native';
 import { Header } from '../../components/ui/Header';
 import { AnimatedScreen } from '../../components/motion/AnimatedScreen';
 import { Badge } from '../../components/ui/Badge';
+import { AdBanner } from '../../components/ui/AdBanner';
 import { useTheme } from '../../theme';
 import { useShops } from '../../hooks/useShops';
 import { useEntitlement } from '../../hooks/useEntitlement';
@@ -139,6 +140,7 @@ export default function ShopsList() {
             <Text style={[typography.h3, { color: shopLimitReached ? colors.ink.secondary : colors.brand.primary }]}>{shopLimitReached ? t('home.shopsList.limitReached') : t('home.shopsList.addShop')}</Text>
           </Pressable>
         </View>
+        <AdBanner style={{ marginHorizontal: spacing.md, marginBottom: spacing.xs }} />
       </SafeAreaView>
     </AnimatedScreen>
   );

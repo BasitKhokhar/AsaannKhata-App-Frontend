@@ -6,12 +6,13 @@ import { WebView } from 'react-native-webview';
 import { Eye, Printer, Share2 } from 'lucide-react-native';
 import { Button } from './Button';
 import { useTheme } from '../../theme';
+import { createTheme } from '../../theme/colors';
 import { useT } from '../../store/languageStore';
 import { receiptDocument, printReceipt, shareReceipt } from '../../services/receipts';
 import { showToast } from '../../store/toastStore';
 
 export function ReceiptActions({ bill, config }) {
-  const { colors, spacing, typography } = useTheme();
+  const { colors, preset, spacing, typography } = useTheme();
   const t = useT();
   const [preview, setPreview] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -21,7 +22,7 @@ export function ReceiptActions({ bill, config }) {
     if (lock.current) return;
     lock.current = true; setBusy(true);
     try {
-      const options = { config, statement };
+      const options = { config, statement, colors: createTheme(preset, 'light') };
       if (action === 'preview') setPreview((await receiptDocument(bill, options)).html);
       else if (action === 'print') await printReceipt(bill, options);
       else await shareReceipt(bill, options);

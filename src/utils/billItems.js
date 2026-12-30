@@ -8,7 +8,11 @@ export function formatBillItemQuantity(item, t) {
       }
       return `${rounded(item.totalArea, 2)} cm²`;
     case 'LENGTH':
-      return `${rounded((item.lengthCm || 0) / 100)} ${t('billing.meters')}`;
+      {
+        const unit = ['cm', 'inch', 'feet', 'meter'].includes(item.unit) ? item.unit : 'meter';
+        const cmPerUnit = { cm: 1, inch: 2.54, feet: 30.48, meter: 100 }[unit];
+        return `${rounded((item.lengthCm || 0) / cmPerUnit)} ${t(`billing.unit.${unit}`)}`;
+      }
     case 'PACK':
       return `${rounded(item.packQuantity)} ${t('receipt.packs')} + ${rounded(item.looseQuantity)} ${t('receipt.units')}`;
     case 'LIQUID':

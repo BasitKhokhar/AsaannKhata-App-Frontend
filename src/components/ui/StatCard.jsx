@@ -16,6 +16,8 @@ export function StatCard({ icon, label, value, tone = 'primary', trend, style })
       ? colors.semantic.danger
       : tone === 'success'
       ? colors.semantic.success
+      : tone === 'warning'
+      ? colors.semantic.warning
       : colors.brand.primary;
 
   return (

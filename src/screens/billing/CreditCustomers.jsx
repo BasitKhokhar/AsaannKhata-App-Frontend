@@ -9,6 +9,7 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import { TextField } from '../../components/ui/TextField';
 import { Button } from '../../components/ui/Button';
 import { Header } from '../../components/ui/Header';
+import { AdBanner } from '../../components/ui/AdBanner';
 import { ListRow } from '../../components/ui/ListRow';
 import { useTheme } from '../../theme';
 import { useCustomers, useCreateCustomer, useUpdateCustomer } from '../../hooks/useCustomers';
@@ -141,7 +142,7 @@ export default function CreditCustomers() {
             )}
           />
         )}
-
+        <AdBanner style={{ marginHorizontal: spacing.md, marginBottom: spacing.xs }} />
       </SafeAreaView>
 
       <Modal visible={formOpen} transparent animationType="fade" onRequestClose={closeForm}>

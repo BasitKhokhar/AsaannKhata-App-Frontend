@@ -36,7 +36,7 @@ function lineQuantity(line) {
 
 function lineDetail(line, t) {
   if (line.stockType === 'AREA') return `${line.width} × ${line.height} ${line.unit} · ${line.quantity} ${t('billing.pieces')}`;
-  if (line.stockType === 'LENGTH') return `${line.quantity} ${t('billing.meters')}`;
+  if (line.stockType === 'LENGTH') return `${line.quantity} ${t(`billing.unit.${line.unit || 'meter'}`)}`;
   if (line.stockType === 'LIQUID') return `${line.quantity} ${line.unit === 'ml' ? t('billing.milliliterShort') : t('billing.literShort')}`;
   if (line.stockType === 'WEIGHT') return `${line.quantity} ${line.unit === 'g' ? t('billing.grams') : t('billing.kilograms')}`;
   if (line.stockType === 'PACK') return `${lineQuantity(line)} ${line.unit === 'loose' ? t('barcode.loose') : t('receipt.packs')}`;
@@ -49,7 +49,7 @@ function recalculate(line, quantity) {
     return { quantity, totalArea, total: round2(totalArea * line.pricePerUnit) };
   }
   if (line.stockType === 'LENGTH') {
-    const lengthCm = quantity * 100;
+    const lengthCm = quantity * ({ cm: 1, inch: 2.54, feet: 30.48, meter: 100 }[line.unit] || 100);
     return { quantity, lengthCm, total: round2(lengthCm * line.pricePerUnit) };
   }
   if (line.stockType === 'PACK') return { quantity, packQuantity: line.unit === 'loose' ? 0 : quantity, looseQuantity: line.unit === 'loose' ? quantity : 0, total: round2(quantity * line.pricePerUnit) };

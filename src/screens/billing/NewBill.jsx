@@ -8,10 +8,10 @@ import { totalPackUnits } from '../../utils/packStock';
 import { showToast } from '../../store/toastStore';
 import { BarcodeUnknown } from '../../components/barcode/BarcodeUnknown';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { BackHandler, Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { Minus, Plus, ReceiptText, ScanBarcode, Search, ShoppingCart, X, Tag, PackageCheck } from 'lucide-react-native';
 import { Header } from '../../components/ui/Header';
 import { AnimatedScreen } from '../../components/motion/AnimatedScreen';
@@ -60,6 +60,21 @@ function displayPriceUnit(product, saleUnit, measurementUnit, t) {
 
 export default function NewBill() {
   const navigation = useNavigation();
+
+  // NewBill is the root of BillingStack. Once checkout resets that stack to
+  // NewBill, Android Back has no screen to pop and would otherwise exit the
+  // app. Return to Dashboard from this root screen; Dashboard itself keeps the
+  // platform's normal Back behavior and can exit the app.
+  useFocusEffect(
+    React.useCallback(() => {
+      const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+        navigation.getParent()?.navigate('HomeStack', { screen: 'Dashboard' });
+        return true;
+      });
+      return () => subscription.remove();
+    }, [navigation]),
+  );
+
   const { data: entitlement } = useEntitlement();
   const adCoins = useCoinsStore((state) => state.adCoins);
   const billsUsedToday = useCoinsStore((state) => state.billsUsedToday);
@@ -152,10 +167,6 @@ export default function NewBill() {
   }
 
   function updateMeasurementUnit(nextUnit) {
-    if (selected?.stockType === 'LENGTH') {
-      const cmPerUnit = (unit) => unit === 'meter' ? 100 : unit === 'feet' ? 30.48 : unit === 'inch' ? 2.54 : 1;
-      setQuantity((Number(quantity) * cmPerUnit(measurementUnit) / cmPerUnit(nextUnit)).toFixed(4).replace(/\.?0+$/, ''));
-    }
     setMeasurementUnit(nextUnit);
     if (selected) setSalePrice(String(displaySalePrice(selected, saleUnit, nextUnit)));
   }

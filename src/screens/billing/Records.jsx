@@ -8,6 +8,7 @@ import { Chip } from '../../components/ui/Chip';
 import { Badge } from '../../components/ui/Badge';
 import { TextField } from '../../components/ui/TextField';
 import { useTheme } from '../../theme';
+import { createTheme } from '../../theme/colors';
 import { useBills } from '../../hooks/useBills';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { useShops } from '../../hooks/useShops';
@@ -26,7 +27,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function Records() {
   const navigation = useNavigation();
-  const { colors, radii, typography, spacing } = useTheme();
+  const { colors, preset, radii, typography, spacing } = useTheme();
   const insets = useSafeAreaInsets();
   const bottomContentInset = getBottomNavContentInset(insets.bottom, spacing);
   const t = useT();
@@ -58,7 +59,7 @@ export default function Records() {
     if (exporting) return;
     setExporting(true);
     try {
-      await shareRecordsReport({ bills: visible, shopName: activeShop?.name, periodLabel: dateRangeLabel(dateRange, dateRangeId, t) });
+      await shareRecordsReport({ bills: visible, shopName: activeShop?.name, periodLabel: dateRangeLabel(dateRange, dateRangeId, t), colors: createTheme(preset, 'light') });
     } catch (cause) {
       showToast(cause?.message || t('records.exportFailed'), 'error');
     } finally {
