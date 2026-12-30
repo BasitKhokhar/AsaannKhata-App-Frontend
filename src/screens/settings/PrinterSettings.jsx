@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { AppState, Linking, Platform, ScrollView, Switch, Text, View } from 'react-native';
+import { Alert, AppState, Linking, Platform, ScrollView, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { Bluetooth, CheckCircle2, CircleDashed, Printer, RefreshCw, Usb } from 'lucide-react-native';
@@ -14,7 +14,7 @@ import { useIsUrdu, useT } from '../../store/languageStore';
 import { usePrinterStore } from '../../store/printerStore';
 import {
   allowBluetooth, bleChannels, cancelPrint, onPrinterChange, printerDevices,
-  printerError, scanBlePrinters, testPrinter, thermalAvailable,
+  printerError, printerErrorDetails, scanBlePrinters, testPrinter, thermalAvailable,
 } from '../../services/thermalPrinter';
 import { showToast } from '../../store/toastStore';
 
@@ -68,7 +68,7 @@ export default function PrinterSettings() {
 
   async function runTest() {
     try { await testPrinter(); showToast(t('printer.testSent'), 'success'); }
-    catch (error) { showToast(t(printerError(error)), 'error'); }
+    catch (error) { Alert.alert(t(printerError(error)), printerErrorDetails(error) || undefined); }
     finally { refresh(); }
   }
 

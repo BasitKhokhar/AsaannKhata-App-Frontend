@@ -33,6 +33,16 @@ module.exports = ({ config }) => ({
     orientation: "default",
     icon: "./assets/icon.png",
     owner: "basit5000",
+    // Fingerprint changes whenever native dependencies/configuration change,
+    // preventing an OTA bundle from targeting an incompatible native build.
+    runtimeVersion: { policy: "fingerprint" },
+    updates: process.env.EXPO_ID
+      ? {
+          url: `https://u.expo.dev/${process.env.EXPO_ID}`,
+          checkAutomatically: "ON_LOAD",
+          fallbackToCacheTimeout: 0,
+        }
+      : undefined,
     userInterfaceStyle: "automatic",
     // Native window background behind the React tree and system bar insets.
     backgroundColor: "#F7F9FC",

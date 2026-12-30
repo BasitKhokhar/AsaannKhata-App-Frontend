@@ -1,6 +1,6 @@
-import { printerError } from '../../services/thermalPrinter';
+import { printerError, printerErrorDetails } from '../../services/thermalPrinter';
 import React, { useRef, useState } from 'react';
-import { Modal, Text, View } from 'react-native';
+import { Alert, Modal, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 import { Eye, Printer, Share2 } from 'lucide-react-native';
@@ -25,7 +25,10 @@ export function ReceiptActions({ bill, config }) {
       if (action === 'preview') setPreview((await receiptDocument(bill, options)).html);
       else if (action === 'print') await printReceipt(bill, options);
       else await shareReceipt(bill, options);
-    } catch (error) { showToast(t(error.message?.startsWith('receipt.') ? error.message : action === 'print' ? printerError(error) : 'receipt.failed'), 'error'); }
+    } catch (error) {
+      if (action === 'print' && !error.message?.startsWith('receipt.')) Alert.alert(t(printerError(error)), printerErrorDetails(error) || undefined);
+      else showToast(t(error.message?.startsWith('receipt.') ? error.message : 'receipt.failed'), 'error');
+    }
     finally { lock.current = false; setBusy(false); }
   }
   return <View style={{ gap: spacing.sm }}>

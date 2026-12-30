@@ -10,6 +10,7 @@ import android.hardware.usb.UsbManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import expo.modules.kotlin.Promise
 import expo.modules.kotlin.exception.CodedException
 import expo.modules.kotlin.exception.Exceptions
@@ -22,6 +23,7 @@ import java.util.concurrent.TimeUnit
 
 /** Android ESC/POS transports. All I/O and raster work runs off the UI thread. */
 class UsbPrinterModule : Module() {
+  companion object { private const val TAG = "AsaanKhataPrinter" }
   class PrintOptions : Record {
     @Field var widthDots: Int = 576
     @Field var threshold: Int = 180
@@ -78,23 +80,38 @@ class UsbPrinterModule : Module() {
     // Connected means the transport is open, not proof that paper was printed.
     "connected" to when (transport) { "ble" -> ble.connected; "bluetooth" -> bluetooth.connected; "usb" -> usb.isConnected; else -> false },
   )
-  private fun job(promise: Promise, action: () -> Any?) {
+  private fun job(promise: Promise, operation: String, action: () -> Any?) {
     if (destroyed) { promise.reject("ERR_PRINTER_CLOSED", "Printer module was closed", null); return }
     synchronized(jobs) { jobs.add(promise) }
     try {
       worker.execute {
         try {
-          if (!destroyed) { val result = action(); if (synchronized(jobs) { jobs.remove(promise) }) promise.resolve(result) }
+          if (!destroyed) {
+            Log.i(TAG, "$operation started transport=${transport ?: "none"}")
+            val result = action()
+            Log.i(TAG, "$operation succeeded transport=${transport ?: "none"}")
+            if (synchronized(jobs) { jobs.remove(promise) }) promise.resolve(result)
+          }
+        } catch (error: CodedException) {
+          Log.e(TAG, "$operation failed code=${error.code} message=${safeLogMessage(error.message)}")
+          if (synchronized(jobs) { jobs.remove(promise) }) promise.reject(error)
+        } catch (error: Throwable) {
+          Log.e(TAG, "$operation failed code=ERR_PRINTER_FAILED type=${error.javaClass.simpleName} message=${safeLogMessage(error.message)}")
+          if (synchronized(jobs) { jobs.remove(promise) }) promise.reject("ERR_PRINTER_FAILED", error.message, error)
         }
-        catch (error: CodedException) { if (synchronized(jobs) { jobs.remove(promise) }) promise.reject(error) }
-        catch (error: Throwable) { if (synchronized(jobs) { jobs.remove(promise) }) promise.reject("ERR_PRINTER_FAILED", error.message, error) }
         finally {
           synchronized(jobs) { jobs.remove(promise) }
           if (!destroyed) runCatching { sendEvent("onPrinterStatus", state()) }
         }
       }
-    } catch (error: Throwable) { synchronized(jobs) { jobs.remove(promise) }; promise.reject("ERR_PRINTER_CLOSED", error.message, error) }
+    } catch (error: Throwable) {
+      Log.e(TAG, "$operation could not be queued type=${error.javaClass.simpleName} message=${safeLogMessage(error.message)}")
+      synchronized(jobs) { jobs.remove(promise) }; promise.reject("ERR_PRINTER_CLOSED", error.message, error)
+    }
   }
+  private fun safeLogMessage(message: String?): String = (message ?: "No message")
+    .replace(Regex("(?i)\\b(?:[0-9a-f]{2}:){5}[0-9a-f]{2}\\b"), "[redacted-address]")
+    .take(300)
   private fun write(data: ByteArray) {
     if (cancelled || destroyed) throw PrinterWriteException("Printing was cancelled")
     if (transport == "ble") ble.write(data) else if (transport == "bluetooth") bluetooth.write(data) else if (transport == "usb") usb.write(data)
@@ -116,7 +133,11 @@ class UsbPrinterModule : Module() {
       if (options.cut) write(EscPos.cut(0))
     } catch (error: Throwable) {
       usb.disconnect(); bluetooth.disconnect(); ble.disconnect()
-      if (emitted) throw CodedException("ERR_PRINT_INTERRUPTED", "Receipt may be partly printed. Check the paper before reprinting.", error)
+      if (emitted) {
+        val cause = (error as? CodedException)?.let { "${it.code}: ${it.message}" }
+          ?: "${error.javaClass.simpleName}: ${error.message ?: "No printer error message"}"
+        throw CodedException("ERR_PRINT_INTERRUPTED", "Receipt may be partly printed. Check the paper before reprinting. Printer detail: ${safeLogMessage(cause)}", error)
+      }
       throw error
     } finally { deadline.cancel(false) }
   }
@@ -168,19 +189,19 @@ class UsbPrinterModule : Module() {
         }
       }
     }
-    AsyncFunction("connectUsb") { id: Int, promise: Promise -> job(promise) {
+    AsyncFunction("connectUsb") { id: Int, promise: Promise -> job(promise, "connectUsb") {
       ble.disconnect(); bluetooth.disconnect(); usb.connect(id); transport = "usb"; state()
     } }
-    AsyncFunction("connectBluetooth") { address: String, promise: Promise -> job(promise) {
+    AsyncFunction("connectBluetooth") { address: String, promise: Promise -> job(promise, "connectBluetooth") {
       ble.disconnect(); usb.disconnect(); bluetooth.connect(address); transport = "bluetooth"; state()
     } }
-    AsyncFunction("scanBle") { promise: Promise -> job(promise) { ble.scan() } }
-    AsyncFunction("getBleChannels") { address: String, promise: Promise -> job(promise) { ble.channels(address) } }
-    AsyncFunction("connectBle") { address: String, service: String, characteristic: String, promise: Promise -> job(promise) {
+    AsyncFunction("scanBle") { promise: Promise -> job(promise, "scanBle") { ble.scan() } }
+    AsyncFunction("getBleChannels") { address: String, promise: Promise -> job(promise, "getBleChannels") { ble.channels(address) } }
+    AsyncFunction("connectBle") { address: String, service: String, characteristic: String, promise: Promise -> job(promise, "connectBle") {
       usb.disconnect(); bluetooth.disconnect(); ble.connect(address, service, characteristic); transport = "ble"; state()
     } }
-    AsyncFunction("printPdf") { uri: String, options: PrintOptions, promise: Promise -> job(promise) { printPdf(uri, options); true } }
-    AsyncFunction("printTest") { options: PrintOptions, promise: Promise -> job(promise) {
+    AsyncFunction("printPdf") { uri: String, options: PrintOptions, promise: Promise -> job(promise, "printPdf") { printPdf(uri, options); true } }
+    AsyncFunction("printTest") { options: PrintOptions, promise: Promise -> job(promise, "printTest") {
       cancelled = false
       val label = when (transport) {
         "bluetooth" -> bluetooth.connectedName ?: "Bluetooth Classic printer"
