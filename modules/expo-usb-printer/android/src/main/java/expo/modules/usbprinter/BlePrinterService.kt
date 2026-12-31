@@ -8,6 +8,7 @@ import android.bluetooth.le.ScanSettings
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
+import android.util.Log
 import expo.modules.kotlin.exception.CodedException
 import java.util.UUID
 import java.util.concurrent.CountDownLatch
@@ -18,10 +19,12 @@ import java.util.concurrent.TimeUnit
  */
 @Suppress("MissingPermission", "DEPRECATION")
 internal class BlePrinterService(private val context: Context) {
+  companion object { private const val TAG = "AsaanKhataPrinter" }
   private val adapter get() = (context.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager).adapter
   @Volatile private var gatt: BluetoothGatt? = null
   @Volatile private var ready = false
   @Volatile private var channel: BluetoothGattCharacteristic? = null
+  @Volatile private var serviceUuid: String? = null
   @Volatile private var waiter: CountDownLatch? = null
   @Volatile private var scanCallback: ScanCallback? = null
   @Volatile private var status = -1
@@ -92,9 +95,21 @@ internal class BlePrinterService(private val context: Context) {
   }
   fun channels(address: String): List<Map<String, String>> {
     open(address)
+    val ignoredServices = setOf("00001800", "00001801", "0000180a", "0000180f")
+    val preferredChars = listOf("0000ff02", "49535343-8841", "bef8d6c9", "e7810a71")
     return gatt!!.services.flatMap { service -> service.characteristics.filter {
       it.properties and (BluetoothGattCharacteristic.PROPERTY_WRITE or BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE) != 0
-    }.map { mapOf("service" to service.uuid.toString(), "characteristic" to it.uuid.toString()) } }
+    }.filterNot { ignoredServices.any { prefix -> service.uuid.toString().lowercase().startsWith(prefix) } }
+      .map { characteristic ->
+        val properties = characteristic.properties
+        mapOf("service" to service.uuid.toString(), "characteristic" to characteristic.uuid.toString(),
+          "write" to ((properties and BluetoothGattCharacteristic.PROPERTY_WRITE) != 0).toString(),
+          "writeNoResponse" to ((properties and BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE) != 0).toString())
+      } }.sortedBy { item ->
+        val uuid = item.getValue("characteristic").lowercase()
+        val index = preferredChars.indexOfFirst { uuid.startsWith(it) }
+        if (index < 0) preferredChars.size else index
+      }
   }
   fun connect(address: String, service: String, characteristic: String) {
     open(address)
@@ -103,26 +118,37 @@ internal class BlePrinterService(private val context: Context) {
     if (selected.properties and (BluetoothGattCharacteristic.PROPERTY_WRITE or BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE) == 0)
       throw PrinterOpenException("BLE channel does not accept writes")
     channel = selected
+    serviceUuid = service
   }
   fun write(bytes: ByteArray) {
     val client = gatt ?: throw PrinterNotConnectedException()
     val characteristic = channel ?: throw PrinterNotConnectedException()
-    val type = if (characteristic.properties and BluetoothGattCharacteristic.PROPERTY_WRITE != 0) BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT else BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE
+    val type = if (characteristic.properties and BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE != 0)
+      BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE else BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
+    val typeName = if (type == BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE) "NO_RESPONSE" else "DEFAULT"
+    Log.i(TAG, "BLE write started service=${serviceUuid ?: "unknown"} characteristic=${characteristic.uuid} mtu=$mtu writeType=$typeName bytes=${bytes.size}")
     for (offset in bytes.indices step (mtu - 3)) {
-      if (!connected || client !== gatt) throw PrinterNotConnectedException()
+      if (!connected || client !== gatt) {
+        Log.e(TAG, "BLE write failed service=${serviceUuid ?: "unknown"} characteristic=${characteristic.uuid} mtu=$mtu writeType=$typeName bytes=${bytes.size} offset=$offset gattStatus=$status reason=connection_lost")
+        throw PrinterNotConnectedException()
+      }
       val part = bytes.copyOfRange(offset, minOf(offset + mtu - 3, bytes.size))
       val done = CountDownLatch(1); waiter = done; status = -1
       try {
         val accepted = if (Build.VERSION.SDK_INT >= 33) client.writeCharacteristic(characteristic, part, type) == BluetoothStatusCodes.SUCCESS
           else { characteristic.writeType = type; characteristic.value = part; client.writeCharacteristic(characteristic) }
-        if (!accepted || !done.await(5, TimeUnit.SECONDS) || status != BluetoothGatt.GATT_SUCCESS)
-          throw PrinterWriteException("BLE packet was not acknowledged")
+        val completed = accepted && done.await(5, TimeUnit.SECONDS)
+        if (!accepted || !completed || status != BluetoothGatt.GATT_SUCCESS) {
+          Log.e(TAG, "BLE write failed service=${serviceUuid ?: "unknown"} characteristic=${characteristic.uuid} mtu=$mtu writeType=$typeName bytes=${bytes.size} offset=$offset gattStatus=$status accepted=$accepted completed=$completed")
+          throw PrinterWriteException("BLE write failed at byte $offset/${bytes.size}; GATT status=$status, accepted=$accepted, completed=$completed")
+        }
         if (type == BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE) Thread.sleep(8)
+        if (offset + part.size == bytes.size) Log.i(TAG, "BLE write completed service=${serviceUuid ?: "unknown"} characteristic=${characteristic.uuid} mtu=$mtu writeType=$typeName bytes=${bytes.size} gattStatus=$status")
       } finally { waiter = null }
     }
   }
   fun disconnect() {
-    ready = false; channel = null
+    ready = false; channel = null; serviceUuid = null
     val previous = gatt; gatt = null
     status = -1; waiter?.countDown()
     runCatching { scanCallback?.let { adapter?.bluetoothLeScanner?.stopScan(it) } }

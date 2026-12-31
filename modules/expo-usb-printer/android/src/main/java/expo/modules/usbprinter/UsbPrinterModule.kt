@@ -93,10 +93,10 @@ class UsbPrinterModule : Module() {
             if (synchronized(jobs) { jobs.remove(promise) }) promise.resolve(result)
           }
         } catch (error: CodedException) {
-          Log.e(TAG, "$operation failed code=${error.code} message=${safeLogMessage(error.message)}")
+          Log.e(TAG, "$operation failed code=${error.code} message=${safeLogMessage(error.message)}", error)
           if (synchronized(jobs) { jobs.remove(promise) }) promise.reject(error)
         } catch (error: Throwable) {
-          Log.e(TAG, "$operation failed code=ERR_PRINTER_FAILED type=${error.javaClass.simpleName} message=${safeLogMessage(error.message)}")
+          Log.e(TAG, "$operation failed code=ERR_PRINTER_FAILED type=${error.javaClass.simpleName} message=${safeLogMessage(error.message)}", error)
           if (synchronized(jobs) { jobs.remove(promise) }) promise.reject("ERR_PRINTER_FAILED", error.message, error)
         }
         finally {
@@ -124,8 +124,11 @@ class UsbPrinterModule : Module() {
     val deadline = timer.schedule({ cancelled = true; usb.disconnect(); bluetooth.disconnect(); ble.disconnect() }, 180, TimeUnit.SECONDS)
     try {
       write(EscPos.initialise())
+      var pageNumber = 0
       PdfRasterizer().forEachPage(uri, options.widthDots) { bitmap ->
+        pageNumber++
         val data = EscPos.raster(bitmap, options.threshold.coerceIn(100, 220), options.dither)
+        Log.i(TAG, "receipt page encoded page=$pageNumber bitmap=${bitmap.width}x${bitmap.height} bytes=${data.size} widthDots=${options.widthDots} threshold=${options.threshold.coerceIn(100, 220)} dither=${options.dither}")
         emitted = true // Even a partial write may have reached the printer.
         write(data)
       }

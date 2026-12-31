@@ -7,7 +7,9 @@ import { usePrinterStore } from '../store/printerStore';
 const DIAGNOSTIC_TAG = '[PrinterDiagnostics]';
 function printerLog(level, event, details = {}) {
   const safeDetails = { ...details };
-  if (typeof safeDetails.message === 'string') safeDetails.message = safeDetails.message.replace(/\b(?:[\da-f]{2}:){5}[\da-f]{2}\b/gi, '[redacted-address]').slice(0, 300);
+  for (const key of ['message', 'cause']) {
+    if (typeof safeDetails[key] === 'string') safeDetails[key] = safeDetails[key].replace(/\b(?:[\da-f]{2}:){5}[\da-f]{2}\b/gi, '[redacted-address]').slice(0, 500);
+  }
   const entry = { tag: DIAGNOSTIC_TAG, event, ...safeDetails };
   if (level === 'error') console.error(entry);
   else if (level === 'warn') console.warn(entry);
@@ -50,9 +52,25 @@ export function printerError(error) {
 export function printerErrorDetails(error) {
   const code = String(error?.code || '').trim();
   const message = String(error?.message || '').trim();
-  if (message.startsWith('printer.')) return '';
-  if (!code && !message) return '';
-  return [error?.printerStage ? `Stage: ${error.printerStage}` : '', code, message].filter(Boolean).join('\n');
+  const cause = String(error?.cause?.message || error?.cause || '').trim();
+  return [
+    `Stage: ${error?.printerStage || 'unknown'}`,
+    `Transport: ${error?.printerTransport || 'unknown'}`,
+    `Printer: ${error?.printerName || 'unknown'}`,
+    error?.printerWidthDots ? `Width: ${error.printerWidthDots} dots` : 'Width: unknown',
+    `Code: ${code || 'not supplied'}`,
+    `Native message: ${message || 'No native message supplied'}`,
+    cause ? `Cause: ${cause}` : '',
+  ].filter(Boolean).join('\n');
+}
+function annotatePrinterError(error, details, stage) {
+  try {
+    error.printerStage ||= stage;
+    error.printerTransport ||= details.transport;
+    error.printerName ||= details.printerName;
+    error.printerWidthDots ||= details.widthDots;
+  } catch {}
+  return error;
 }
 export async function connectPrinter(target) {
   if (!thermalAvailable()) throw new Error('printer.unavailable');
@@ -99,9 +117,9 @@ export async function testPrinter() {
       await ThermalPrinter.printTest({ widthDots, cut, threshold: 180, dither: false, feedLines: 3 });
       printerLog('info', 'test_write_succeeded', details);
     } catch (error) {
-      try { error.printerStage ||= 'test_print'; } catch {}
-      printerLog('error', 'test_print_failed', { ...details, code: error.code || null, message: error.message || 'No native error message' });
-      throw error;
+      const diagnostic = annotatePrinterError(error, details, 'test_print');
+      printerLog('error', 'test_print_failed', { ...details, stage: diagnostic.printerStage, code: diagnostic.code || null, message: diagnostic.message || 'No native error message', cause: diagnostic.cause?.message || null });
+      throw diagnostic;
     }
   });
 }
@@ -129,9 +147,9 @@ export async function printThermalDocument(makeDocument) {
         try { const file = new File(uri); if (file.exists) file.delete(); } catch {}
       }
     } catch (error) {
-      try { error.printerStage ||= stage; } catch {}
-      printerLog('error', 'receipt_print_failed', { ...details, stage: error.printerStage, code: error.code || null, message: error.message || 'No native error message' });
-      throw error;
+      const diagnostic = annotatePrinterError(error, details, stage);
+      printerLog('error', 'receipt_print_failed', { ...details, stage: diagnostic.printerStage, code: diagnostic.code || null, message: diagnostic.message || 'No native error message', cause: diagnostic.cause?.message || null });
+      throw diagnostic;
     }
   });
 }

@@ -85,7 +85,11 @@ export default function PrinterSettings() {
   async function inspectBle(device) {
     try {
       const found = await bleChannels(device.address);
-      setChannels({ device, found });
+      if (found.length === 1) {
+        select({ kind: 'ble', key: `ble:${device.address}:${found[0].characteristic}`, ...device, ...found[0] });
+        setChannels(null);
+      } else if (found.length > 1) setChannels({ device, found });
+      else setChannels({ device, found });
       if (!found.length) showToast(t('printer.noChannel'), 'error');
     } catch (error) { showToast(t(printerError(error)), 'error'); }
   }
